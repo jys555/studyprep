@@ -1,8 +1,8 @@
 /**
- * StudyPrep Winter Snow Mode (Apple Glassmorphism · Light & Dark Adaptive)
+ * StudyPrep Winter Snow Mode v2 (Apple Glassmorphism · Light & Dark Adaptive)
  * Mustaqil modul — Firebase Hosting public/snow-mode.js sifatida deploy qilinadi.
- * Ulanish: index.html oxirida <script src="/snow-mode.js" defer></script>
- * Foydalanuvchi tanlovi yo'q (mavsumiy global rejim; bahorda 1 qatorni olish kifoya).
+ * Ulanish: index.html da </script> dan keyin, </body> dan oldin:
+ *   <script src="/snow-mode.js" defer></script>
  */
 (function () {
   'use strict';
@@ -12,28 +12,46 @@
   const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const IS_MOBILE = window.innerWidth < 768;
 
-  // 3 xil nozik (ortiqcha qalin bo'lmagan, 7-9px) organik qor uyumi SVG URL'lari
+  // 1) Kartalar ustidagi nafis (11-13px, ortiqcha qalin emas) 2 qavatli organik qor uyumi SVG
+  // MUHIM: encodeURIComponent bilan kodlanadi, aks holda Chrome CSS url() ni o'qimaydi!
   function makeSnowCapUri(variant, isDark) {
-    const cTop = isDark ? '%23F8FAFC' : '%23FFFFFF';
-    const cBot = isDark ? '%23CBD5E1' : '%23BAE6FD';
-    const stroke = isDark ? 'rgba(224,242,254,0.65)' : 'rgba(56,189,248,0.38)';
-    const paths = [
-      'M0,10 C18,10 26,3 54,4 C82,5 94,9 124,6 C152,3 170,8 200,5 C228,2 252,7 280,5 C304,3 316,9 320,10 L320,12 L0,12 Z',
-      'M0,10 C22,9 38,4 68,6 C98,8 118,2 152,5 C186,8 208,4 238,6 C268,8 294,4 320,10 L320,12 L0,12 Z',
-      'M0,10 C14,8 34,2 62,5 C90,8 112,5 140,3 C168,1 196,8 228,6 C260,4 288,7 320,10 L320,12 L0,12 Z'
+    const topC = isDark ? '#FFFFFF' : '#FFFFFF';
+    const midC = isDark ? '#E2E8F0' : '#E0F2FE';
+    const botC = isDark ? '#94A3B8' : '#7DD3FC';
+    const hiOp = isDark ? '0.95' : '0.98';
+
+    // 3 xil tabiiy to'lqinli, burchaklarga mayin egilib tushuvchi qor chizig'i
+    const shapes = [
+      {
+        main: 'M2,13 C2,8 14,5 38,6 C68,7 84,2 126,3 C166,4 188,8 228,5 C266,2 302,5 336,6 C368,7 390,4 406,7 C414,8.5 418,11 418,13 C404,13 394,10.5 376,11.5 C352,12.8 334,10 304,11.2 C272,12.5 248,9.8 216,11.4 C180,13 154,9.8 118,11.2 C82,12.6 56,9.8 28,11.4 C14,12.2 6,13 2,13 Z',
+        hi:   'M14,8.2 C42,6.5 84,3.4 126,4.2 C164,5 190,8.5 228,6.2 C266,3.6 306,6 344,7 C374,7.8 394,5.8 408,8.5'
+      },
+      {
+        main: 'M2,13 C4,9 18,4 48,4.5 C80,5 104,8.5 142,6.5 C182,4.2 212,2 256,4 C298,6 324,8.5 360,5.5 C386,3.5 408,6.5 418,13 C402,12.5 388,10.2 366,11.4 C338,12.8 312,10.2 280,11.5 C244,12.8 214,9.8 178,11.3 C140,12.8 110,10 74,11.4 C42,12.6 18,10.8 2,13 Z',
+        hi:   'M16,7.5 C50,5.2 92,7.8 142,7.2 C184,5.2 214,3.2 256,5 C296,6.8 326,8.8 362,6.4 C384,4.8 402,7.2 410,9.5'
+      },
+      {
+        main: 'M2,13 C5,8.5 22,5.5 56,7 C94,8.5 122,2.5 164,3.5 C206,4.5 234,8.2 276,6 C316,3.8 350,2.5 384,5.5 C404,7.2 415,9.5 418,13 C400,12.4 380,10 352,11.4 C320,12.8 292,10.2 258,11.5 C222,12.8 190,9.8 154,11.2 C116,12.6 86,10.2 50,11.5 C26,12.4 12,11.5 2,13 Z',
+        hi:   'M16,8.5 C52,7.6 92,8.8 128,5 C164,4.4 202,6.2 238,8 C278,7 318,4.2 356,4.5 C382,5.2 398,7.2 410,9.5'
+      }
     ];
-    const p = paths[variant % paths.length];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 12" preserveAspectRatio="none">`
-      + `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">`
-      + `<stop offset="0%" stop-color="${cTop}"/>`
-      + `<stop offset="100%" stop-color="${cBot}"/>`
-      + `</linearGradient></defs>`
-      + `<path d="${p}" fill="url(%23g)" stroke="${stroke}" stroke-width="0.6"/>`
-      + `</svg>`;
-    return `url("data:image/svg+xml,${svg}")`;
+
+    const s = shapes[variant % shapes.length];
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 15" preserveAspectRatio="none">` +
+      `<defs>` +
+      `<linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0%" stop-color="${topC}" stop-opacity="${hiOp}"/>` +
+      `<stop offset="68%" stop-color="${midC}" stop-opacity="0.92"/>` +
+      `<stop offset="100%" stop-color="${botC}" stop-opacity="0.65"/>` +
+      `</linearGradient>` +
+      `</defs>` +
+      `<path d="${s.main}" fill="url(#sg)"/>` +
+      `<path d="${s.hi}" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="${isDark ? '0.75' : '0.9'}"/>` +
+      `</svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   }
 
-  // 1) CSS qoidalarini inyeksiya qilish (Apple Glassmorphism bilan 100% uyg'un)
   function injectStyles() {
     const style = document.createElement('style');
     style.id = 'sp-snow-mode-style';
@@ -42,20 +60,21 @@
         --sp-snow-cap-1: ${makeSnowCapUri(0, false)};
         --sp-snow-cap-2: ${makeSnowCapUri(1, false)};
         --sp-snow-cap-3: ${makeSnowCapUri(2, false)};
-        --sp-snow-shadow: drop-shadow(0 2px 3px rgba(14, 116, 144, 0.16));
-        --sp-frost-rim: rgba(125, 211, 252, 0.42);
-        --sp-ground-drift: linear-gradient(to top, rgba(224, 242, 254, 0.55), rgba(255, 255, 255, 0));
+        --sp-snow-shadow: drop-shadow(0 3px 4px rgba(14, 116, 144, 0.20));
+        --sp-frost-rim: rgba(125, 211, 252, 0.50);
+        --sp-card-frost-border: rgba(186, 230, 253, 0.72);
+        --sp-ground-drift: linear-gradient(to top, rgba(186, 230, 253, 0.55), rgba(255, 255, 255, 0));
       }
       html.dark {
         --sp-snow-cap-1: ${makeSnowCapUri(0, true)};
         --sp-snow-cap-2: ${makeSnowCapUri(1, true)};
         --sp-snow-cap-3: ${makeSnowCapUri(2, true)};
-        --sp-snow-shadow: drop-shadow(0 2px 5px rgba(186, 230, 253, 0.24));
+        --sp-snow-shadow: drop-shadow(0 3px 7px rgba(186, 230, 253, 0.32));
         --sp-frost-rim: rgba(186, 230, 253, 0.26);
+        --sp-card-frost-border: rgba(186, 230, 253, 0.24);
         --sp-ground-drift: linear-gradient(to top, rgba(226, 232, 240, 0.14), rgba(15, 23, 42, 0));
       }
 
-      /* Qor qatlamlari — hech qaysi tugma bosilishiga xalaqit bermaydi */
       .sp-snow-canvas {
         position: fixed;
         inset: 0;
@@ -67,11 +86,9 @@
       #sp-snow-back  { z-index: 1; }
       #sp-snow-front { z-index: 45; }
 
-      /* Test yoki o'yin ichida diqqat chalg'imasligi uchun qor biroz xiralashadi */
-      body.sp-snow-dim #sp-snow-front { opacity: 0.28; }
-      body.sp-snow-dim #sp-snow-back  { opacity: 0.45; }
+      body.sp-snow-dim #sp-snow-front { opacity: 0.25; }
+      body.sp-snow-dim #sp-snow-back  { opacity: 0.42; }
 
-      /* Ekran pastidagi mayin qor chizig'i */
       #sp-snow-ground {
         position: fixed;
         left: 0;
@@ -83,12 +100,11 @@
         background: var(--sp-ground-drift);
       }
 
-      /* Header ostida 1px muzli jilo (ikonkalarga tegmaydi) */
       .glass-nav {
         border-bottom-color: var(--sp-frost-rim) !important;
       }
 
-      /* Kartalar ustidagi nozik (7-8px) organik qor uyumlari — faqat asosiy showcase kartalar */
+      /* Asosiy kartalar ustida nafis, realistik qor uyumlari (test variantlariga tegmaydi) */
       #view-subjects > .glass-card,
       #subjects-grid > .glass-card,
       #topics-grid > .glass-card,
@@ -97,10 +113,11 @@
       #leaderboard-podium > .glass-card {
         position: relative;
         overflow: visible !important;
+        border-top-color: var(--sp-card-frost-border);
       }
 
       @keyframes spSnowSettle {
-        from { opacity: 0; transform: scaleY(0.35); }
+        from { opacity: 0; transform: scaleY(0.3); }
         to   { opacity: 1; transform: scaleY(1); }
       }
 
@@ -112,18 +129,18 @@
       #leaderboard-podium > .glass-card::before {
         content: '';
         position: absolute;
-        top: -4px;
-        left: 12px;
-        right: 12px;
-        height: 8px;
+        top: -6px;
+        left: 6px;
+        right: 6px;
+        height: 12px;
         background-image: var(--sp-snow-cap-1);
         background-size: 100% 100%;
         background-repeat: no-repeat;
         pointer-events: none;
-        z-index: 3;
+        z-index: 4;
         filter: var(--sp-snow-shadow);
         transform-origin: bottom center;
-        animation: spSnowSettle 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: spSnowSettle 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
 
       #subjects-grid > .glass-card:nth-child(3n+2)::before,
@@ -131,7 +148,7 @@
       #brain-games-grid > .glass-card:nth-child(3n+2)::before,
       #leaderboard-podium > .glass-card:nth-child(2)::before {
         background-image: var(--sp-snow-cap-2);
-        height: 9px;
+        height: 13px;
       }
 
       #subjects-grid > .glass-card:nth-child(3n)::before,
@@ -139,10 +156,10 @@
       #brain-games-grid > .glass-card:nth-child(3n)::before,
       #leaderboard-podium > .glass-card:nth-child(3)::before {
         background-image: var(--sp-snow-cap-3);
-        height: 7.5px;
+        height: 11px;
       }
 
-      /* Logo tepasidagi uchi qayrilib turgan Qorbobo shapkasi */
+      /* Logo box eniga to'liq mos kiyilgan realistik Qorbobo shapkasi */
       .sp-logo-winter-wrap {
         position: relative;
         display: inline-flex;
@@ -153,22 +170,21 @@
       }
       .sp-santa-hat {
         position: absolute;
-        top: -11px;
-        left: -6px;
-        width: 28px;
-        height: 23px;
+        top: -14px;
+        left: -4px;
+        width: 44px;
+        height: 27px;
         pointer-events: none;
-        z-index: 6;
-        transform: rotate(-13deg);
-        transform-origin: 45% 80%;
-        filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.24));
+        z-index: 8;
+        filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.32));
+        transform-origin: 50% 85%;
         transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
       }
       #btn-home:hover .sp-santa-hat {
-        transform: rotate(-7deg) translateY(-1px);
+        transform: rotate(-4deg) translateY(-1px);
       }
 
-      /* StudyPrep yozuvi ustidagi mayin bilinadigan qor uyumi */
+      /* StudyPrep harflari ustidagi mayin, boxsiz qor izi */
       #brand-title-text.sp-brand-snow {
         position: relative;
         display: inline-block;
@@ -177,18 +193,18 @@
       .sp-brand-snow-cap {
         position: absolute;
         top: -2px;
-        left: 1px;
-        width: 94%;
-        height: 6px;
+        left: 0;
+        width: 100%;
+        height: 7px;
         pointer-events: none;
         z-index: 5;
-        filter: var(--sp-snow-shadow);
+        filter: drop-shadow(0 1px 2px rgba(14, 116, 144, 0.25));
       }
     `;
     document.head.appendChild(style);
   }
 
-  // 2) Logo tepasiga Qorbobo shapkasi + StudyPrep yozuvi ustiga mayin qor uyumi
+  // 2) Logo ustiga eniga mos Qorbobo shapkasi + StudyPrep harflari ustiga mayin qor izi
   function decorateBrand() {
     const btnHome = document.getElementById('btn-home');
     if (!btnHome || btnHome.dataset.spWinterDecorated) return;
@@ -206,31 +222,45 @@
         wrap.appendChild(fallbackSpan);
       }
 
-      // Uchi o'ngga nafis qayrilib turgan Qorbobo shapkasi (SVG)
+      // 36px logo box eniga to'liq o'tiradigan (44x27), uchi o'ngga qayrilgan realistik Qorbobo shapkasi
       const hat = document.createElement('span');
       hat.className = 'sp-santa-hat';
       hat.setAttribute('aria-hidden', 'true');
       hat.innerHTML = `
-        <svg viewBox="0 0 44 36" width="28" height="23" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 64 40" width="44" height="27" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="spHatRed" x1="6" y1="26" x2="34" y2="4" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#DC2626"/>
-              <stop offset="55%" stop-color="#EF4444"/>
+            <linearGradient id="spVelvet" x1="12" y1="30" x2="48" y2="4" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#991B1B"/>
+              <stop offset="35%" stop-color="#DC2626"/>
+              <stop offset="72%" stop-color="#EF4444"/>
               <stop offset="100%" stop-color="#B91C1C"/>
             </linearGradient>
-            <linearGradient id="spHatFur" x1="0" y1="22" x2="0" y2="33" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FFFFFF"/>
-              <stop offset="100%" stop-color="#E0F2FE"/>
+            <linearGradient id="spVelvetFold" x1="36" y1="8" x2="54" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#B91C1C"/>
+              <stop offset="100%" stop-color="#7F1D1D"/>
             </linearGradient>
+            <linearGradient id="spCuff" x1="0" y1="22" x2="0" y2="35" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="65%" stop-color="#F1F5F9"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </linearGradient>
+            <radialGradient id="spPom" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="70%" stop-color="#E2E8F0"/>
+              <stop offset="100%" stop-color="#94A3B8"/>
+            </radialGradient>
           </defs>
-          <!-- Qayrilgan qizil qalpoq qismi -->
-          <path d="M5 25 C8 12 18 4 29 6 C35 7 39 11 38 16 C35 13 31 12 27 14 C25 18 26 22 27 25 Z" fill="url(#spHatRed)"/>
-          <!-- Yengil yorug'lik jilosi -->
-          <path d="M10 21 C12 13 19 8 27 8.5" stroke="rgba(255,255,255,0.35)" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- Shapkaning o'ngga qayrilgan uch qismi (orqa qatlam) -->
+          <path d="M35 8 C47 6 56 12 56 22 C52 19 47 17 42 18 Z" fill="url(#spVelvetFold)"/>
+          <!-- Shapkaning asosiy qizil gumbazi (logo eniga mos) -->
+          <path d="M7 27 C10 12 22 3 37 5 C45 6 52 10 55 17 C49 12 42 12 37 15 C39 19 41 23 42 27 Z" fill="url(#spVelvet)"/>
+          <!-- Yumshoq mato yorug'ligi -->
+          <path d="M13 22 C16 12 25 6.5 36 7.5" stroke="rgba(255,255,255,0.34)" stroke-width="2" stroke-linecap="round"/>
           <!-- Qayrilgan uchidagi yumshoq pom-pom -->
-          <circle cx="38.5" cy="17.5" r="4.2" fill="url(#spHatFur)" stroke="rgba(148,163,184,0.35)" stroke-width="0.6"/>
-          <!-- Pastki yumshoq oq hoshiya -->
-          <rect x="2.5" y="23.5" width="26.5" height="7.5" rx="3.75" fill="url(#spHatFur)" stroke="rgba(148,163,184,0.32)" stroke-width="0.6"/>
+          <circle cx="56.5" cy="23" r="5" fill="url(#spPom)"/>
+          <!-- Logo tepasini quchoqlab turgan yumshoq oq mo'yna hoshiya -->
+          <path d="M4 28 C4 24.2 8 22.8 14 23 C22 22.2 31 22.2 39 23 C45 23.2 48 24.8 48 28 C48 31.2 44.5 32.8 39 32.5 C31 31.8 21 31.8 13 32.5 C7.5 32.8 4 31.2 4 28 Z" fill="url(#spCuff)"/>
+          <path d="M9 26.2 C18 25 32 25 43 26.2" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
         </svg>
       `;
       wrap.appendChild(hat);
@@ -239,25 +269,102 @@
     const brandText = document.getElementById('brand-title-text');
     if (brandText && !brandText.querySelector('.sp-brand-snow-cap')) {
       brandText.classList.add('sp-brand-snow');
+      // Boxsiz, faqat baland harflar (S, t, d, P) tepasida mayin erib turgan 4 ta alohida qor parchasi
       const cap = document.createElement('span');
       cap.className = 'sp-brand-snow-cap';
       cap.setAttribute('aria-hidden', 'true');
       cap.innerHTML = `
-        <svg viewBox="0 0 120 10" width="100%" height="6" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 120 10" width="100%" height="7" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="spTextSnow" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
-              <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.72"/>
+            <linearGradient id="spTxtSn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.78"/>
             </linearGradient>
           </defs>
-          <path d="M2,8 C10,2 22,2 30,6 C38,3 48,1 60,5 C72,2 84,2 94,6 C102,3 111,4 118,8 C110,9 98,7.5 88,8.5 C74,7 60,9 46,7.8 C32,9 16,7.5 2,8 Z" fill="url(#spTextSnow)"/>
+          <!-- S harfi usti -->
+          <path d="M2,7 C4,2.5 11,2 14,5.5 C11,6.8 6,7.2 2,7 Z" fill="url(#spTxtSn)"/>
+          <!-- t harfi usti -->
+          <path d="M22,6.5 C24,2.5 29,2.5 31,6 C28,7 24,7 22,6.5 Z" fill="url(#spTxtSn)"/>
+          <!-- d harfi usti -->
+          <path d="M44,6.5 C46.5,2 53,2 56,6 C52,7.2 47,7 44,6.5 Z" fill="url(#spTxtSn)"/>
+          <!-- P harfi usti -->
+          <path d="M72,6.8 C75,2 84,2 88,5.8 C84,7.2 76,7.2 72,6.8 Z" fill="url(#spTxtSn)"/>
         </svg>
       `;
       brandText.appendChild(cap);
     }
   }
 
-  // 3) 2 qatlamli 60 FPS parallaks Canvas qor fizikasi
+  // 3) 6-qirrali haqiqiy kristall qor parchalari sprajtlarini oldindan chizish (60 FPS)
+  function createCrystalSprites(isDark) {
+    const sprites = [];
+    const sizes = [24, 32, 40];
+    const strokeCol = isDark ? 'rgba(240, 249, 255, 0.95)' : 'rgba(2, 132, 199, 0.72)';
+    const glowCol   = isDark ? 'rgba(186, 230, 253, 0.55)' : 'rgba(56, 189, 248, 0.35)';
+
+    sizes.forEach((sz, variant) => {
+      const c = document.createElement('canvas');
+      c.width = sz;
+      c.height = sz;
+      const ctx = c.getContext('2d');
+      const cx = sz / 2;
+      const cy = sz / 2;
+      const R = sz * 0.42;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = strokeCol;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = glowCol;
+      ctx.shadowBlur = isDark ? 4 : 2;
+      ctx.lineWidth = Math.max(1.1, sz * 0.045);
+
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 3);
+
+        // Asosiy kristall nuri
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -R);
+        ctx.stroke();
+
+        // Tashqi shoxchalar
+        const b1 = R * 0.62;
+        const len1 = R * 0.30;
+        ctx.beginPath();
+        ctx.moveTo(0, -b1);
+        ctx.lineTo(-len1 * 0.8, -b1 - len1 * 0.65);
+        ctx.moveTo(0, -b1);
+        ctx.lineTo(len1 * 0.8, -b1 - len1 * 0.65);
+        ctx.stroke();
+
+        // Ichki nozik shoxchalar (variant 1 va 2 da)
+        if (variant >= 1) {
+          const b2 = R * 0.34;
+          const len2 = R * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(0, -b2);
+          ctx.lineTo(-len2 * 0.8, -b2 - len2 * 0.65);
+          ctx.moveTo(0, -b2);
+          ctx.lineTo(len2 * 0.8, -b2 - len2 * 0.65);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Markaziy kristall nuqta
+      ctx.fillStyle = isDark ? '#FFFFFF' : '#E0F2FE';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(1.2, sz * 0.06), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      sprites.push(c);
+    });
+    return sprites;
+  }
+
+  // 4) 2 qatlamli 60 FPS parallaks qor dvigateli (haqiqiy aylanuvchi kristallar + mayda qor donalari)
   function startSnowEngine() {
     const ground = document.createElement('div');
     ground.id = 'sp-snow-ground';
@@ -300,12 +407,14 @@
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
+    const darkSprites = createCrystalSprites(true);
+    const lightSprites = createCrystalSprites(false);
+
     let isDark = document.documentElement.classList.contains('dark');
     new MutationObserver(() => {
       isDark = document.documentElement.classList.contains('dark');
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-    // Test yoki o'yin oynasi ochilganda qorni biroz xiralashtirish
     function syncFocusDim() {
       const quizEl = document.getElementById('view-quiz');
       const stageEl = document.getElementById('brain-stage');
@@ -320,98 +429,97 @@
     });
     syncFocusDim();
 
-    const backCount = IS_MOBILE ? 34 : 68;
-    const frontCount = IS_MOBILE ? 6 : 10;
+    const backCount = IS_MOBILE ? 28 : 54;
+    const frontCount = IS_MOBILE ? 9 : 16;
 
     function createFlake(layer, randomY) {
       const isFront = layer === 'front';
+      const isCrystal = isFront || Math.random() < 0.58;
       return {
         x: Math.random() * w,
-        y: randomY ? Math.random() * h : -12 - Math.random() * 40,
-        r: isFront ? (3.0 + Math.random() * 1.8) : (1.0 + Math.random() * 1.6),
-        vy: isFront ? (0.85 + Math.random() * 0.55) : (0.35 + Math.random() * 0.55),
-        swayAmp: isFront ? (0.55 + Math.random() * 0.65) : (0.25 + Math.random() * 0.45),
-        swayFreq: 0.008 + Math.random() * 0.014,
+        y: randomY ? Math.random() * h : -20 - Math.random() * 40,
+        size: isFront ? (11 + Math.random() * 7) : (isCrystal ? (6.5 + Math.random() * 5.5) : (1.4 + Math.random() * 1.4)),
+        isCrystal,
+        spriteIdx: Math.floor(Math.random() * 3),
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * (isFront ? 0.018 : 0.012),
+        vy: isFront ? (0.75 + Math.random() * 0.50) : (0.35 + Math.random() * 0.48),
+        swayAmp: isFront ? (0.45 + Math.random() * 0.55) : (0.22 + Math.random() * 0.38),
+        swayFreq: 0.008 + Math.random() * 0.012,
         phase: Math.random() * Math.PI * 2,
-        alpha: isFront ? (0.42 + Math.random() * 0.28) : (0.38 + Math.random() * 0.45)
+        alpha: isFront ? (0.58 + Math.random() * 0.30) : (0.42 + Math.random() * 0.40)
       };
     }
 
     const backFlakes = Array.from({ length: backCount }, () => createFlake('back', true));
     const frontFlakes = Array.from({ length: frontCount }, () => createFlake('front', true));
 
-    // Skroll inertsiyasi va desktop sichqoncha shabadasi
     let lastScrollY = window.scrollY;
     let scrollImpulse = 0;
     window.addEventListener('scroll', () => {
       const dy = window.scrollY - lastScrollY;
       lastScrollY = window.scrollY;
-      scrollImpulse = Math.max(-2.5, Math.min(2.5, scrollImpulse - dy * 0.04));
+      scrollImpulse = Math.max(-2.2, Math.min(2.2, scrollImpulse - dy * 0.035));
     }, { passive: true });
 
     let pointerWind = 0;
     if (!IS_MOBILE) {
       window.addEventListener('mousemove', (e) => {
-        pointerWind = ((e.clientX / Math.max(1, w)) - 0.5) * 0.65;
+        pointerWind = ((e.clientX / Math.max(1, w)) - 0.5) * 0.55;
       }, { passive: true });
     }
 
     let rafId = null;
     let tick = 0;
 
-    function drawFlake(ctx, f, isFront) {
-      const fillDark = isFront ? `rgba(240, 249, 255, ${f.alpha})` : `rgba(226, 232, 240, ${f.alpha})`;
-      const fillLight = isFront ? `rgba(56, 189, 248, ${f.alpha * 0.52})` : `rgba(14, 165, 233, ${f.alpha * 0.42})`;
-
-      if (isFront) {
-        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.6);
-        if (isDark) {
-          grad.addColorStop(0, `rgba(255, 255, 255, ${f.alpha})`);
-          grad.addColorStop(0.55, `rgba(186, 230, 253, ${f.alpha * 0.55})`);
-          grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
-        } else {
-          grad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.95, f.alpha + 0.25)})`);
-          grad.addColorStop(0.55, `rgba(56, 189, 248, ${f.alpha * 0.45})`);
-          grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        }
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r * 1.6, 0, Math.PI * 2);
-        ctx.fill();
+    function drawFlake(ctx, f, sprites) {
+      if (f.isCrystal) {
+        const sp = sprites[f.spriteIdx];
+        ctx.save();
+        ctx.globalAlpha = f.alpha;
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.drawImage(sp, -f.size / 2, -f.size / 2, f.size, f.size);
+        ctx.restore();
       } else {
-        ctx.fillStyle = isDark ? fillDark : fillLight;
+        ctx.fillStyle = isDark
+          ? `rgba(226, 232, 240, ${f.alpha})`
+          : `rgba(14, 165, 233, ${f.alpha * 0.48})`;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
     function step() {
       tick += 1;
-      const globalWind = Math.sin(tick * 0.004) * 0.35 + pointerWind;
+      const globalWind = Math.sin(tick * 0.004) * 0.32 + pointerWind;
       scrollImpulse *= 0.9;
+      const sprites = isDark ? darkSprites : lightSprites;
 
       bCtx.clearRect(0, 0, w, h);
       fCtx.clearRect(0, 0, w, h);
 
       for (let i = 0; i < backFlakes.length; i++) {
         const f = backFlakes[i];
-        f.y += f.vy + scrollImpulse * 0.25;
+        f.y += f.vy + scrollImpulse * 0.22;
         f.x += Math.sin(tick * f.swayFreq + f.phase) * f.swayAmp + globalWind * 0.55;
-        if (f.y > h + 10) { f.y = -8; f.x = Math.random() * w; }
-        if (f.x > w + 10) f.x = -8;
-        else if (f.x < -10) f.x = w + 8;
-        drawFlake(bCtx, f, false);
+        f.rot += f.vRot;
+        if (f.y > h + 16) { f.y = -14; f.x = Math.random() * w; }
+        if (f.x > w + 16) f.x = -14;
+        else if (f.x < -16) f.x = w + 14;
+        drawFlake(bCtx, f, sprites);
       }
 
       for (let i = 0; i < frontFlakes.length; i++) {
         const f = frontFlakes[i];
-        f.y += f.vy + scrollImpulse * 0.55;
+        f.y += f.vy + scrollImpulse * 0.48;
         f.x += Math.sin(tick * f.swayFreq + f.phase) * f.swayAmp + globalWind;
-        if (f.y > h + 16) { f.y = -14; f.x = Math.random() * w; }
-        if (f.x > w + 16) f.x = -14;
-        else if (f.x < -16) f.x = w + 14;
-        drawFlake(fCtx, f, true);
+        f.rot += f.vRot;
+        if (f.y > h + 22) { f.y = -20; f.x = Math.random() * w; }
+        if (f.x > w + 22) f.x = -20;
+        else if (f.x < -22) f.x = w + 20;
+        drawFlake(fCtx, f, sprites);
       }
 
       rafId = requestAnimationFrame(step);
@@ -432,9 +540,9 @@
     injectStyles();
     decorateBrand();
     if ('requestIdleCallback' in window) {
-      requestIdleCallback(startSnowEngine, { timeout: 600 });
+      requestIdleCallback(startSnowEngine, { timeout: 500 });
     } else {
-      setTimeout(startSnowEngine, 120);
+      setTimeout(startSnowEngine, 100);
     }
   }
 
