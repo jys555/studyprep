@@ -85,6 +85,70 @@
       background: rgba(15, 23, 42, 0.56);
       box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.20), 0 12px 32px -6px rgba(0, 0, 0, 0.58);
     }
+  
+    /* StudyPrep Brain Games — Apple Glassmorphism & Magic Entry Button */
+    @keyframes brainMagicShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .brain-magic-btn {
+      position: relative;
+      background: linear-gradient(120deg, #7c3aed, #6366f1, #ec4899, #7c3aed);
+      background-size: 240% 240%;
+      animation: brainMagicShimmer 5s ease infinite;
+      box-shadow: 0 6px 20px -6px rgba(124, 58, 237, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .brain-magic-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -6px rgba(124, 58, 237, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .brain-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      transition: transform 0.14s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .brain-tile:active { transform: scale(0.93); }
+    .brain-tile-off {
+      background: rgba(148, 163, 184, 0.22);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .dark .brain-tile-off {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .brain-tile-on {
+      background: linear-gradient(145deg, #fde68a, #f59e0b);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+    }
+    .brain-jug-shell {
+      position: relative;
+      width: 96px;
+      height: 118px;
+      border: 2.5px solid rgba(100, 116, 139, 0.55);
+      border-top: none;
+      border-radius: 0 0 18px 18px;
+      overflow: hidden;
+      background: rgba(248, 250, 252, 0.55);
+    }
+    .dark .brain-jug-shell {
+      border-color: rgba(203, 213, 225, 0.45);
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .brain-jug-water {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(180deg, #38bdf8, #2563eb);
+      transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 0 0 14px 14px;
+    }
+
   </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -253,9 +317,14 @@
           </div>
           <span id="hub-stat-questions" class="hidden">0</span>
         </div>
-        <div class="inline-flex p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 shrink-0">
-          <button type="button" data-subj-scope="mine" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-sm transition">Fanlarim</button>
-          <button type="button" data-subj-scope="all" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">Barchasi</button>
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <div class="inline-flex p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 shrink-0">
+            <button type="button" data-subj-scope="mine" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-sm transition">Fanlarim</button>
+            <button type="button" data-subj-scope="all" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">Barchasi</button>
+          </div>
+          <button id="btn-open-brain-games" type="button" class="brain-magic-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold text-white transition cursor-pointer shrink-0">
+            <span>✨</span><span>Brain Games</span>
+          </button>
         </div>
       </div>
 
@@ -276,8 +345,125 @@
       <div id="topics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
+    <!-- VIEW: BRAIN GAMES (Apple Glassmorphism — Hub + In-Game Shell + Per-Game Leaders) -->
+    <section id="view-brain-games" class="hidden fade-in space-y-4">
+      <!-- Hub Screen -->
+      <div id="brain-hub" class="space-y-4">
+        <div class="glass-card rounded-2xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button id="btn-brain-back-home" type="button" class="w-9 h-9 rounded-xl glass-icon-btn inline-flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-violet-600 transition shrink-0" aria-label="Orqaga">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-tight truncate">✨ Brain Games</h1>
+              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Mantiqiy jumboqlar · har bir o‘yinda eng yaxshi natijangiz saqlanadi</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-500/15 to-indigo-500/15 border border-violet-400/40 text-xs font-extrabold text-violet-700 dark:text-violet-300">
+              <span>🧠</span><span id="brain-total-score">0</span><span>ball</span>
+            </div>
+            <button id="btn-brain-open-lb" type="button" class="px-3 py-1.5 rounded-xl glass-sub text-xs font-extrabold text-amber-600 dark:text-amber-300 hover:bg-amber-50/70 dark:hover:bg-amber-950/40 transition">
+              🏆 Reyting
+            </button>
+          </div>
+        </div>
+
+        <div id="brain-games-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- In-Game Shell -->
+      <div id="brain-stage" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button id="btn-brain-back-hub" type="button" class="w-9 h-9 rounded-xl glass-icon-btn inline-flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-violet-600 transition shrink-0" aria-label="O'yinlar">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="min-w-0">
+              <h2 id="bg-stage-title" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate"></h2>
+              <p id="bg-stage-sub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl glass-sub text-xs font-extrabold text-slate-800 dark:text-slate-100 tabular-nums">
+              <span>⏱</span><span id="bg-timer">00:00</span>
+            </div>
+            <div class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-violet-600/15 border border-violet-400/35 text-xs font-extrabold text-violet-700 dark:text-violet-300 tabular-nums">
+              <span id="bg-metric-label">Harakat:</span><span id="bg-metric-val">0</span>
+            </div>
+            <div class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
+              <span>★</span><span id="bg-best-val">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Board Area -->
+        <div id="bg-board" class="glass-card rounded-2xl p-4 sm:p-5"></div>
+
+        <!-- Status & Bottom Thumb Controls -->
+        <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div id="bg-status" class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 min-w-0 flex-1"></div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="bg-btn-undo" type="button" class="px-3 py-2 rounded-xl glass-sub text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition">↩ Bekor</button>
+            <button id="bg-btn-reset" type="button" class="px-3 py-2 rounded-xl glass-sub text-xs font-bold text-rose-600 dark:text-rose-300 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition">↺ Qayta</button>
+            <button id="bg-btn-new" type="button" class="hidden px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold shadow-sm hover:bg-violet-700 transition">✦ Yangi</button>
+          </div>
+        </div>
+
+        <!-- Per-Game Top Leaders (directly inside each game!) -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span>🏆</span><span id="bg-leaders-title">O‘yin liderlari</span>
+            </h3>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Eng yaxshi natijalar</span>
+          </div>
+          <div id="bg-leaders-list" class="space-y-2">
+            <div class="py-4 text-center text-xs text-slate-500">Yuklanmoqda...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Apple Glassmorphism Win Modal (replaces browser alert()) -->
+      <div id="bg-win-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-sm">
+        <div class="apple-glass rounded-3xl p-6 max-w-sm w-full text-center space-y-4 border border-white/60 dark:border-white/15">
+          <div class="text-4xl">🎉</div>
+          <div>
+            <div id="bg-win-badge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-400/40 mb-1.5">✦ Yangi shaxsiy rekord!</div>
+            <h3 id="bg-win-title" class="text-lg font-extrabold text-slate-900 dark:text-white">Ajoyib natija!</h3>
+            <p id="bg-win-sub" class="text-xs text-slate-600 dark:text-slate-300 mt-1"></p>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="glass-sub rounded-2xl p-2.5">
+              <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Ball</div>
+              <div id="bg-win-score" class="text-base font-extrabold text-violet-600 dark:text-violet-300 tabular-nums">0</div>
+            </div>
+            <div class="glass-sub rounded-2xl p-2.5">
+              <div id="bg-win-metric-lbl" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Harakat</div>
+              <div id="bg-win-moves" class="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">0</div>
+            </div>
+            <div class="glass-sub rounded-2xl p-2.5">
+              <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Vaqt</div>
+              <div id="bg-win-time" class="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">0s</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button id="bg-win-replay" type="button" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold shadow-sm transition">↺ Qayta o‘ynash</button>
+            <button id="bg-win-close" type="button" class="flex-1 py-2.5 rounded-xl glass-sub text-xs font-extrabold text-slate-700 dark:text-slate-200 transition">O‘yinlar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- VIEW 3: LEADERBOARD (Podium-First & Category Reward SVGs) -->
     <section id="view-leaderboard" class="hidden fade-in space-y-3.5">
+      <!-- Mode Switch: Testlar | Brain (same filters below for both!) -->
+      <div class="flex items-center justify-center">
+        <div class="inline-flex p-1 rounded-2xl glass-card w-full max-w-xs">
+          <button type="button" data-lb-mode="tests" class="lb-mode-btn flex-1 px-4 py-2 rounded-xl text-xs font-extrabold bg-violet-600 text-white shadow-sm transition">📚 Testlar</button>
+          <button type="button" data-lb-mode="brain" class="lb-mode-btn flex-1 px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 transition">🧠 Brain</button>
+        </div>
+      </div>
       <!-- Top Controls Bar -->
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="inline-flex p-1 rounded-xl glass-card">
@@ -339,7 +525,7 @@
             <p>• <b>🔥 Streak:</b> har kuni kamida 1 sessiya ishlasangiz yonadi; 1 kun o‘tkazib yuborilsa 0 ga tushadi.</p>
           </div>
           <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 space-y-1">
-            <div class="text-[11px] font-extrabold text-amber-600 dark:text-amber-400">Haftalik mukofotlar (yakshanba 23:59):</div>
+            <div class="text-[11px] font-extrabold text-amber-600 dark:text-amber-400">Haftalik mukofotlar (yakshanba 20:30):</div>
             <p>• <b>Guruh Top-3</b> → Kristall Yulduz</p>
             <p>• <b>Yo‘nalish Top-3</b> → Metall Medal (1 / 2 / 3)</p>
             <p>• <b>Universitet Top-3</b> → Imperator Toji + 7 kunlik Avatar Halqasi</p>
@@ -2125,7 +2311,7 @@
 
     function renderAll() {
       updateNavbar();
-      ['view-auth-gate', 'view-subjects', 'view-topics', 'view-leaderboard', 'view-quiz', 'view-admin'].forEach((id) => {
+      ['view-auth-gate', 'view-subjects', 'view-topics', 'view-leaderboard', 'view-quiz', 'view-admin', 'view-brain-games'].forEach((id) => {
         document.getElementById(id).classList.add('hidden');
       });
 
@@ -2158,6 +2344,9 @@
       } else if (state.view === 'admin') {
         document.getElementById('view-admin').classList.remove('hidden');
         renderAdminPage();
+      } else if (state.view === 'brain-games') {
+        document.getElementById('view-brain-games').classList.remove('hidden');
+        if (window.SPBrain) window.SPBrain.openView();
       }
       updateFloatingTimerVisibility();
     }
@@ -4244,8 +4433,10 @@
 
     // Multi-level Leaderboard V2 (Vercel API + Supabase Postgres)
     async function loadLeaderboardV2(forceRefresh = false) {
+      if (!sp2.lbMode) sp2.lbMode = 'tests';
+      const isBrain = sp2.lbMode === 'brain';
       const now = Date.now();
-      if (!forceRefresh && sp2.rankings && (now - sp2.rankingsAt) < 25000) {
+      if (!forceRefresh && sp2.rankings && sp2.rankingsMode === sp2.lbMode && (now - sp2.rankingsAt) < 25000) {
         renderLeaderboardV2();
         return;
       }
@@ -4254,14 +4445,21 @@
       renderLeaderboardV2();
       try {
         if (!sp2.lbCohort && sp2.profile?.cohort_year) sp2.lbCohort = Number(sp2.profile.cohort_year);
-        const snapUrl = sp2.lbCohort ? `/api/rankings?scope=snapshot&cohort=${sp2.lbCohort}` : '/api/rankings?scope=snapshot';
+        const modeQs = isBrain ? 'mode=brain&' : '';
+        const snapUrl = sp2.lbCohort
+          ? `/api/rankings?${modeQs}scope=snapshot&cohort=${sp2.lbCohort}`
+          : `/api/rankings?${modeQs}scope=snapshot`;
         const reqs = [sp2Fetch(snapUrl)];
         if (state.user && auth.currentUser) {
-          reqs.push(sp2Fetch('/api/rankings?scope=me', { authRequired: true }).catch(() => null));
+          reqs.push(sp2Fetch(`/api/rankings?${modeQs}scope=me`, { authRequired: true }).catch(() => null));
         }
         const [snap, meRes] = await Promise.all(reqs);
         sp2.rankings = snap;
+        sp2.rankingsMode = sp2.lbMode;
         sp2.myRanks = meRes?.me || null;
+        if (isBrain && meRes?.me?.myScores && window.SPBrain) {
+          window.SPBrain.syncMyScores(meRes.me.myScores, meRes.me.totalBrainScore || 0);
+        }
         sp2.rankingsAt = Date.now();
       } catch (e) {
         state.leaderboardError = e.message || 'Reytingni yuklab bo‘lmadi.';
@@ -4284,7 +4482,7 @@
           <div class="py-8 text-center space-y-2">
             <div class="flex justify-center">${R ? R.svgCrown('gold', 56) : '👑'}</div>
             <div class="text-sm font-extrabold text-slate-900 dark:text-white">Ilk chempionlar kutilmoqda</div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">Haftalik kubok har yakshanba 23:59 da yakunlanadi. Universitet Top-3, Yo‘nalishlar Top-3, Hafta Guruhi va Hafta Yo‘nalishi shu yerda abadiy muhrlanadi.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">Haftalik kubok har yakshanba 20:30 da yakunlanadi. Universitet Top-3, Yo‘nalishlar Top-3, Hafta Guruhi va Hafta Yo‘nalishi shu yerda abadiy muhrlanadi.</p>
           </div>`;
         return;
       }
@@ -4383,6 +4581,17 @@
       const myCard = document.getElementById('my-rank-card');
       const subBarEl = document.getElementById('lb-sub-bar');
       const subFiltersEl = document.getElementById('lb-sub-filters');
+
+      if (!sp2.lbMode) sp2.lbMode = 'tests';
+      const isBrainMode = sp2.lbMode === 'brain';
+      document.querySelectorAll('.lb-mode-btn').forEach((b) => {
+        const active = b.dataset.lbMode === sp2.lbMode;
+        b.className = active
+          ? 'lb-mode-btn flex-1 px-4 py-2 rounded-xl text-xs font-extrabold bg-violet-600 text-white shadow-sm transition'
+          : 'lb-mode-btn flex-1 px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 transition';
+      });
+      document.getElementById('btn-open-hof')?.classList.toggle('hidden', isBrainMode);
+      document.getElementById('btn-cup-rules')?.classList.toggle('hidden', isBrainMode);
 
       document.querySelectorAll('.lb-main-tab').forEach((b) => {
         const active = b.dataset.lbTab === sp2.lbTab;
@@ -4809,6 +5018,515 @@
         authModal.classList.remove('hidden');
       }
     });
+  
+    // =========================================================================
+    // STUDYPREP BRAIN GAMES ENGINE (Apple Glassmorphism · 3 Games · Replay Anti-Cheat)
+    // =========================================================================
+    (function initStudyPrepBrainGames() {
+      const GAMES = [
+        {
+          id: 'water-jug',
+          title: 'Water Jug (4L & 9L)',
+          icon: '💧',
+          accent: 'from-sky-500/20 to-blue-600/20 border-sky-400/40 text-sky-700 dark:text-sky-300',
+          desc: '4L va 9L idishlar yordamida 1 dan 9 litrgacha barcha hajmlarni eng kam harakatda hosil qiling.',
+          metricLabel: 'Harakat:',
+          metricUnit: 'harakat'
+        },
+        {
+          id: 'bridge-torch',
+          title: 'Ko‘prik va Chiroq',
+          icon: '🔥',
+          accent: 'from-amber-500/20 to-orange-600/20 border-amber-400/40 text-amber-700 dark:text-amber-300',
+          desc: '4 kishini (1, 2, 5, 8 daq) bitta chiroq bilan eng kam vaqtda narigi qirg‘oqqa o‘tkazing.',
+          metricLabel: 'Vaqt:',
+          metricUnit: 'daq'
+        },
+        {
+          id: 'lights-out',
+          title: 'Lights Out (5×5)',
+          icon: '💡',
+          accent: 'from-violet-500/20 to-fuchsia-600/20 border-violet-400/40 text-violet-700 dark:text-violet-300',
+          desc: 'Barcha yonib turgan chiroqlarni o‘chiring — har bir bosish 4 ta qo‘shnisini ham o‘zgartiradi.',
+          metricLabel: 'Harakat:',
+          metricUnit: 'harakat'
+        }
+      ];
+
+      const bg = {
+        activeGameId: null,
+        myScores: {},
+        totalScore: 0,
+        loadedMy: false,
+        timerId: null,
+        startedAt: 0,
+        elapsedSec: 0,
+        won: false,
+        // Per-game state
+        wj: { a: 0, b: 0, targets: new Set(), moves: [], history: [] },
+        bt: { times: { A: 1, B: 2, C: 5, D: 8 }, pos: { A: 0, B: 0, C: 0, D: 0 }, torch: 0, totalMin: 0, selected: [], moves: [], history: [] },
+        lo: { board: [], initial: [], moves: [] }
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function fmtSec(s) {
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function stopTimer() {
+        if (bg.timerId) { clearInterval(bg.timerId); bg.timerId = null; }
+      }
+
+      function startTimer() {
+        stopTimer();
+        bg.startedAt = Date.now();
+        bg.elapsedSec = 0;
+        $('bg-timer').textContent = '00:00';
+        bg.timerId = setInterval(() => {
+          if (bg.won) return;
+          bg.elapsedSec = Math.floor((Date.now() - bg.startedAt) / 1000);
+          $('bg-timer').textContent = fmtSec(bg.elapsedSec);
+        }, 500);
+      }
+
+      async function loadMyBrainScores(force = false) {
+        if (!state.user || !auth.currentUser) return;
+        if (bg.loadedMy && !force) return;
+        try {
+          const res = await sp2Fetch('/api/rankings?mode=brain&scope=me', { authRequired: true });
+          if (res?.me) {
+            bg.myScores = res.me.myScores || {};
+            bg.totalScore = res.me.totalBrainScore || 0;
+            bg.loadedMy = true;
+            renderHub();
+            if (bg.activeGameId) updateBestPill();
+          }
+        } catch (e) {}
+      }
+
+      function updateBestPill() {
+        const sc = bg.myScores[bg.activeGameId]?.bestScore;
+        $('bg-best-val').textContent = sc ? `${sc}` : '—';
+      }
+
+      function renderHub() {
+        $('brain-total-score').textContent = bg.totalScore || 0;
+        const grid = $('brain-games-grid');
+        if (!grid) return;
+        grid.innerHTML = GAMES.map((g) => {
+          const rec = bg.myScores[g.id];
+          const bestHtml = rec && rec.bestScore > 0
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/40">★ ${rec.bestScore} ball</span>`
+            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold glass-sub text-slate-500 dark:text-slate-400">Hali o‘ynalmagan</span>`;
+          return `
+            <button type="button" data-open-game="${g.id}" class="glass-card rounded-2xl p-4 sm:p-5 text-left hover:scale-[1.01] active:scale-[0.99] transition flex flex-col justify-between gap-4 cursor-pointer">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${g.accent} border flex items-center justify-center text-2xl shadow-sm">${g.icon}</div>
+                  ${bestHtml}
+                </div>
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${escapeHtml(g.title)}</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${escapeHtml(g.desc)}</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/10">
+                <span class="text-xs font-extrabold text-violet-600 dark:text-violet-300">O‘ynash →</span>
+                ${rec && rec.bestMoves ? `<span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Rekord: ${rec.bestMoves} ${g.metricUnit}</span>` : ''}
+              </div>
+            </button>`;
+        }).join('');
+
+        grid.querySelectorAll('[data-open-game]').forEach((btn) => {
+          btn.addEventListener('click', () => openGame(btn.dataset.openGame));
+        });
+      }
+
+      async function loadGameLeaders(gameId) {
+        const listEl = $('bg-leaders-list');
+        const g = GAMES.find((x) => x.id === gameId);
+        $('bg-leaders-title').textContent = g ? `${g.title} — Top liderlar` : 'O‘yin liderlari';
+        listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-500">Liderlar yuklanmoqda...</div>`;
+        try {
+          const res = await sp2Fetch(`/api/rankings?mode=brain&scope=game&gameId=${encodeURIComponent(gameId)}`);
+          const leaders = res?.leaders || [];
+          if (!leaders.length) {
+            listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-500 dark:text-slate-400">Hali rekord o‘rnatilmagan — birinchi lider bo‘ling!</div>`;
+            return;
+          }
+          const medals = ['🥇', '🥈', '🥉'];
+          listEl.innerHTML = leaders.map((u, idx) => {
+            const isMe = state.user && u.uid === state.user.uid;
+            const avatar = u.photo_url
+              ? `<img src="${escapeHtml(u.photo_url)}" class="w-8 h-8 rounded-full object-cover shrink-0" alt="">`
+              : `<div class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${escapeHtml(getInitials(u.display_name || 'T', ''))}</div>`;
+            return `
+              <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl ${isMe ? 'bg-violet-500/15 border border-violet-400/40' : 'glass-sub'}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 text-center text-xs font-extrabold ${idx < 3 ? 'text-base' : 'text-slate-500 dark:text-slate-400'}">${medals[idx] || ('#' + (idx + 1))}</span>
+                  ${avatar}
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(u.display_name || 'Talaba')}</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(u.group_code || u.faculty_code || '')} · ${u.best_moves} ${g?.metricUnit || ''} · ${u.best_time_sec}s</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-violet-600/15 text-violet-700 dark:text-violet-300 text-xs font-extrabold tabular-nums shrink-0">${u.best_score}</span>
+              </div>`;
+          }).join('');
+        } catch (e) {
+          listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-500">Liderlarni yuklab bo‘lmadi.</div>`;
+        }
+      }
+
+      async function handleWin(gameId, payload, metricVal, metricLbl) {
+        bg.won = true;
+        stopTimer();
+        const elapsed = Math.max(1, Math.floor((Date.now() - bg.startedAt) / 1000));
+        $('bg-win-title').textContent = 'Natija tekshirilmoqda...';
+        $('bg-win-sub').textContent = 'Server yechimingizni tasdiqlamoqda';
+        $('bg-win-badge').classList.add('hidden');
+        $('bg-win-score').textContent = '...';
+        $('bg-win-metric-lbl').textContent = metricLbl;
+        $('bg-win-moves').textContent = String(metricVal);
+        $('bg-win-time').textContent = `${elapsed}s`;
+        $('bg-win-modal').classList.remove('hidden');
+
+        try {
+          const res = await sp2Fetch('/api/brain-submit', {
+            method: 'POST',
+            authRequired: true,
+            body: { gameId, timeSec: elapsed, ...payload }
+          });
+          $('bg-win-score').textContent = String(res.score || 0);
+          $('bg-win-title').textContent = res.isNewBest ? 'Ajoyib! Rekord yangilandi!' : 'Yechim muvaffaqiyatli!';
+          $('bg-win-sub').textContent = `Eng yaxshi natijangiz: ${res.bestScore} ball · Umumiy Brain: ${res.totalBrainScore} ball`;
+          if (res.isNewBest) $('bg-win-badge').classList.remove('hidden');
+          bg.myScores[gameId] = {
+            bestScore: res.bestScore,
+            bestMoves: res.isNewBest ? metricVal : (bg.myScores[gameId]?.bestMoves || metricVal),
+            bestTimeSec: res.isNewBest ? elapsed : (bg.myScores[gameId]?.bestTimeSec || elapsed)
+          };
+          bg.totalScore = res.totalBrainScore || bg.totalScore;
+          updateBestPill();
+          renderHub();
+          loadGameLeaders(gameId);
+          // Clear leaderboard cache so Brain tab refreshes cleanly
+          sp2.rankingsAt = 0;
+        } catch (e) {
+          $('bg-win-title').textContent = 'Yechim yakunlandi!';
+          $('bg-win-sub').textContent = e.message || 'Natijani saqlashda xatolik yuz berdi.';
+          $('bg-win-score').textContent = '—';
+        }
+      }
+
+      // ---- GAME 1: WATER JUG (4L & 9L) ----
+      function initWaterJug() {
+        bg.won = false;
+        bg.wj = { a: 0, b: 0, targets: new Set(), moves: [], history: [] };
+        $('bg-btn-new').classList.add('hidden');
+        $('bg-status').textContent = '1 dan 9 litrgacha barcha hajmlarni idishlarda hosil qiling.';
+        startTimer();
+        renderWaterJug();
+      }
+
+      function actWaterJug(op) {
+        if (bg.won) return;
+        const w = bg.wj;
+        w.history.push({ a: w.a, b: w.b, targets: new Set(w.targets) });
+        if (op === 'fillA') { w.a = 9; $('bg-status').textContent = '9L idish to‘ldirildi.'; }
+        else if (op === 'fillB') { w.b = 4; $('bg-status').textContent = '4L idish to‘ldirildi.'; }
+        else if (op === 'emptyA') { w.a = 0; $('bg-status').textContent = '9L idish bo‘shatildi.'; }
+        else if (op === 'emptyB') { w.b = 0; $('bg-status').textContent = '4L idish bo‘shatildi.'; }
+        else if (op === 'pourAtoB') { const t = Math.min(w.a, 4 - w.b); w.a -= t; w.b += t; $('bg-status').textContent = `9L → 4L ga ${t}L quyildi.`; }
+        else if (op === 'pourBtoA') { const t = Math.min(w.b, 9 - w.a); w.b -= t; w.a += t; $('bg-status').textContent = `4L → 9L ga ${t}L quyildi.`; }
+        w.moves.push(op);
+        if (w.a >= 1 && w.a <= 9) w.targets.add(w.a);
+        if (w.b >= 1 && w.b <= 9) w.targets.add(w.b);
+        renderWaterJug();
+        if (w.targets.size === 9) {
+          handleWin('water-jug', { moves: w.moves }, w.moves.length, 'Harakat');
+        }
+      }
+
+      function renderWaterJug() {
+        const w = bg.wj;
+        $('bg-metric-val').textContent = String(w.moves.length);
+        const pctA = Math.round((w.a / 9) * 100);
+        const pctB = Math.round((w.b / 4) * 100);
+        const targetsHtml = Array.from({ length: 9 }, (_, i) => i + 1).map((n) => {
+          const ok = w.targets.has(n);
+          return `<div class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-extrabold transition ${ok ? 'bg-emerald-500 text-white shadow-sm' : 'glass-sub text-slate-500 dark:text-slate-400'}">${n}L</div>`;
+        }).join('');
+        $('bg-board').innerHTML = `
+          <div class="space-y-5">
+            <div class="flex items-end justify-center gap-8 sm:gap-14 py-2">
+              <div class="flex flex-col items-center gap-2">
+                <div class="text-xs font-extrabold text-slate-600 dark:text-slate-300">9L Idish</div>
+                <div class="brain-jug-shell">
+                  <div class="brain-jug-water" style="height:${pctA}%"></div>
+                  <div class="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-slate-900 dark:text-white drop-shadow">${w.a} / 9L</div>
+                </div>
+              </div>
+              <div class="flex flex-col items-center gap-2">
+                <div class="text-xs font-extrabold text-slate-600 dark:text-slate-300">4L Idish</div>
+                <div class="brain-jug-shell" style="height:86px;width:82px">
+                  <div class="brain-jug-water" style="height:${pctB}%"></div>
+                  <div class="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-slate-900 dark:text-white drop-shadow">${w.b} / 4L</div>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button type="button" data-wj="fillA" class="py-2.5 px-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-700 dark:text-sky-300 text-xs font-extrabold hover:bg-sky-500/25 transition">9L to‘ldirish</button>
+              <button type="button" data-wj="fillB" class="py-2.5 px-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-700 dark:text-sky-300 text-xs font-extrabold hover:bg-sky-500/25 transition">4L to‘ldirish</button>
+              <button type="button" data-wj="pourAtoB" class="py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-xs font-extrabold hover:bg-amber-500/25 transition">9L → 4L quyish</button>
+              <button type="button" data-wj="pourBtoA" class="py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-xs font-extrabold hover:bg-amber-500/25 transition">4L → 9L quyish</button>
+              <button type="button" data-wj="emptyA" class="py-2.5 px-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-700 dark:text-rose-300 text-xs font-extrabold hover:bg-rose-500/25 transition">9L bo‘shatish</button>
+              <button type="button" data-wj="emptyB" class="py-2.5 px-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-700 dark:text-rose-300 text-xs font-extrabold hover:bg-rose-500/25 transition">4L bo‘shatish</button>
+            </div>
+            <div class="pt-2 border-t border-slate-200/60 dark:border-white/10 space-y-2">
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 text-center">Hosil qilingan hajmlar (${w.targets.size}/9):</div>
+              <div class="flex items-center justify-center flex-wrap gap-1.5">${targetsHtml}</div>
+            </div>
+          </div>`;
+        $('bg-board').querySelectorAll('[data-wj]').forEach((b) => {
+          b.addEventListener('click', () => actWaterJug(b.dataset.wj));
+        });
+      }
+
+      // ---- GAME 2: BRIDGE & TORCH ----
+      function initBridgeTorch() {
+        bg.won = false;
+        bg.bt = { times: { A: 1, B: 2, C: 5, D: 8 }, pos: { A: 0, B: 0, C: 0, D: 0 }, torch: 0, totalMin: 0, selected: [], moves: [], history: [] };
+        $('bg-btn-new').classList.add('hidden');
+        $('bg-status').textContent = 'Chiroq turgan tomondan 1 yoki 2 kishini tanlab ko‘prikdan o‘tkazing.';
+        startTimer();
+        renderBridgeTorch();
+      }
+
+      function renderBridgeTorch() {
+        const b = bg.bt;
+        $('bg-metric-val').textContent = `${b.totalMin} daq`;
+        const renderBank = (side) => Object.keys(b.pos).filter((p) => b.pos[p] === side).map((p) => {
+          const sel = b.selected.includes(p);
+          const dis = b.pos[p] !== b.torch;
+          return `<button type="button" data-bt-p="${p}" ${dis ? 'disabled' : ''} class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold transition ${
+            sel ? 'bg-violet-600 text-white shadow-sm ring-2 ring-violet-400/60' : dis ? 'glass-sub opacity-45 cursor-not-allowed text-slate-500' : 'glass-sub text-slate-900 dark:text-white hover:border-violet-400'
+          }">${p} (${b.times[p]} daq)</button>`;
+        }).join('') || `<div class="text-[11px] text-slate-400 py-4 text-center">Bo‘sh</div>`;
+
+        $('bg-board').innerHTML = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-3 gap-2 sm:gap-3 items-stretch">
+              <div class="glass-sub rounded-2xl p-2.5 space-y-2">
+                <div class="text-[11px] font-extrabold text-center ${b.torch === 0 ? 'text-amber-600 dark:text-amber-300' : 'text-slate-500'}">${b.torch === 0 ? '🔥 Chap qirg‘oq' : 'Chap qirg‘oq'}</div>
+                ${renderBank(0)}
+              </div>
+              <div class="flex flex-col items-center justify-center gap-3 px-1">
+                <div class="text-2xl">${b.torch === 0 ? '🔥 ➔' : '⬅ 🔥'}</div>
+                <div class="w-full h-2 rounded-full bg-gradient-to-r from-sky-400 via-violet-500 to-sky-400 opacity-75"></div>
+                <button id="bg-bt-cross" type="button" ${b.selected.length === 0 ? 'disabled' : ''} class="w-full py-2.5 px-2 rounded-xl bg-violet-600 disabled:opacity-40 text-white text-xs font-extrabold shadow-sm hover:bg-violet-700 transition">
+                  ${b.torch === 0 ? 'O‘tish ➔' : '⬅ Qaytish'}
+                </button>
+              </div>
+              <div class="glass-sub rounded-2xl p-2.5 space-y-2">
+                <div class="text-[11px] font-extrabold text-center ${b.torch === 1 ? 'text-amber-600 dark:text-amber-300' : 'text-slate-500'}">${b.torch === 1 ? '🔥 O‘ng qirg‘oq' : 'O‘ng qirg‘oq'}</div>
+                ${renderBank(1)}
+              </div>
+            </div>
+          </div>`;
+
+        $('bg-board').querySelectorAll('[data-bt-p]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (bg.won) return;
+            const p = btn.dataset.btP;
+            if (b.pos[p] !== b.torch) return;
+            const idx = b.selected.indexOf(p);
+            if (idx > -1) b.selected.splice(idx, 1);
+            else if (b.selected.length < 2) b.selected.push(p);
+            renderBridgeTorch();
+          });
+        });
+
+        $('bg-bt-cross')?.addEventListener('click', () => {
+          if (bg.won || b.selected.length < 1 || b.selected.length > 2) return;
+          b.history.push({ pos: { ...b.pos }, torch: b.torch, totalMin: b.totalMin });
+          const stepMax = Math.max(...b.selected.map((p) => b.times[p]));
+          b.totalMin += stepMax;
+          const nextSide = 1 - b.torch;
+          b.selected.forEach((p) => { b.pos[p] = nextSide; });
+          b.moves.push([...b.selected]);
+          $('bg-status').textContent = `${b.selected.join(' va ')} o‘tdi (+${stepMax} daq).`;
+          b.torch = nextSide;
+          b.selected = [];
+          renderBridgeTorch();
+          if (Object.values(b.pos).every((v) => v === 1)) {
+            handleWin('bridge-torch', { moves: b.moves }, b.totalMin, 'Daqiqa');
+          }
+        });
+      }
+
+      // ---- GAME 3: LIGHTS OUT (5x5) ----
+      function toggleLoBoard(board, r, c) {
+        const dirs = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) board[nr * 5 + nc] = !board[nr * 5 + nc];
+        }
+      }
+
+      function initLightsOut(keepBoard = false) {
+        bg.won = false;
+        $('bg-btn-new').classList.remove('hidden');
+        if (!keepBoard || bg.lo.initial.length !== 25) {
+          const b = Array(25).fill(false);
+          const steps = 10 + Math.floor(Math.random() * 6);
+          for (let i = 0; i < steps; i++) {
+            toggleLoBoard(b, Math.floor(Math.random() * 5), Math.floor(Math.random() * 5));
+          }
+          if (!b.some(Boolean)) toggleLoBoard(b, 2, 2);
+          bg.lo.initial = [...b];
+        }
+        bg.lo.board = [...bg.lo.initial];
+        bg.lo.moves = [];
+        $('bg-status').textContent = 'Barcha chiroqlarni o‘chiring!';
+        startTimer();
+        renderLightsOut();
+      }
+
+      function renderLightsOut() {
+        const l = bg.lo;
+        $('bg-metric-val').textContent = String(l.moves.length);
+        const cells = l.board.map((on, idx) => {
+          const r = Math.floor(idx / 5), c = idx % 5;
+          return `<button type="button" data-lo-r="${r}" data-lo-c="${c}" class="brain-tile ${on ? 'brain-tile-on' : 'brain-tile-off'}" aria-label="Katak ${r+1}-${c+1}"></button>`;
+        }).join('');
+        $('bg-board').innerHTML = `<div class="grid grid-cols-5 gap-2.5 max-w-[320px] mx-auto py-1">${cells}</div>`;
+        $('bg-board').querySelectorAll('[data-lo-r]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (bg.won) return;
+            const r = Number(btn.dataset.loR), c = Number(btn.dataset.loC);
+            toggleLoBoard(l.board, r, c);
+            l.moves.push({ r, c });
+            renderLightsOut();
+            if (!l.board.some(Boolean)) {
+              handleWin('lights-out', { initialBoard: l.initial, moves: l.moves }, l.moves.length, 'Harakat');
+            }
+          });
+        });
+      }
+
+      function openGame(gameId) {
+        const g = GAMES.find((x) => x.id === gameId);
+        if (!g) return;
+        bg.activeGameId = gameId;
+        $('brain-hub').classList.add('hidden');
+        $('brain-stage').classList.remove('hidden');
+        $('bg-stage-title').textContent = g.title;
+        $('bg-stage-sub').textContent = g.desc;
+        $('bg-metric-label').textContent = g.metricLabel;
+        updateBestPill();
+        if (gameId === 'water-jug') initWaterJug();
+        else if (gameId === 'bridge-torch') initBridgeTorch();
+        else if (gameId === 'lights-out') initLightsOut(false);
+        loadGameLeaders(gameId);
+      }
+
+      function backToHub() {
+        stopTimer();
+        bg.activeGameId = null;
+        $('bg-win-modal').classList.add('hidden');
+        $('brain-stage').classList.add('hidden');
+        $('brain-hub').classList.remove('hidden');
+        renderHub();
+      }
+
+      // Wire buttons
+      $('btn-open-brain-games')?.addEventListener('click', () => {
+        state.view = 'brain-games';
+        renderAll();
+      });
+      $('btn-brain-back-home')?.addEventListener('click', () => {
+        stopTimer();
+        state.view = 'subjects';
+        renderAll();
+      });
+      $('btn-brain-back-hub')?.addEventListener('click', backToHub);
+      $('btn-brain-open-lb')?.addEventListener('click', () => {
+        stopTimer();
+        sp2.lbMode = 'brain';
+        state.view = 'leaderboard';
+        renderAll();
+        loadLeaderboardV2(true);
+      });
+
+      $('bg-btn-undo')?.addEventListener('click', () => {
+        if (bg.won) return;
+        if (bg.activeGameId === 'water-jug' && bg.wj.history.length) {
+          const prev = bg.wj.history.pop();
+          bg.wj.a = prev.a; bg.wj.b = prev.b; bg.wj.targets = prev.targets;
+          bg.wj.moves.pop();
+          renderWaterJug();
+        } else if (bg.activeGameId === 'bridge-torch' && bg.bt.history.length) {
+          const prev = bg.bt.history.pop();
+          bg.bt.pos = prev.pos; bg.bt.torch = prev.torch; bg.bt.totalMin = prev.totalMin; bg.bt.selected = [];
+          bg.bt.moves.pop();
+          renderBridgeTorch();
+        } else if (bg.activeGameId === 'lights-out' && bg.lo.moves.length) {
+          const last = bg.lo.moves.pop();
+          toggleLoBoard(bg.lo.board, last.r, last.c);
+          renderLightsOut();
+        }
+      });
+
+      $('bg-btn-reset')?.addEventListener('click', () => {
+        if (bg.activeGameId === 'water-jug') initWaterJug();
+        else if (bg.activeGameId === 'bridge-torch') initBridgeTorch();
+        else if (bg.activeGameId === 'lights-out') initLightsOut(true);
+      });
+
+      $('bg-btn-new')?.addEventListener('click', () => {
+        if (bg.activeGameId === 'lights-out') initLightsOut(false);
+      });
+
+      $('bg-win-replay')?.addEventListener('click', () => {
+        $('bg-win-modal').classList.add('hidden');
+        if (bg.activeGameId === 'water-jug') initWaterJug();
+        else if (bg.activeGameId === 'bridge-torch') initBridgeTorch();
+        else if (bg.activeGameId === 'lights-out') initLightsOut(false);
+      });
+
+      $('bg-win-close')?.addEventListener('click', backToHub);
+
+      // Leaderboard Testlar | Brain mode switch
+      document.querySelectorAll('.lb-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.dataset.lbMode || 'tests';
+          if (sp2.lbMode === nextMode) return;
+          sp2.lbMode = nextMode;
+          loadLeaderboardV2(true);
+        });
+      });
+
+      window.SPBrain = {
+        openView() {
+          if (!bg.activeGameId) {
+            $('brain-stage').classList.add('hidden');
+            $('brain-hub').classList.remove('hidden');
+            renderHub();
+          }
+          loadMyBrainScores(false);
+        },
+        syncMyScores(scores, total) {
+          bg.myScores = scores || {};
+          bg.totalScore = total || 0;
+          bg.loadedMy = true;
+        }
+      };
+    })();
+
   </script>
 </body>
 </html>

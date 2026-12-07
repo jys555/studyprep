@@ -1,4 +1,4 @@
-import { setCors, verifyCronOrAdmin, getPrevIsoWeekId } from './_lib/auth.js';
+import { setCors, verifyCronOrAdmin, getIsoWeekId, getPrevIsoWeekId } from './_lib/auth.js';
 import { sbRpc, sbRest } from './_lib/supabase.js';
 
 function escHtml(s) {
@@ -15,7 +15,11 @@ export default async function handler(req, res) {
     await verifyCronOrAdmin(req);
 
     const requestedWeek = req.query?.weekId || req.body?.weekId || '';
-    const weekId = /^\d{4}-W\d{2}$/.test(requestedWeek) ? requestedWeek : getPrevIsoWeekId();
+    // Yakshanba 20:30 (Toshkent vaqti, UTC+5) da joriy hafta yakunlanadi; boshqa kunlarda o'tgan hafta
+    const uzNow = new Date(Date.now() + 5 * 3600 * 1000);
+    const isSundayEvening = uzNow.getUTCDay() === 0 && uzNow.getUTCHours() >= 18;
+    const defaultWeekId = isSundayEvening ? getIsoWeekId() : getPrevIsoWeekId();
+    const weekId = /^\d{4}-W\d{2}$/.test(requestedWeek) ? requestedWeek : defaultWeekId;
 
     const data = await sbRpc('finalize_weekly_cup', { p_week_id: weekId });
     if (data?.alreadyFinalized) {

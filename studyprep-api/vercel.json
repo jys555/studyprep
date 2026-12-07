@@ -12,7 +12,7 @@
     },
     {
       "path": "/api/weekly-finalize",
-      "schedule": "5 19 * * 0"
+      "schedule": "30 15 * * 0"
     }
   ]
 }
