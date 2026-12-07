@@ -337,7 +337,6 @@
             </button>
             <div class="min-w-0">
               <h2 id="bg-stage-title" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate"></h2>
-              <p id="bg-stage-sub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -359,14 +358,11 @@
         <!-- Game Board Area -->
         <div id="bg-board" class="glass-card rounded-2xl p-4 sm:p-5"></div>
 
-        <!-- Status & Bottom Thumb Controls -->
-        <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
-          <div id="bg-status" class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 min-w-0 flex-1"></div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button id="bg-btn-undo" type="button" class="px-3 py-2 rounded-xl glass-sub text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition">↩ Bekor</button>
-            <button id="bg-btn-reset" type="button" class="px-3 py-2 rounded-xl glass-sub text-xs font-bold text-rose-600 dark:text-rose-300 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition">↺ Qayta</button>
-            <button id="bg-btn-new" type="button" class="hidden px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold shadow-sm hover:bg-violet-700 transition">✦ Yangi</button>
-          </div>
+        <!-- Minimalistic Bottom Controls -->
+        <div class="flex items-center justify-center gap-2.5">
+          <button id="bg-btn-undo" type="button" class="px-4 py-2.5 rounded-xl glass-card text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition">↩ Bekor</button>
+          <button id="bg-btn-reset" type="button" class="px-4 py-2.5 rounded-xl glass-card text-xs font-extrabold text-rose-600 dark:text-rose-300 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition">↺ Qayta</button>
+          <button id="bg-btn-new" type="button" class="hidden px-4 py-2.5 rounded-xl bg-violet-600 text-white text-xs font-extrabold shadow-sm hover:bg-violet-700 transition">✦ Yangi</button>
         </div>
 
         <!-- Per-Game Top Leaders (directly inside each game!) -->
@@ -392,6 +388,21 @@
           </div>
           <ul id="bg-rules-list" class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></ul>
           <button id="bg-rules-ok" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold shadow-sm transition">Tushundim, o‘ynaymiz!</button>
+        </div>
+      </div>
+
+      <!-- Apple Glassmorphism Game Over Modal -->
+      <div id="bg-fail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm">
+        <div class="apple-glass rounded-3xl p-6 max-w-sm w-full text-center space-y-4 border border-rose-400/40">
+          <div id="bg-fail-icon" class="text-4xl">💥</div>
+          <div>
+            <h3 id="bg-fail-title" class="text-lg font-extrabold text-rose-600 dark:text-rose-400">Game Over</h3>
+            <p id="bg-fail-reason" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed"></p>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button id="bg-fail-retry" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">↺ Qayta urinish</button>
+            <button id="bg-fail-close" type="button" class="flex-1 py-2.5 rounded-xl glass-sub text-xs font-extrabold text-slate-700 dark:text-slate-200 transition">O‘yinlar</button>
+          </div>
         </div>
       </div>
 
@@ -1649,7 +1660,7 @@
       const lbBtn = document.getElementById('btn-open-leaderboard');
 
       const brandTxt = document.getElementById('brand-title-text');
-      if (!state.user || state.view === 'subjects') {
+      if (!state.user || state.view === 'subjects' || state.view === 'brain-games') {
         backBtn.classList.add('hidden');
         backBtn.classList.remove('inline-flex');
         if (brandTxt) brandTxt.classList.remove('hidden', 'sm:inline');
@@ -4997,6 +5008,16 @@
         }
       }
 
+      function handleFail(title = 'Game Over', reason = '', icon = '💥') {
+        if (bg.won) return;
+        bg.won = true; // lock board & undo
+        stopTimer();
+        $('bg-fail-icon').textContent = icon || '💥';
+        $('bg-fail-title').textContent = title || 'Game Over';
+        $('bg-fail-reason').textContent = reason || '';
+        $('bg-fail-modal').classList.remove('hidden');
+      }
+
       async function handleWin(gameId, payload, metricVal, metricLbl) {
         if (bg.won) return;
         bg.won = true;
@@ -5048,7 +5069,6 @@
         $('brain-hub').classList.add('hidden');
         $('brain-stage').classList.remove('hidden');
         $('bg-stage-title').textContent = meta.title;
-        $('bg-stage-sub').textContent = meta.desc;
         $('bg-metric-label').textContent = meta.metricLabel;
         $('bg-metric-val').textContent = '0';
         $('bg-btn-new').classList.add('hidden');
@@ -5064,9 +5084,11 @@
           const gameMod = bg.moduleCache[gameId];
           bg.activeModule = gameMod;
           if (gameMod.showNewBtn) $('bg-btn-new').classList.remove('hidden');
+          $('bg-btn-undo').classList.toggle('hidden', gameMod.allowUndo === false);
           startTimer();
           gameMod.mount($('bg-board'), {
-            setStatus: (msg) => { $('bg-status').textContent = msg; },
+            setStatus: () => {},
+            fail: (title, reason, icon) => handleFail(title, reason, icon),
             setMetric: (val) => { $('bg-metric-val').textContent = String(val); },
             restartTimer: () => { bg.won = false; startTimer(); },
             win: (payload, metricVal, metricLbl) => handleWin(gameId, payload, metricVal, metricLbl || meta.metricLabel.replace(':', ''))
@@ -5082,6 +5104,7 @@
         bg.activeModule = null;
         bg.activeGameId = null;
         $('bg-win-modal').classList.add('hidden');
+        $('bg-fail-modal')?.classList.add('hidden');
         $('brain-stage').classList.add('hidden');
         $('brain-hub').classList.remove('hidden');
         renderHub();
@@ -5103,12 +5126,20 @@
       $('bg-btn-new')?.addEventListener('click', () => { if (bg.activeModule?.newBoard) { bg.won = false; startTimer(); bg.activeModule.newBoard(); } });
       $('bg-win-replay')?.addEventListener('click', () => {
         $('bg-win-modal').classList.add('hidden');
+        $('bg-fail-modal')?.classList.add('hidden');
         bg.won = false;
         startTimer();
         if (bg.activeModule?.newBoard) bg.activeModule.newBoard();
         else if (bg.activeModule?.reset) bg.activeModule.reset();
       });
       $('bg-win-close')?.addEventListener('click', backToHub);
+      $('bg-fail-close')?.addEventListener('click', backToHub);
+      $('bg-fail-retry')?.addEventListener('click', () => {
+        $('bg-fail-modal').classList.add('hidden');
+        bg.won = false;
+        startTimer();
+        if (bg.activeModule?.reset) bg.activeModule.reset();
+      });
       $('bg-btn-rules')?.addEventListener('click', () => {
         const meta = GAME_REGISTRY.find((x) => x.id === bg.activeGameId);
         if (!meta) return;

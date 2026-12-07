@@ -246,10 +246,18 @@
       }
 
       /* StudyPrep yozuvi ustidagi tabiiy, hajmli mini qor uyumi (S va P harflari ustida) */
-      #brand-title-text.sp-brand-snow {
+      #brand-title-text.sp-brand-snow:not(.hidden) {
         position: relative;
         display: inline-block;
         overflow: visible !important;
+      }
+      #brand-title-text.sp-brand-snow.hidden {
+        display: none !important;
+      }
+      @media (min-width: 640px) {
+        #brand-title-text.sp-brand-snow.sm\:inline {
+          display: inline-block !important;
+        }
       }
       .sp-brand-drift {
         position: absolute;

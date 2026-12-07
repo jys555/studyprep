@@ -1,115 +1,52 @@
-/**
- * StudyPrep Brain Game Module: 6-Malika (N-Queens 6x6)
- * Classic backtracking & spatial logic puzzle with live threat highlights & crown bounce!
- */
-let _styleInjected = false;
-function ensureStyles() {
-  if (_styleInjected || document.getElementById('sp-nq-style')) return;
-  _styleInjected = true;
-  const s = document.createElement('style');
-  s.id = 'sp-nq-style';
-  s.textContent = `
-    @keyframes nqPop {
-      0%   { transform: scale(0.4) rotate(-12deg); opacity: 0.4; }
-      70%  { transform: scale(1.16) rotate(4deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-    .nq-cell {
-      aspect-ratio: 1 / 1;
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.35rem;
-      transition: background 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
-    }
-    .nq-cell:active { transform: scale(0.92); }
-    .nq-queen { animation: nqPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  `;
-  document.head.appendChild(s);
-}
+let _si=false;
+function ensureStyles(){if(_si||document.getElementById('sp-nq-style'))return;_si=true;const s=document.createElement('style');s.id='sp-nq-style';s.textContent=`
+@keyframes nqP{0%{transform:scale(.4) rotate(-12deg)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.nq-c{aspect-ratio:1/1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;transition:background .15s,border-color .15s}
+.nq-q{animation:nqP .22s cubic-bezier(.34,1.56,.64,1)}`;document.head.appendChild(s);}
 
-const N = 6;
-let _el = null, _ctx = null;
-let _st = null;
+const N=6,MAX_PLACES=6;
+let _el=null,_ctx=null,_st=null;
+function att(qs,r,c){for(const[qr,qc]of qs){if(qr===r&&qc===c)continue;if(qr===r||qc===c||Math.abs(qr-r)===Math.abs(qc-c))return true;}return false;}
 
-function isAttacked(queens, r, c) {
-  for (const [qr, qc] of queens) {
-    if (qr === r && qc === c) continue;
-    if (qr === r || qc === c || Math.abs(qr - r) === Math.abs(qc - c)) return true;
-  }
-  return false;
-}
-
-function initGame() {
-  _st = { queens: [], moves: 0, history: [], done: false };
-  _ctx?.setMetric('0 / 6');
-  _ctx?.setStatus('6×6 taxtaga bir-birini urmaydigan 6 ta malikani (👑) joylashtiring.');
+function initGame(){
+  _st={qs:[],used:0,over:false};
+  _ctx?.setMetric(`0 / ${MAX_PLACES}`);
   render();
 }
 
-function tapCell(r, c) {
-  if (_st.done) return;
-  const idx = _st.queens.findIndex(([qr, qc]) => qr === r && qc === c);
-  _st.history.push(_st.queens.map((q) => [...q]));
-  if (idx !== -1) {
-    _st.queens.splice(idx, 1);
-  } else {
-    if (_st.queens.length >= N) {
-      _ctx.setStatus('6 ta malika qo‘yilgan — avval qizil yonib turganini olib tashlang.');
-      return;
-    }
-    _st.queens.push([r, c]);
-    _st.moves++;
-  }
-  _ctx.setMetric(`${_st.queens.length} / 6`);
-  const conflicts = _st.queens.filter(([qr, qc]) => isAttacked(_st.queens, qr, qc)).length;
-  if (_st.queens.length === N && conflicts === 0) {
-    _st.done = true;
-    _ctx.setStatus('Ajoyib! Barcha 6 ta malika xavfsiz joylashtirildi!');
-    render();
-    setTimeout(() => _ctx.win({ movesCount: _st.moves, par: 6 }, _st.moves, 'Harakat'), 300);
-  } else if (conflicts > 0) {
-    _ctx.setStatus('Diqqat: qizil rangdagi malikalar bir-birini urmoqda (qator, ustun yoki diagonal)!');
-    render();
-  } else {
-    _ctx.setStatus(`Yaxshi! Yana ${N - _st.queens.length} ta malika qoldi.`);
-    render();
+function tap(r,c){
+  if(_st.over)return;
+  const i=_st.qs.findIndex(([qr,qc])=>qr===r&&qc===c);
+  if(i!==-1){_st.qs.splice(i,1);render();return;}
+  if(_st.qs.length>=N)return;
+  _st.qs.push([r,c]);_st.used++;
+  _ctx.setMetric(`${_st.used} / ${MAX_PLACES}`);
+  const bad=_st.qs.filter(([qr,qc])=>att(_st.qs,qr,qc)).length;
+  render();
+  if(_st.qs.length===N&&bad===0){
+    _st.over=true;
+    setTimeout(()=>_ctx.win({movesCount:_st.used,par:6},_st.used,'Harakat'),260);
+  }else if(_st.used>=MAX_PLACES){
+    _st.over=true;
+    setTimeout(()=>_ctx.fail('Urinishlar tugadi!',`${MAX_PLACES} harakatda to‘qnashuvsiz 6 malika topilmadi.`,'👑'),260);
   }
 }
 
-function render() {
-  if (!_el) return;
-  const cells = [];
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      const hasQ = _st.queens.some(([qr, qc]) => qr === r && qc === c);
-      const bad = hasQ && isAttacked(_st.queens, r, c);
-      const darkSq = (r + c) % 2 === 1;
-      const cls = bad
-        ? 'bg-rose-500/25 border-2 border-rose-500 shadow-sm'
-        : hasQ
-          ? 'bg-violet-600/20 border-2 border-violet-500 shadow-sm'
-          : darkSq
-            ? 'bg-slate-200/70 dark:bg-slate-800/80 border border-slate-300/40 dark:border-white/5 hover:border-violet-400'
-            : 'glass-sub hover:border-violet-400';
-      cells.push(`<button type="button" data-qr="${r}" data-qc="${c}" class="nq-cell ${cls} cursor-pointer" aria-label="Katak ${r+1}-${c+1}">${hasQ ? '<span class="nq-queen">👑</span>' : ''}</button>`);
-    }
+function render(){
+  if(!_el)return;
+  const out=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const has=_st.qs.some(([qr,qc])=>qr===r&&qc===c),bad=has&&att(_st.qs,r,c),dk=(r+c)%2===1;
+    const cls=bad?'bg-rose-500/25 border-2 border-rose-500':has?'bg-violet-600/20 border-2 border-violet-500':dk?'bg-slate-200/70 dark:bg-slate-800/80':'glass-sub';
+    out.push(`<button type="button" data-r="${r}" data-c="${c}" class="nq-c ${cls}">${has?'<span class="nq-q">👑</span>':''}</button>`);
   }
-  _el.innerHTML = `<div class="grid grid-cols-6 gap-1.5 max-w-[330px] mx-auto">${cells.join('')}</div>`;
-  _el.querySelectorAll('[data-qr]').forEach((b) => {
-    b.addEventListener('click', () => tapCell(Number(b.dataset.qr), Number(b.dataset.qc)));
-  });
+  _el.innerHTML=`<div class="grid grid-cols-6 gap-1.5 max-w-[320px] mx-auto">${out.join('')}</div>`;
+  _el.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>tap(Number(b.dataset.r),Number(b.dataset.c))));
 }
 
 export default {
-  id: 'n-queens',
-  showNewBtn: false,
-  mount(boardEl, ctx) { ensureStyles(); _el = boardEl; _ctx = ctx; initGame(); },
-  undo() {
-    if (_st.done || !_st.history.length) return;
-    _st.queens = _st.history.pop();
-    _ctx.setMetric(`${_st.queens.length} / 6`);
-    render();
-  },
-  reset() { initGame(); },
-  destroy() { _el = null; _ctx = null; }
+  id:'n-queens',showNewBtn:false,allowUndo:false,
+  mount(el,ctx){ensureStyles();_el=el;_ctx=ctx;initGame();},
+  reset(){initGame();},
+  destroy(){_el=null;_ctx=null;}
 };

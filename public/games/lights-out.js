@@ -1,127 +1,103 @@
-/**
- * StudyPrep Brain Game Module: Lights Out (5x5)
- * Tactile 3D spring flip on tap, cross-ripple neighbor wave & victory cascade!
- */
-let _styleInjected = false;
-function ensureStyles() {
-  if (_styleInjected || document.getElementById('sp-lo-style')) return;
-  _styleInjected = true;
-  const s = document.createElement('style');
-  s.id = 'sp-lo-style';
-  s.textContent = `
-    @keyframes loFlip {
-      0%   { transform: scale(1) rotateX(0deg); }
-      45%  { transform: scale(0.86) rotateX(22deg); }
-      100% { transform: scale(1) rotateX(0deg); }
-    }
-    @keyframes loRipple {
-      0%   { transform: scale(0.92); }
-      55%  { transform: scale(1.06); }
-      100% { transform: scale(1); }
-    }
-    .lo-tile {
-      aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      transition: background 0.24s ease, box-shadow 0.24s ease, transform 0.14s ease;
-    }
-    .lo-tile:active { transform: scale(0.9); }
-    .lo-off {
-      background: rgba(148, 163, 184, 0.22);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
-    }
-    .dark .lo-off {
-      background: rgba(30, 41, 59, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
-    }
-    .lo-on {
-      background: linear-gradient(145deg, #fef08a, #f59e0b);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 0 20px rgba(245, 158, 11, 0.58), inset 0 1.5px 3px rgba(255, 255, 255, 0.95);
-    }
-    .lo-anim-center   { animation: loFlip 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .lo-anim-neighbor { animation: loRipple 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  `;
-  document.head.appendChild(s);
-}
+let _si=false;
+function ensureStyles(){if(_si||document.getElementById('sp-lo-style'))return;_si=true;const s=document.createElement('style');s.id='sp-lo-style';s.textContent=`
+@keyframes loFlip{0%{transform:scale(1)}45%{transform:scale(.86) rotateX(20deg)}100%{transform:scale(1)}}
+@keyframes loRip{0%{transform:scale(.92)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+.lo-tile{aspect-ratio:1/1;border-radius:14px;transition:background .22s,box-shadow .22s,transform .12s}
+.lo-off{background:rgba(148,163,184,.22);border:1px solid rgba(148,163,184,.35)}
+.dark .lo-off{background:rgba(30,41,59,.72);border:1px solid rgba(255,255,255,.1)}
+.lo-on{background:linear-gradient(145deg,#fef08a,#f59e0b);border:1px solid rgba(255,255,255,.9);box-shadow:0 0 18px rgba(245,158,11,.55)}
+.lo-c{animation:loFlip .26s ease}.lo-n{animation:loRip .3s ease}`;document.head.appendChild(s);}
 
-let _el = null, _ctx = null;
-let _st = { board: [], initial: [], moves: [], lastHit: null };
+let _el=null,_ctx=null,_st=null;
+function toggle(b,r,c){[[0,0],[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr,dc])=>{const nr=r+dr,nc=c+dc;if(nr>=0&&nr<5&&nc>=0&&nc<5)b[nr*5+nc]=!b[nr*5+nc];});}
 
-function toggle(board, r, c) {
-  [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
-    const nr = r + dr, nc = c + dc;
-    if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) board[nr * 5 + nc] = !board[nr * 5 + nc];
-  });
-}
-
-function initBoard(keep = false) {
-  if (!keep || _st.initial.length !== 25) {
-    const b = Array(25).fill(false);
-    const steps = 10 + Math.floor(Math.random() * 6);
-    for (let i = 0; i < steps; i++) toggle(b, Math.floor(Math.random() * 5), Math.floor(Math.random() * 5));
-    if (!b.some(Boolean)) toggle(b, 2, 2);
-    _st.initial = [...b];
+// Exact GF(2) Gaussian elimination + 2D nullspace coset minimization for 5x5 Lights Out
+function solveMinGF2(grid){
+  const rows=[];
+  for(let i=0;i<25;i++){
+    let mask=0,r=Math.floor(i/5),c=i%5;
+    for(const[dr,dc]of[[0,0],[-1,0],[1,0],[0,-1],[0,1]]){
+      const nr=r+dr,nc=c+dc;
+      if(nr>=0&&nr<5&&nc>=0&&nc<5)mask|=(1<<(nr*5+nc));
+    }
+    rows.push({mask,rhs:grid[i]?1:0});
   }
-  _st.board = [..._st.initial];
-  _st.moves = [];
-  _st.lastHit = null;
-  _ctx?.setMetric(0);
-  _ctx?.setStatus('Barcha yonib turgan chiroqlarni o‘chiring!');
+  const pivotCol=new Array(25).fill(-1);
+  let row=0;
+  for(let col=0;col<25&&row<25;col++){
+    let sel=-1;
+    for(let r=row;r<25;r++)if((rows[r].mask>>col)&1){sel=r;break;}
+    if(sel===-1)continue;
+    [rows[row],rows[sel]]=[rows[sel],rows[row]];
+    for(let r=0;r<25;r++){
+      if(r!==row&&((rows[r].mask>>col)&1)){rows[r].mask^=rows[row].mask;rows[r].rhs^=rows[row].rhs;}
+    }
+    pivotCol[row]=col;row++;
+  }
+  const isPiv=new Array(25).fill(false);
+  for(let r=0;r<row;r++)isPiv[pivotCol[r]]=true;
+  const free=[];
+  for(let c=0;c<25;c++)if(!isPiv[c])free.push(c);
+  let x0=0;
+  for(let r=0;r<row;r++)if(rows[r].rhs)x0|=(1<<pivotCol[r]);
+  const basis=free.map(fc=>{
+    let v=(1<<fc);
+    for(let r=0;r<row;r++)if((rows[r].mask>>fc)&1)v|=(1<<pivotCol[r]);
+    return v;
+  });
+  const pop=n=>{let k=0;while(n){n&=n-1;k++;}return k;};
+  let best=25;
+  for(let m=0;m<(1<<basis.length);m++){
+    let cand=x0;
+    for(let k=0;k<basis.length;k++)if((m>>k)&1)cand^=basis[k];
+    const w=pop(cand);
+    if(w<best)best=w;
+  }
+  return Math.max(1,best);
+}
+
+function initBoard(keep=false){
+  if(!keep||!_st?.initial){
+    const b=Array(25).fill(false),used=new Set(),steps=6+Math.floor(Math.random()*4);
+    while(used.size<steps){const p=Math.floor(Math.random()*25);if(!used.has(p)){used.add(p);toggle(b,Math.floor(p/5),p%5);}}
+    if(!b.some(Boolean))toggle(b,2,2);
+    const exactOpt=solveMinGF2(b);
+    _st={initial:[...b],board:[...b],moves:[],used:0,maxMoves:exactOpt,lastHit:null,over:false};
+  }else{
+    _st.board=[..._st.initial];_st.moves=[];_st.used=0;_st.lastHit=null;_st.over=false;
+  }
+  _ctx?.setMetric(`0 / ${_st.maxMoves}`);
   render();
 }
 
-function render() {
-  if (!_el) return;
-  const hit = _st.lastHit;
-  const cells = _st.board.map((on, idx) => {
-    const r = Math.floor(idx / 5), c = idx % 5;
-    let animCls = '';
-    if (hit) {
-      const dist = Math.abs(hit.r - r) + Math.abs(hit.c - c);
-      if (dist === 0) animCls = 'lo-anim-center';
-      else if (dist === 1) animCls = 'lo-anim-neighbor';
-    }
-    return `<button type="button" data-lo-r="${r}" data-lo-c="${c}" class="lo-tile ${on ? 'lo-on' : 'lo-off'} ${animCls}" aria-label="Katak ${r+1}-${c+1}"></button>`;
+function render(){
+  if(!_el)return;
+  const h=_st.lastHit;
+  const cells=_st.board.map((on,i)=>{
+    const r=Math.floor(i/5),c=i%5,d=h?Math.abs(h.r-r)+Math.abs(h.c-c):9;
+    return `<button type="button" data-r="${r}" data-c="${c}" class="lo-tile ${on?'lo-on':'lo-off'} ${d===0?'lo-c':d===1?'lo-n':''}"></button>`;
   }).join('');
-
-  _el.innerHTML = `<div class="grid grid-cols-5 gap-2.5 max-w-[320px] mx-auto py-1" style="perspective:600px">${cells}</div>`;
-  _el.querySelectorAll('[data-lo-r]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (!_st.board.some(Boolean)) return;
-      const r = Number(btn.dataset.loR), c = Number(btn.dataset.loC);
-      toggle(_st.board, r, c);
-      _st.moves.push({ r, c });
-      _st.lastHit = { r, c };
-      _ctx.setMetric(_st.moves.length);
-      render();
-      if (!_st.board.some(Boolean)) {
-        setTimeout(() => _ctx.win({ initialBoard: _st.initial, moves: _st.moves }, _st.moves.length, 'Harakat'), 240);
-      }
-    });
-  });
+  _el.innerHTML=`<div class="grid grid-cols-5 gap-2.5 max-w-[310px] mx-auto py-1" style="perspective:600px">${cells}</div>`;
+  _el.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{
+    if(_st.over)return;
+    const r=Number(b.dataset.r),c=Number(b.dataset.c);
+    toggle(_st.board,r,c);_st.moves.push({r,c});_st.used++;_st.lastHit={r,c};
+    _ctx.setMetric(`${_st.used} / ${_st.maxMoves}`);
+    render();
+    if(!_st.board.some(Boolean)){
+      _st.over=true;
+      setTimeout(()=>_ctx.win({initialBoard:_st.initial,moves:_st.moves},_st.used,'Harakat'),220);
+    }else if(_st.used>=_st.maxMoves){
+      _st.over=true;
+      setTimeout(()=>_ctx.fail('Harakatlar tugadi!',`Aniq optimal ${_st.maxMoves} bosishda barcha chiroqlar o‘chirilmadi.`,'💡'),220);
+    }
+  }));
 }
 
 export default {
-  id: 'lights-out',
-  showNewBtn: true,
-  mount(boardEl, ctx) {
-    ensureStyles();
-    _el = boardEl;
-    _ctx = ctx;
-    initBoard(false);
-  },
-  undo() {
-    if (!_st.moves.length) return;
-    const last = _st.moves.pop();
-    toggle(_st.board, last.r, last.c);
-    _st.lastHit = last;
-    _ctx.setMetric(_st.moves.length);
-    _ctx.setStatus('Oxirgi bosish bekor qilindi.');
-    render();
-  },
-  reset() { initBoard(true); },
-  newBoard() { initBoard(false); },
-  destroy() { _el = null; _ctx = null; }
+  id:'lights-out',showNewBtn:true,allowUndo:false,
+  mount(el,ctx){ensureStyles();_el=el;_ctx=ctx;initBoard(false);},
+  reset(){initBoard(true);},
+  newBoard(){initBoard(false);},
+  destroy(){_el=null;_ctx=null;}
 };
