@@ -22,11 +22,16 @@ function verifyWaterJug(moves) {
   return { movesCount: moves.length, par: 16 };
 }
 
-function verifyBridgeTorch(moves) {
+function verifyBridgeTorch(moves, scenarioId = 0) {
   if (!Array.isArray(moves) || moves.length < 5 || moves.length > 50) {
     throw Object.assign(new Error('Ko\'prik harakatlari noto\'g\'ri'), { status: 400 });
   }
-  const times = { A: 1, B: 2, C: 5, D: 8 };
+  const scenarios = [
+    { times: { A: 1, B: 2, C: 5, D: 8 },  limit: 15 },
+    { times: { A: 1, B: 2, C: 5, D: 10 }, limit: 17 },
+    { times: { A: 1, B: 2, C: 7, D: 10 }, limit: 19 }
+  ];
+  const sc = scenarios[Number(scenarioId)] || scenarios[0];
   const pos = { A: 0, B: 0, C: 0, D: 0 };
   let torch = 0, totalMin = 0;
   for (const group of moves) {
@@ -38,7 +43,7 @@ function verifyBridgeTorch(moves) {
       if (!(p in pos) || pos[p] !== torch) {
         throw Object.assign(new Error('Chiroqsiz qirg\'oqdan o\'tish mumkin emas'), { status: 400 });
       }
-      if (times[p] > stepMax) stepMax = times[p];
+      if (sc.times[p] > stepMax) stepMax = sc.times[p];
     }
     totalMin += stepMax;
     torch = 1 - torch;
@@ -47,7 +52,10 @@ function verifyBridgeTorch(moves) {
   if (!Object.values(pos).every((v) => v === 1)) {
     throw Object.assign(new Error('Hamma narigi qirg\'oqqa o\'tmagan'), { status: 400 });
   }
-  return { movesCount: totalMin, par: 15 };
+  if (totalMin > sc.limit) {
+    throw Object.assign(new Error(`Chiroq limiti (${sc.limit} daq) oshib ketdi`), { status: 400 });
+  }
+  return { movesCount: totalMin, par: sc.limit };
 }
 
 function verifyLightsOut(initialBoard, moves) {
@@ -200,7 +208,7 @@ export default async function handler(req, res) {
 
     let verified;
     if (gameId === 'water-jug') verified = verifyWaterJug(moves);
-    else if (gameId === 'bridge-torch') verified = verifyBridgeTorch(moves);
+    else if (gameId === 'bridge-torch') verified = verifyBridgeTorch(moves, req.body?.scenarioId);
     else if (gameId === 'lights-out') verified = verifyLightsOut(initialBoard, moves);
     else if (gameId === 'mastermind') verified = verifyMastermind(secret, guesses);
     else if (gameId === 'memory-matrix') verified = verifyMemoryMatrix(roundsCompleted, mistakes);

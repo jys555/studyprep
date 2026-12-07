@@ -350,6 +350,9 @@
             <div class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
               <span>★</span><span id="bg-best-val">—</span>
             </div>
+            <button id="bg-btn-rules" type="button" title="O‘yin qoidalari" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl glass-sub text-xs font-extrabold text-violet-600 dark:text-violet-300 hover:bg-violet-500/15 transition">
+              <span>❓</span><span class="hidden sm:inline">Qoida</span>
+            </button>
           </div>
         </div>
 
@@ -377,6 +380,18 @@
           <div id="bg-leaders-list" class="space-y-2">
             <div class="py-4 text-center text-xs text-slate-500">Yuklanmoqda...</div>
           </div>
+        </div>
+      </div>
+
+      <!-- Apple Glassmorphism Rules Modal -->
+      <div id="bg-rules-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+        <div class="apple-glass rounded-3xl p-5 sm:p-6 max-w-md w-full space-y-4 border border-white/60 dark:border-white/15">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="bg-rules-title" class="text-base font-extrabold text-slate-900 dark:text-white">❓ Qanday o‘ynaladi?</h3>
+            <button id="bg-rules-close" type="button" class="w-8 h-8 rounded-xl glass-sub text-xs font-extrabold text-slate-600 dark:text-slate-300">✕</button>
+          </div>
+          <ul id="bg-rules-list" class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></ul>
+          <button id="bg-rules-ok" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold shadow-sm transition">Tushundim, o‘ynaymiz!</button>
         </div>
       </div>
 
@@ -5094,6 +5109,22 @@
         else if (bg.activeModule?.reset) bg.activeModule.reset();
       });
       $('bg-win-close')?.addEventListener('click', backToHub);
+      $('bg-btn-rules')?.addEventListener('click', () => {
+        const meta = GAME_REGISTRY.find((x) => x.id === bg.activeGameId);
+        if (!meta) return;
+        $('bg-rules-title').textContent = `${meta.icon} ${meta.title} — Qoidalar`;
+        const rules = Array.isArray(meta.rules) && meta.rules.length ? meta.rules : [meta.desc];
+        $('bg-rules-list').innerHTML = rules.map((r, i) => `
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl glass-sub">
+            <span class="w-5 h-5 rounded-lg bg-violet-600/15 text-violet-700 dark:text-violet-300 text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+            <span>${escapeHtml(r)}</span>
+          </li>`).join('');
+        $('bg-rules-modal').classList.remove('hidden');
+      });
+      const closeRules = () => $('bg-rules-modal')?.classList.add('hidden');
+      $('bg-rules-close')?.addEventListener('click', closeRules);
+      $('bg-rules-ok')?.addEventListener('click', closeRules);
+      $('bg-rules-modal')?.addEventListener('click', (e) => { if (e.target.id === 'bg-rules-modal') closeRules(); });
 
       document.querySelectorAll('.lb-mode-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
