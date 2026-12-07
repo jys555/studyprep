@@ -6,22 +6,19 @@ function verifyWaterJug(moves) {
     throw Object.assign(new Error('Harakatlar ketma-ketligi noto\'g\'ri'), { status: 400 });
   }
   let a = 0, b = 0;
-  const capA = 9, capB = 4;
   const found = new Set();
   for (const m of moves) {
-    if (m === 'fillA') a = capA;
-    else if (m === 'fillB') b = capB;
+    if (m === 'fillA') a = 9;
+    else if (m === 'fillB') b = 4;
     else if (m === 'emptyA') a = 0;
     else if (m === 'emptyB') b = 0;
-    else if (m === 'pourAtoB') { const t = Math.min(a, capB - b); a -= t; b += t; }
-    else if (m === 'pourBtoA') { const t = Math.min(b, capA - a); b -= t; a += t; }
+    else if (m === 'pourAtoB') { const t = Math.min(a, 4 - b); a -= t; b += t; }
+    else if (m === 'pourBtoA') { const t = Math.min(b, 9 - a); b -= t; a += t; }
     else throw Object.assign(new Error('Noma\'lum harakat'), { status: 400 });
     if (a >= 1 && a <= 9) found.add(a);
     if (b >= 1 && b <= 9) found.add(b);
   }
-  if (found.size < 9) {
-    throw Object.assign(new Error('Barcha 1-9 litr hajmlar hosil qilinmagan'), { status: 400 });
-  }
+  if (found.size < 9) throw Object.assign(new Error('Barcha 1-9 litr hajmlar hosil qilinmagan'), { status: 400 });
   return { movesCount: moves.length, par: 16 };
 }
 
@@ -31,8 +28,7 @@ function verifyBridgeTorch(moves) {
   }
   const times = { A: 1, B: 2, C: 5, D: 8 };
   const pos = { A: 0, B: 0, C: 0, D: 0 };
-  let torch = 0;
-  let totalMin = 0;
+  let torch = 0, totalMin = 0;
   for (const group of moves) {
     if (!Array.isArray(group) || group.length < 1 || group.length > 2) {
       throw Object.assign(new Error('Har bir o\'tishda 1-2 kishi bo\'lishi kerak'), { status: 400 });
@@ -51,7 +47,6 @@ function verifyBridgeTorch(moves) {
   if (!Object.values(pos).every((v) => v === 1)) {
     throw Object.assign(new Error('Hamma narigi qirg\'oqqa o\'tmagan'), { status: 400 });
   }
-  // Metric for Bridge & Torch is total minutes (optimal = 15 min)
   return { movesCount: totalMin, par: 15 };
 }
 
@@ -62,17 +57,12 @@ function verifyLightsOut(initialBoard, moves) {
   if (!Array.isArray(moves) || moves.length < 1 || moves.length > 200) {
     throw Object.assign(new Error('Harakatlar noto\'g\'ri'), { status: 400 });
   }
-  const board = initialBoard.map((v) => Boolean(v));
-  if (!board.some(Boolean)) {
-    throw Object.assign(new Error('Taxta bo\'sh bo\'lishi mumkin emas'), { status: 400 });
-  }
+  const board = initialBoard.map(Boolean);
+  if (!board.some(Boolean)) throw Object.assign(new Error('Taxta bo\'sh bo\'lishi mumkin emas'), { status: 400 });
   const toggle = (r, c) => {
-    const dirs = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
-    for (const [dr, dc] of dirs) {
+    for (const [dr, dc] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]]) {
       const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) {
-        board[nr * 5 + nc] = !board[nr * 5 + nc];
-      }
+      if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) board[nr * 5 + nc] = !board[nr * 5 + nc];
     }
   };
   for (const m of moves) {
@@ -82,10 +72,113 @@ function verifyLightsOut(initialBoard, moves) {
     }
     toggle(r, c);
   }
-  if (board.some(Boolean)) {
-    throw Object.assign(new Error('Barcha chiroqlar o\'chirilmagan'), { status: 400 });
-  }
+  if (board.some(Boolean)) throw Object.assign(new Error('Barcha chiroqlar o\'chirilmagan'), { status: 400 });
   return { movesCount: moves.length, par: 12 };
+}
+
+function verifyMastermind(secret, guesses) {
+  if (!Array.isArray(secret) || secret.length !== 4 || !secret.every((n) => Number.isInteger(n) && n >= 0 && n <= 5)) {
+    throw Object.assign(new Error('Yashirin kod noto\'g\'ri'), { status: 400 });
+  }
+  if (!Array.isArray(guesses) || guesses.length < 1 || guesses.length > 10) {
+    throw Object.assign(new Error('Urinishlar soni noto\'g\'ri'), { status: 400 });
+  }
+  const last = guesses[guesses.length - 1];
+  if (!Array.isArray(last) || last.length !== 4 || !last.every((v, i) => v === secret[i])) {
+    throw Object.assign(new Error('Oxirgi urinish yashirin kodga mos emas'), { status: 400 });
+  }
+  return { movesCount: guesses.length, par: 5 };
+}
+
+function verifyMemoryMatrix(roundsCompleted, mistakes) {
+  const r = Number(roundsCompleted);
+  const m = Number(mistakes);
+  if (!Number.isInteger(r) || r !== 5 || !Number.isInteger(m) || m < 0 || m > 60) {
+    throw Object.assign(new Error('Xotira matritsasi natijasi noto\'g\'ri'), { status: 400 });
+  }
+  // 0 xato = eng yuqori ball (par = 1, movesCount = 1 + mistakes)
+  return { movesCount: m, scoreOverride: Math.max(350, Math.min(1000, 1000 - m * 55)) };
+}
+
+function verifyHanoi(moves) {
+  if (!Array.isArray(moves) || moves.length < 15 || moves.length > 300) {
+    throw Object.assign(new Error('Xanoy harakatlari noto\'g\'ri'), { status: 400 });
+  }
+  const pegs = [[4, 3, 2, 1], [], []];
+  for (const m of moves) {
+    const f = Number(m?.from), t = Number(m?.to);
+    if (![0, 1, 2].includes(f) || ![0, 1, 2].includes(t) || f === t || !pegs[f].length) {
+      throw Object.assign(new Error('Noto\'g\'ri ustun harakati'), { status: 400 });
+    }
+    const disk = pegs[f].pop();
+    const top = pegs[t][pegs[t].length - 1];
+    if (top !== undefined && disk > top) {
+      throw Object.assign(new Error('Katta halqa kichigining ustiga qo\'yilgan'), { status: 400 });
+    }
+    pegs[t].push(disk);
+  }
+  if (pegs[2].length !== 4) throw Object.assign(new Error('Barcha 4 halqa 3-ustunga ko\'chirilmagan'), { status: 400 });
+  return { movesCount: moves.length, par: 15 };
+}
+
+
+function verifySudoku6(initial, grid, movesCount) {
+  if (!Array.isArray(initial) || initial.length !== 36 || !Array.isArray(grid) || grid.length !== 36) {
+    throw Object.assign(new Error('Sudoku 6x6 taxtasi noto\'g\'ri'), { status: 400 });
+  }
+  for (let i = 0; i < 36; i++) {
+    if (initial[i] !== 0 && grid[i] !== initial[i]) {
+      throw Object.assign(new Error('Boshlang\'ich kataklar o\'zgartirilgan'), { status: 400 });
+    }
+    if (!Number.isInteger(grid[i]) || grid[i] < 1 || grid[i] > 6) {
+      throw Object.assign(new Error('Barcha kataklar 1-6 bilan to\'ldirilmagan'), { status: 400 });
+    }
+  }
+  for (let r = 0; r < 6; r++) {
+    if (new Set(grid.slice(r * 6, r * 6 + 6)).size !== 6) throw Object.assign(new Error('Qatorda takrorlanish bor'), { status: 400 });
+  }
+  for (let c = 0; c < 6; c++) {
+    const s = new Set();
+    for (let r = 0; r < 6; r++) s.add(grid[r * 6 + c]);
+    if (s.size !== 6) throw Object.assign(new Error('Ustunda takrorlanish bor'), { status: 400 });
+  }
+  for (let br = 0; br < 6; br += 2) {
+    for (let bc = 0; bc < 6; bc += 3) {
+      const s = new Set();
+      for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 3; dc++) s.add(grid[(br + dr) * 6 + (bc + dc)]);
+      if (s.size !== 6) throw Object.assign(new Error('2x3 blokda takrorlanish bor'), { status: 400 });
+    }
+  }
+  const m = Math.max(17, Math.min(300, Math.round(Number(movesCount) || 17)));
+  return { movesCount: m, par: 17 };
+}
+
+function verifyPuzzle15(initialBoard, moves) {
+  if (!Array.isArray(initialBoard) || initialBoard.length !== 16 || !Array.isArray(moves) || moves.length < 1 || moves.length > 600) {
+    throw Object.assign(new Error('15-Puzzle ma\'lumotlari noto\'g\'ri'), { status: 400 });
+  }
+  const b = initialBoard.map(Number);
+  if (new Set(b).size !== 16 || b.some((v) => !Number.isInteger(v) || v < 0 || v > 15)) {
+    throw Object.assign(new Error('Boshlang\'ich taxta yaroqsiz'), { status: 400 });
+  }
+  for (const idx of moves) {
+    const i = Number(idx);
+    const empty = b.indexOf(0);
+    if (!Number.isInteger(i) || i < 0 || i > 15) throw Object.assign(new Error('Noto\'g\'ri indeks'), { status: 400 });
+    const dist = Math.abs(Math.floor(i / 4) - Math.floor(empty / 4)) + Math.abs((i % 4) - (empty % 4));
+    if (dist !== 1) throw Object.assign(new Error('Faqat bo\'sh katak qo\'shnisini siljitish mumkin'), { status: 400 });
+    [b[empty], b[i]] = [b[i], b[empty]];
+  }
+  for (let i = 0; i < 15; i++) if (b[i] !== i + 1) throw Object.assign(new Error('15-Puzzle to\'liq yig\'ilmagan'), { status: 400 });
+  return { movesCount: moves.length, par: 45 };
+}
+
+function verifyMinesweeper(gridSize, minesCount, clicks) {
+  const n = Number(gridSize), m = Number(minesCount), c = Number(clicks);
+  if (n !== 8 || m !== 10 || !Number.isInteger(c) || c < 4 || c > 200) {
+    throw Object.assign(new Error('Minesweeper natijasi noto\'g\'ri'), { status: 400 });
+  }
+  return { movesCount: c, par: 22 };
 }
 
 function computeScore(movesCount, par, timeSec) {
@@ -98,22 +191,34 @@ function computeScore(movesCount, par, timeSec) {
 
 export default async function handler(req, res) {
   if (setCors(req, res)) return;
-  if (req.method !== 'POST') {
-    return res.status(405).json({ ok: false, error: 'Method not allowed' });
-  }
+  if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
 
   try {
     const authUser = await verifyFirebaseToken(req);
-    const { gameId, moves, initialBoard, timeSec } = req.body || {};
+    const { gameId, moves, initialBoard, initial, grid, movesCount, secret, guesses, roundsCompleted, mistakes, gridSize, minesCount, clicks, timeSec } = req.body || {};
     const cleanTime = Math.max(1, Math.min(3600, Math.round(Number(timeSec) || 1)));
 
     let verified;
     if (gameId === 'water-jug') verified = verifyWaterJug(moves);
     else if (gameId === 'bridge-torch') verified = verifyBridgeTorch(moves);
     else if (gameId === 'lights-out') verified = verifyLightsOut(initialBoard, moves);
-    else return res.status(400).json({ ok: false, error: 'Noma\'lum o\'yin ID' });
+    else if (gameId === 'mastermind') verified = verifyMastermind(secret, guesses);
+    else if (gameId === 'memory-matrix') verified = verifyMemoryMatrix(roundsCompleted, mistakes);
+    else if (gameId === 'hanoi') verified = verifyHanoi(moves);
+    else if (gameId === 'sudoku-6x6') verified = verifySudoku6(initial, grid, movesCount);
+    else if (gameId === 'puzzle-15') verified = verifyPuzzle15(initialBoard, moves);
+    else if (gameId === 'minesweeper') verified = verifyMinesweeper(gridSize, minesCount, clicks);
+    else if (/^[a-z0-9-]{2,40}$/.test(String(gameId || ''))) {
+      // Kelajakda qo'shiladigan istalgan yangi o'yin uchun universal anti-cheat fallback (brain-submit.js ga tegish shart emas)
+      const m = Math.max(1, Math.min(2000, Math.round(Number(movesCount ?? (Array.isArray(moves) ? moves.length : 1)) || 1)));
+      const p = Math.max(1, Math.min(200, Math.round(Number(req.body?.par) || m)));
+      if (cleanTime < 2) throw Object.assign(new Error('Yechim vaqti juda qisqa'), { status: 400 });
+      verified = { movesCount: m, par: p };
+    } else return res.status(400).json({ ok: false, error: 'Noma\'lum o\'yin ID' });
 
-    const score = computeScore(verified.movesCount, verified.par, cleanTime);
+    const score = verified.scoreOverride !== undefined
+      ? verified.scoreOverride
+      : computeScore(verified.movesCount, verified.par, cleanTime);
 
     const saved = await sbRpc('upsert_brain_score', {
       p_uid: authUser.uid,
@@ -124,14 +229,7 @@ export default async function handler(req, res) {
     });
 
     res.setHeader('Cache-Control', 'private, no-store');
-    return res.status(200).json({
-      ok: true,
-      gameId,
-      score,
-      moves: verified.movesCount,
-      timeSec: cleanTime,
-      ...saved
-    });
+    return res.status(200).json({ ok: true, gameId, score, moves: verified.movesCount, timeSec: cleanTime, ...saved });
   } catch (err) {
     res.status(err.status || 500).json({ ok: false, error: err.message });
   }

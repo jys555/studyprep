@@ -104,50 +104,6 @@
       transform: translateY(-1px);
       box-shadow: 0 10px 24px -6px rgba(124, 58, 237, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
-    .brain-tile {
-      aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      transition: transform 0.14s ease, background-color 0.22s ease, box-shadow 0.22s ease;
-    }
-    .brain-tile:active { transform: scale(0.93); }
-    .brain-tile-off {
-      background: rgba(148, 163, 184, 0.22);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
-    }
-    .dark .brain-tile-off {
-      background: rgba(30, 41, 59, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
-    }
-    .brain-tile-on {
-      background: linear-gradient(145deg, #fde68a, #f59e0b);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.9);
-    }
-    .brain-jug-shell {
-      position: relative;
-      width: 96px;
-      height: 118px;
-      border: 2.5px solid rgba(100, 116, 139, 0.55);
-      border-top: none;
-      border-radius: 0 0 18px 18px;
-      overflow: hidden;
-      background: rgba(248, 250, 252, 0.55);
-    }
-    .dark .brain-jug-shell {
-      border-color: rgba(203, 213, 225, 0.45);
-      background: rgba(15, 23, 42, 0.55);
-    }
-    .brain-jug-water {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      background: linear-gradient(180deg, #38bdf8, #2563eb);
-      transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-      border-radius: 0 0 14px 14px;
-    }
 
   </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -1396,11 +1352,8 @@
       lsSet('studyprep_theme', state.theme);
     }
 
-    async function toggleTheme() {
-      const next = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      if (state.user) {
-      }
+    function toggleTheme() {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
     }
 
     function hydrateFromLocalCache() {
@@ -1489,31 +1442,6 @@
     }
     function saveLocalProgress(uid) {
       lsSet('studyprep_progress_' + uid, JSON.stringify(state.progressByTopic));
-    }
-
-    function computeUserTotals() {
-      let totalCorrect = 0;
-      let fallbackAnswered = 0;
-      let fallbackCorrect = 0;
-      let topicsActive = 0;
-
-      Object.entries(state.progressByTopic).forEach(([, prog]) => {
-        const entries = Object.values((prog && prog.answers) || {});
-        const curCorrect = entries.filter((x) => x.isCorrect).length;
-        const best = Math.max(curCorrect, (prog && prog.bestScore) || 0);
-        if (entries.length > 0 || best > 0) topicsActive++;
-        totalCorrect += best;
-        fallbackAnswered += Math.max(entries.length, best);
-        fallbackCorrect += Math.max(curCorrect, best);
-      });
-
-      const totalAnswered = Math.max(state.lifetimeAnswered || 0, fallbackAnswered, totalCorrect);
-      const totalAccCorrect = state.lifetimeAnswered > 0 ? (state.lifetimeCorrect || 0) : fallbackCorrect;
-      const accuracy = totalAnswered > 0
-        ? Math.min(100, Math.round((totalAccCorrect / totalAnswered) * 100))
-        : 0;
-
-      return { totalCorrect, totalAnswered, topicsActive, accuracy };
     }
 
     async function loadLeaderboard(forceRefresh = false) { return loadLeaderboardV2(forceRefresh); }
@@ -1899,106 +1827,6 @@
             </div>
           </div>`;
       }).join('');
-    }
-
-    function renderLeaderboard() {
-      const listEl = document.getElementById('leaderboard-list');
-      const podiumEl = document.getElementById('leaderboard-podium');
-      const myCard = document.getElementById('my-rank-card');
-      if (state.leaderboardLoading) {
-        myCard.classList.add('hidden');
-        podiumEl.classList.add('hidden');
-        listEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Yuklanmoqda...</div>`;
-        return;
-      }
-      if (!state.leaderboard.length) {
-        myCard.classList.add('hidden');
-        podiumEl.classList.add('hidden');
-        listEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">${escapeHtml(state.leaderboardError || "Hozircha natijalar yo‘q.")}</div>`;
-        return;
-      }
-
-      const myIdx = state.user ? state.leaderboard.findIndex((u) => u.uid === state.user.uid) : -1;
-      const me = myIdx >= 0 ? state.leaderboard[myIdx] : state.leaderboardMyEntry;
-      if (me && !isAdmin()) {
-        myCard.classList.remove('hidden');
-        document.getElementById('my-rank-badge').textContent = myIdx >= 0 ? `#${myIdx + 1}` : '20+';
-        document.getElementById('my-rank-title').textContent = me.name || 'Talaba';
-        document.getElementById('my-rank-sub').textContent = me.group ? `${me.group} · ${me.totalAnswered || 0} ta savol` : `${me.totalAnswered || 0} ta savol`;
-        document.getElementById('my-rank-correct').textContent = me.totalCorrect || 0;
-        document.getElementById('my-rank-acc').textContent = (me.accuracy || 0) + '%';
-      } else {
-        myCard.classList.add('hidden');
-      }
-
-      if (state.leaderboard.length >= 2) {
-        podiumEl.classList.remove('hidden');
-        const order = state.leaderboard.length >= 3 ? [1, 0, 2] : [1, 0];
-        const medals = ['🥇', '🥈', '🥉'];
-        const heights = { 0: 'pt-6 pb-4 border-amber-300 dark:border-amber-700', 1: 'pt-4 pb-3', 2: 'pt-3 pb-3 border-orange-200 dark:border-orange-800/70' };
-        podiumEl.innerHTML = order.map((idx) => {
-          const u = state.leaderboard[idx];
-          const init = getInitials(u.name, '');
-          const av = u.photoURL
-            ? `<img src="${escapeHtml(u.photoURL)}" class="w-11 h-11 rounded-full object-cover mx-auto ring-2 ring-white dark:ring-slate-800 shadow-sm" alt="">`
-            : `<div class="w-11 h-11 rounded-full bg-violet-600 text-white font-bold text-sm flex items-center justify-center mx-auto ring-2 ring-white dark:ring-slate-800 shadow-sm">${escapeHtml(init)}</div>`;
-          return `
-            <div class="glass-card rounded-2xl p-3 text-center ${heights[idx]}">
-              <div class="text-xl mb-1">${medals[idx]}</div>
-              ${av}
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate mt-2">${escapeHtml(u.name || 'Talaba')}</div>
-              <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">${u.totalCorrect || 0} ball</div>
-              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">${u.accuracy || 0}%</div>
-            </div>`;
-        }).join('');
-      } else {
-        podiumEl.classList.add('hidden');
-      }
-
-      const maxScore = Math.max(1, state.leaderboard[0].totalCorrect || 1);
-      const medals = ['🥇', '🥈', '🥉'];
-      const renderRow = (u, rankLabel, isMe) => {
-        const initials = getInitials(u.name, '');
-        const avatarHtml = u.photoURL
-          ? `<img src="${escapeHtml(u.photoURL)}" class="w-9 h-9 rounded-full object-cover shrink-0" alt="">`
-          : `<div class="w-9 h-9 rounded-full bg-violet-600 text-white font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>`;
-        const barW = Math.min(100, Math.round(((u.totalCorrect || 0) / maxScore) * 100));
-
-        return `
-          <div class="p-4 flex items-center justify-between gap-3 ${isMe ? 'bg-violet-50/70 dark:bg-violet-950/30' : ''}">
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <div class="w-8 text-center shrink-0">${rankLabel}</div>
-              ${avatarHtml}
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-bold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(u.name || 'Talaba')}</span>
-                  ${isMe ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-violet-600 text-white font-bold shrink-0">Siz</span>' : ''}
-                  ${u.group ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold shrink-0">${escapeHtml(u.group)}</span>` : ''}
-                </div>
-                <div class="w-full max-w-[200px] h-1.5 bg-slate-200/70 dark:bg-slate-800/70 rounded-full overflow-hidden mt-1.5">
-                  <div class="h-full bg-emerald-500 rounded-full" style="width: ${barW}%"></div>
-                </div>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">${u.totalCorrect || 0} ball</div>
-              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${u.accuracy || 0}% aniqlik</div>
-            </div>
-          </div>`;
-      };
-
-      let rowsHtml = state.leaderboard.map((u, idx) => {
-        const isMe = Boolean(state.user && u.uid === state.user.uid);
-        const rankDisplay = idx < 3 ? `<span class="text-lg">${medals[idx]}</span>` : `<span class="text-xs font-extrabold text-slate-500 dark:text-slate-400">#${idx + 1}</span>`;
-        return renderRow(u, rankDisplay, isMe);
-      }).join('');
-
-      if (state.leaderboardMyEntry && !isAdmin()) {
-        rowsHtml += `<div class="py-1.5 text-center text-xs font-bold text-slate-400 dark:text-slate-500 tracking-widest">• • •</div>`;
-        rowsHtml += renderRow(state.leaderboardMyEntry, `<span class="text-xs font-extrabold text-violet-600 dark:text-violet-400">#20+</span>`, true);
-      }
-
-      listEl.innerHTML = rowsHtml;
     }
 
     function getTopicProgress(topicId) {
@@ -5020,60 +4848,35 @@
     });
   
     // =========================================================================
-    // STUDYPREP BRAIN GAMES ENGINE (Apple Glassmorphism · 3 Games · Replay Anti-Cheat)
+    // STUDYPREP BRAIN GAMES — MODULAR DYNAMIC LOADER (public/games/*.js)
     // =========================================================================
-    (function initStudyPrepBrainGames() {
-      const GAMES = [
-        {
-          id: 'water-jug',
-          title: 'Water Jug (4L & 9L)',
-          icon: '💧',
-          accent: 'from-sky-500/20 to-blue-600/20 border-sky-400/40 text-sky-700 dark:text-sky-300',
-          desc: '4L va 9L idishlar yordamida 1 dan 9 litrgacha barcha hajmlarni eng kam harakatda hosil qiling.',
-          metricLabel: 'Harakat:',
-          metricUnit: 'harakat'
-        },
-        {
-          id: 'bridge-torch',
-          title: 'Ko‘prik va Chiroq',
-          icon: '🔥',
-          accent: 'from-amber-500/20 to-orange-600/20 border-amber-400/40 text-amber-700 dark:text-amber-300',
-          desc: '4 kishini (1, 2, 5, 8 daq) bitta chiroq bilan eng kam vaqtda narigi qirg‘oqqa o‘tkazing.',
-          metricLabel: 'Vaqt:',
-          metricUnit: 'daq'
-        },
-        {
-          id: 'lights-out',
-          title: 'Lights Out (5×5)',
-          icon: '💡',
-          accent: 'from-violet-500/20 to-fuchsia-600/20 border-violet-400/40 text-violet-700 dark:text-violet-300',
-          desc: 'Barcha yonib turgan chiroqlarni o‘chiring — har bir bosish 4 ta qo‘shnisini ham o‘zgartiradi.',
-          metricLabel: 'Harakat:',
-          metricUnit: 'harakat'
-        }
-      ];
+    (function initStudyPrepBrainShell() {
+      // Barcha o'yinlar ro'yxati tashqi /games/registry.js dan dinamik yuklanadi (index.html ga boshqa tegilmaydi)
+      let GAME_REGISTRY = [];
+      async function ensureRegistry() {
+        if (GAME_REGISTRY.length) return GAME_REGISTRY;
+        const mod = await import('/games/registry.js');
+        GAME_REGISTRY = mod.GAME_REGISTRY || [];
+        return GAME_REGISTRY;
+      }
 
       const bg = {
         activeGameId: null,
+        activeModule: null,
+        moduleCache: {},
         myScores: {},
         totalScore: 0,
         loadedMy: false,
         timerId: null,
         startedAt: 0,
-        elapsedSec: 0,
-        won: false,
-        // Per-game state
-        wj: { a: 0, b: 0, targets: new Set(), moves: [], history: [] },
-        bt: { times: { A: 1, B: 2, C: 5, D: 8 }, pos: { A: 0, B: 0, C: 0, D: 0 }, torch: 0, totalMin: 0, selected: [], moves: [], history: [] },
-        lo: { board: [], initial: [], moves: [] }
+        won: false
       };
 
       const $ = (id) => document.getElementById(id);
 
       function fmtSec(s) {
         const m = Math.floor(s / 60);
-        const r = s % 60;
-        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       }
 
       function stopTimer() {
@@ -5083,12 +4886,10 @@
       function startTimer() {
         stopTimer();
         bg.startedAt = Date.now();
-        bg.elapsedSec = 0;
         $('bg-timer').textContent = '00:00';
         bg.timerId = setInterval(() => {
           if (bg.won) return;
-          bg.elapsedSec = Math.floor((Date.now() - bg.startedAt) / 1000);
-          $('bg-timer').textContent = fmtSec(bg.elapsedSec);
+          $('bg-timer').textContent = fmtSec(Math.floor((Date.now() - bg.startedAt) / 1000));
         }, 500);
       }
 
@@ -5109,14 +4910,14 @@
 
       function updateBestPill() {
         const sc = bg.myScores[bg.activeGameId]?.bestScore;
-        $('bg-best-val').textContent = sc ? `${sc}` : '—';
+        $('bg-best-val').textContent = sc ? String(sc) : '—';
       }
 
       function renderHub() {
         $('brain-total-score').textContent = bg.totalScore || 0;
         const grid = $('brain-games-grid');
         if (!grid) return;
-        grid.innerHTML = GAMES.map((g) => {
+        grid.innerHTML = GAME_REGISTRY.map((g) => {
           const rec = bg.myScores[g.id];
           const bestHtml = rec && rec.bestScore > 0
             ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/40">★ ${rec.bestScore} ball</span>`
@@ -5147,7 +4948,7 @@
 
       async function loadGameLeaders(gameId) {
         const listEl = $('bg-leaders-list');
-        const g = GAMES.find((x) => x.id === gameId);
+        const g = GAME_REGISTRY.find((x) => x.id === gameId);
         $('bg-leaders-title').textContent = g ? `${g.title} — Top liderlar` : 'O‘yin liderlari';
         listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-500">Liderlar yuklanmoqda...</div>`;
         try {
@@ -5182,6 +4983,7 @@
       }
 
       async function handleWin(gameId, payload, metricVal, metricLbl) {
+        if (bg.won) return;
         bg.won = true;
         stopTimer();
         const elapsed = Math.max(1, Math.floor((Date.now() - bg.startedAt) / 1000));
@@ -5213,7 +5015,6 @@
           updateBestPill();
           renderHub();
           loadGameLeaders(gameId);
-          // Clear leaderboard cache so Brain tab refreshes cleanly
           sp2.rankingsAt = 0;
         } catch (e) {
           $('bg-win-title').textContent = 'Yechim yakunlandi!';
@@ -5222,220 +5023,48 @@
         }
       }
 
-      // ---- GAME 1: WATER JUG (4L & 9L) ----
-      function initWaterJug() {
-        bg.won = false;
-        bg.wj = { a: 0, b: 0, targets: new Set(), moves: [], history: [] };
-        $('bg-btn-new').classList.add('hidden');
-        $('bg-status').textContent = '1 dan 9 litrgacha barcha hajmlarni idishlarda hosil qiling.';
-        startTimer();
-        renderWaterJug();
-      }
-
-      function actWaterJug(op) {
-        if (bg.won) return;
-        const w = bg.wj;
-        w.history.push({ a: w.a, b: w.b, targets: new Set(w.targets) });
-        if (op === 'fillA') { w.a = 9; $('bg-status').textContent = '9L idish to‘ldirildi.'; }
-        else if (op === 'fillB') { w.b = 4; $('bg-status').textContent = '4L idish to‘ldirildi.'; }
-        else if (op === 'emptyA') { w.a = 0; $('bg-status').textContent = '9L idish bo‘shatildi.'; }
-        else if (op === 'emptyB') { w.b = 0; $('bg-status').textContent = '4L idish bo‘shatildi.'; }
-        else if (op === 'pourAtoB') { const t = Math.min(w.a, 4 - w.b); w.a -= t; w.b += t; $('bg-status').textContent = `9L → 4L ga ${t}L quyildi.`; }
-        else if (op === 'pourBtoA') { const t = Math.min(w.b, 9 - w.a); w.b -= t; w.a += t; $('bg-status').textContent = `4L → 9L ga ${t}L quyildi.`; }
-        w.moves.push(op);
-        if (w.a >= 1 && w.a <= 9) w.targets.add(w.a);
-        if (w.b >= 1 && w.b <= 9) w.targets.add(w.b);
-        renderWaterJug();
-        if (w.targets.size === 9) {
-          handleWin('water-jug', { moves: w.moves }, w.moves.length, 'Harakat');
-        }
-      }
-
-      function renderWaterJug() {
-        const w = bg.wj;
-        $('bg-metric-val').textContent = String(w.moves.length);
-        const pctA = Math.round((w.a / 9) * 100);
-        const pctB = Math.round((w.b / 4) * 100);
-        const targetsHtml = Array.from({ length: 9 }, (_, i) => i + 1).map((n) => {
-          const ok = w.targets.has(n);
-          return `<div class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-extrabold transition ${ok ? 'bg-emerald-500 text-white shadow-sm' : 'glass-sub text-slate-500 dark:text-slate-400'}">${n}L</div>`;
-        }).join('');
-        $('bg-board').innerHTML = `
-          <div class="space-y-5">
-            <div class="flex items-end justify-center gap-8 sm:gap-14 py-2">
-              <div class="flex flex-col items-center gap-2">
-                <div class="text-xs font-extrabold text-slate-600 dark:text-slate-300">9L Idish</div>
-                <div class="brain-jug-shell">
-                  <div class="brain-jug-water" style="height:${pctA}%"></div>
-                  <div class="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-slate-900 dark:text-white drop-shadow">${w.a} / 9L</div>
-                </div>
-              </div>
-              <div class="flex flex-col items-center gap-2">
-                <div class="text-xs font-extrabold text-slate-600 dark:text-slate-300">4L Idish</div>
-                <div class="brain-jug-shell" style="height:86px;width:82px">
-                  <div class="brain-jug-water" style="height:${pctB}%"></div>
-                  <div class="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-slate-900 dark:text-white drop-shadow">${w.b} / 4L</div>
-                </div>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <button type="button" data-wj="fillA" class="py-2.5 px-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-700 dark:text-sky-300 text-xs font-extrabold hover:bg-sky-500/25 transition">9L to‘ldirish</button>
-              <button type="button" data-wj="fillB" class="py-2.5 px-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-700 dark:text-sky-300 text-xs font-extrabold hover:bg-sky-500/25 transition">4L to‘ldirish</button>
-              <button type="button" data-wj="pourAtoB" class="py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-xs font-extrabold hover:bg-amber-500/25 transition">9L → 4L quyish</button>
-              <button type="button" data-wj="pourBtoA" class="py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-xs font-extrabold hover:bg-amber-500/25 transition">4L → 9L quyish</button>
-              <button type="button" data-wj="emptyA" class="py-2.5 px-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-700 dark:text-rose-300 text-xs font-extrabold hover:bg-rose-500/25 transition">9L bo‘shatish</button>
-              <button type="button" data-wj="emptyB" class="py-2.5 px-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-700 dark:text-rose-300 text-xs font-extrabold hover:bg-rose-500/25 transition">4L bo‘shatish</button>
-            </div>
-            <div class="pt-2 border-t border-slate-200/60 dark:border-white/10 space-y-2">
-              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 text-center">Hosil qilingan hajmlar (${w.targets.size}/9):</div>
-              <div class="flex items-center justify-center flex-wrap gap-1.5">${targetsHtml}</div>
-            </div>
-          </div>`;
-        $('bg-board').querySelectorAll('[data-wj]').forEach((b) => {
-          b.addEventListener('click', () => actWaterJug(b.dataset.wj));
-        });
-      }
-
-      // ---- GAME 2: BRIDGE & TORCH ----
-      function initBridgeTorch() {
-        bg.won = false;
-        bg.bt = { times: { A: 1, B: 2, C: 5, D: 8 }, pos: { A: 0, B: 0, C: 0, D: 0 }, torch: 0, totalMin: 0, selected: [], moves: [], history: [] };
-        $('bg-btn-new').classList.add('hidden');
-        $('bg-status').textContent = 'Chiroq turgan tomondan 1 yoki 2 kishini tanlab ko‘prikdan o‘tkazing.';
-        startTimer();
-        renderBridgeTorch();
-      }
-
-      function renderBridgeTorch() {
-        const b = bg.bt;
-        $('bg-metric-val').textContent = `${b.totalMin} daq`;
-        const renderBank = (side) => Object.keys(b.pos).filter((p) => b.pos[p] === side).map((p) => {
-          const sel = b.selected.includes(p);
-          const dis = b.pos[p] !== b.torch;
-          return `<button type="button" data-bt-p="${p}" ${dis ? 'disabled' : ''} class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold transition ${
-            sel ? 'bg-violet-600 text-white shadow-sm ring-2 ring-violet-400/60' : dis ? 'glass-sub opacity-45 cursor-not-allowed text-slate-500' : 'glass-sub text-slate-900 dark:text-white hover:border-violet-400'
-          }">${p} (${b.times[p]} daq)</button>`;
-        }).join('') || `<div class="text-[11px] text-slate-400 py-4 text-center">Bo‘sh</div>`;
-
-        $('bg-board').innerHTML = `
-          <div class="space-y-4">
-            <div class="grid grid-cols-3 gap-2 sm:gap-3 items-stretch">
-              <div class="glass-sub rounded-2xl p-2.5 space-y-2">
-                <div class="text-[11px] font-extrabold text-center ${b.torch === 0 ? 'text-amber-600 dark:text-amber-300' : 'text-slate-500'}">${b.torch === 0 ? '🔥 Chap qirg‘oq' : 'Chap qirg‘oq'}</div>
-                ${renderBank(0)}
-              </div>
-              <div class="flex flex-col items-center justify-center gap-3 px-1">
-                <div class="text-2xl">${b.torch === 0 ? '🔥 ➔' : '⬅ 🔥'}</div>
-                <div class="w-full h-2 rounded-full bg-gradient-to-r from-sky-400 via-violet-500 to-sky-400 opacity-75"></div>
-                <button id="bg-bt-cross" type="button" ${b.selected.length === 0 ? 'disabled' : ''} class="w-full py-2.5 px-2 rounded-xl bg-violet-600 disabled:opacity-40 text-white text-xs font-extrabold shadow-sm hover:bg-violet-700 transition">
-                  ${b.torch === 0 ? 'O‘tish ➔' : '⬅ Qaytish'}
-                </button>
-              </div>
-              <div class="glass-sub rounded-2xl p-2.5 space-y-2">
-                <div class="text-[11px] font-extrabold text-center ${b.torch === 1 ? 'text-amber-600 dark:text-amber-300' : 'text-slate-500'}">${b.torch === 1 ? '🔥 O‘ng qirg‘oq' : 'O‘ng qirg‘oq'}</div>
-                ${renderBank(1)}
-              </div>
-            </div>
-          </div>`;
-
-        $('bg-board').querySelectorAll('[data-bt-p]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (bg.won) return;
-            const p = btn.dataset.btP;
-            if (b.pos[p] !== b.torch) return;
-            const idx = b.selected.indexOf(p);
-            if (idx > -1) b.selected.splice(idx, 1);
-            else if (b.selected.length < 2) b.selected.push(p);
-            renderBridgeTorch();
-          });
-        });
-
-        $('bg-bt-cross')?.addEventListener('click', () => {
-          if (bg.won || b.selected.length < 1 || b.selected.length > 2) return;
-          b.history.push({ pos: { ...b.pos }, torch: b.torch, totalMin: b.totalMin });
-          const stepMax = Math.max(...b.selected.map((p) => b.times[p]));
-          b.totalMin += stepMax;
-          const nextSide = 1 - b.torch;
-          b.selected.forEach((p) => { b.pos[p] = nextSide; });
-          b.moves.push([...b.selected]);
-          $('bg-status').textContent = `${b.selected.join(' va ')} o‘tdi (+${stepMax} daq).`;
-          b.torch = nextSide;
-          b.selected = [];
-          renderBridgeTorch();
-          if (Object.values(b.pos).every((v) => v === 1)) {
-            handleWin('bridge-torch', { moves: b.moves }, b.totalMin, 'Daqiqa');
-          }
-        });
-      }
-
-      // ---- GAME 3: LIGHTS OUT (5x5) ----
-      function toggleLoBoard(board, r, c) {
-        const dirs = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
-        for (const [dr, dc] of dirs) {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) board[nr * 5 + nc] = !board[nr * 5 + nc];
-        }
-      }
-
-      function initLightsOut(keepBoard = false) {
-        bg.won = false;
-        $('bg-btn-new').classList.remove('hidden');
-        if (!keepBoard || bg.lo.initial.length !== 25) {
-          const b = Array(25).fill(false);
-          const steps = 10 + Math.floor(Math.random() * 6);
-          for (let i = 0; i < steps; i++) {
-            toggleLoBoard(b, Math.floor(Math.random() * 5), Math.floor(Math.random() * 5));
-          }
-          if (!b.some(Boolean)) toggleLoBoard(b, 2, 2);
-          bg.lo.initial = [...b];
-        }
-        bg.lo.board = [...bg.lo.initial];
-        bg.lo.moves = [];
-        $('bg-status').textContent = 'Barcha chiroqlarni o‘chiring!';
-        startTimer();
-        renderLightsOut();
-      }
-
-      function renderLightsOut() {
-        const l = bg.lo;
-        $('bg-metric-val').textContent = String(l.moves.length);
-        const cells = l.board.map((on, idx) => {
-          const r = Math.floor(idx / 5), c = idx % 5;
-          return `<button type="button" data-lo-r="${r}" data-lo-c="${c}" class="brain-tile ${on ? 'brain-tile-on' : 'brain-tile-off'}" aria-label="Katak ${r+1}-${c+1}"></button>`;
-        }).join('');
-        $('bg-board').innerHTML = `<div class="grid grid-cols-5 gap-2.5 max-w-[320px] mx-auto py-1">${cells}</div>`;
-        $('bg-board').querySelectorAll('[data-lo-r]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (bg.won) return;
-            const r = Number(btn.dataset.loR), c = Number(btn.dataset.loC);
-            toggleLoBoard(l.board, r, c);
-            l.moves.push({ r, c });
-            renderLightsOut();
-            if (!l.board.some(Boolean)) {
-              handleWin('lights-out', { initialBoard: l.initial, moves: l.moves }, l.moves.length, 'Harakat');
-            }
-          });
-        });
-      }
-
-      function openGame(gameId) {
-        const g = GAMES.find((x) => x.id === gameId);
-        if (!g) return;
+      async function openGame(gameId) {
+        await ensureRegistry();
+        const meta = GAME_REGISTRY.find((x) => x.id === gameId);
+        if (!meta) return;
+        if (bg.activeModule?.destroy) { try { bg.activeModule.destroy(); } catch (e) {} }
         bg.activeGameId = gameId;
+        bg.won = false;
         $('brain-hub').classList.add('hidden');
         $('brain-stage').classList.remove('hidden');
-        $('bg-stage-title').textContent = g.title;
-        $('bg-stage-sub').textContent = g.desc;
-        $('bg-metric-label').textContent = g.metricLabel;
+        $('bg-stage-title').textContent = meta.title;
+        $('bg-stage-sub').textContent = meta.desc;
+        $('bg-metric-label').textContent = meta.metricLabel;
+        $('bg-metric-val').textContent = '0';
+        $('bg-btn-new').classList.add('hidden');
+        $('bg-board').innerHTML = `<div class="py-12 text-center text-xs font-semibold text-slate-500">O‘yin yuklanmoqda...</div>`;
         updateBestPill();
-        if (gameId === 'water-jug') initWaterJug();
-        else if (gameId === 'bridge-torch') initBridgeTorch();
-        else if (gameId === 'lights-out') initLightsOut(false);
         loadGameLeaders(gameId);
+
+        try {
+          if (!bg.moduleCache[gameId]) {
+            const mod = await import(meta.module);
+            bg.moduleCache[gameId] = mod.default || mod;
+          }
+          const gameMod = bg.moduleCache[gameId];
+          bg.activeModule = gameMod;
+          if (gameMod.showNewBtn) $('bg-btn-new').classList.remove('hidden');
+          startTimer();
+          gameMod.mount($('bg-board'), {
+            setStatus: (msg) => { $('bg-status').textContent = msg; },
+            setMetric: (val) => { $('bg-metric-val').textContent = String(val); },
+            restartTimer: () => { bg.won = false; startTimer(); },
+            win: (payload, metricVal, metricLbl) => handleWin(gameId, payload, metricVal, metricLbl || meta.metricLabel.replace(':', ''))
+          });
+        } catch (e) {
+          $('bg-board').innerHTML = `<div class="py-10 text-center text-xs text-rose-500">O‘yin modulini yuklab bo‘lmadi: ${escapeHtml(e.message)}</div>`;
+        }
       }
 
       function backToHub() {
         stopTimer();
+        if (bg.activeModule?.destroy) { try { bg.activeModule.destroy(); } catch (e) {} }
+        bg.activeModule = null;
         bg.activeGameId = null;
         $('bg-win-modal').classList.add('hidden');
         $('brain-stage').classList.add('hidden');
@@ -5443,16 +5072,8 @@
         renderHub();
       }
 
-      // Wire buttons
-      $('btn-open-brain-games')?.addEventListener('click', () => {
-        state.view = 'brain-games';
-        renderAll();
-      });
-      $('btn-brain-back-home')?.addEventListener('click', () => {
-        stopTimer();
-        state.view = 'subjects';
-        renderAll();
-      });
+      $('btn-open-brain-games')?.addEventListener('click', () => { state.view = 'brain-games'; renderAll(); });
+      $('btn-brain-back-home')?.addEventListener('click', () => { stopTimer(); state.view = 'subjects'; renderAll(); });
       $('btn-brain-back-hub')?.addEventListener('click', backToHub);
       $('btn-brain-open-lb')?.addEventListener('click', () => {
         stopTimer();
@@ -5462,45 +5083,18 @@
         loadLeaderboardV2(true);
       });
 
-      $('bg-btn-undo')?.addEventListener('click', () => {
-        if (bg.won) return;
-        if (bg.activeGameId === 'water-jug' && bg.wj.history.length) {
-          const prev = bg.wj.history.pop();
-          bg.wj.a = prev.a; bg.wj.b = prev.b; bg.wj.targets = prev.targets;
-          bg.wj.moves.pop();
-          renderWaterJug();
-        } else if (bg.activeGameId === 'bridge-torch' && bg.bt.history.length) {
-          const prev = bg.bt.history.pop();
-          bg.bt.pos = prev.pos; bg.bt.torch = prev.torch; bg.bt.totalMin = prev.totalMin; bg.bt.selected = [];
-          bg.bt.moves.pop();
-          renderBridgeTorch();
-        } else if (bg.activeGameId === 'lights-out' && bg.lo.moves.length) {
-          const last = bg.lo.moves.pop();
-          toggleLoBoard(bg.lo.board, last.r, last.c);
-          renderLightsOut();
-        }
-      });
-
-      $('bg-btn-reset')?.addEventListener('click', () => {
-        if (bg.activeGameId === 'water-jug') initWaterJug();
-        else if (bg.activeGameId === 'bridge-torch') initBridgeTorch();
-        else if (bg.activeGameId === 'lights-out') initLightsOut(true);
-      });
-
-      $('bg-btn-new')?.addEventListener('click', () => {
-        if (bg.activeGameId === 'lights-out') initLightsOut(false);
-      });
-
+      $('bg-btn-undo')?.addEventListener('click', () => { if (!bg.won && bg.activeModule?.undo) bg.activeModule.undo(); });
+      $('bg-btn-reset')?.addEventListener('click', () => { if (bg.activeModule?.reset) { bg.won = false; startTimer(); bg.activeModule.reset(); } });
+      $('bg-btn-new')?.addEventListener('click', () => { if (bg.activeModule?.newBoard) { bg.won = false; startTimer(); bg.activeModule.newBoard(); } });
       $('bg-win-replay')?.addEventListener('click', () => {
         $('bg-win-modal').classList.add('hidden');
-        if (bg.activeGameId === 'water-jug') initWaterJug();
-        else if (bg.activeGameId === 'bridge-torch') initBridgeTorch();
-        else if (bg.activeGameId === 'lights-out') initLightsOut(false);
+        bg.won = false;
+        startTimer();
+        if (bg.activeModule?.newBoard) bg.activeModule.newBoard();
+        else if (bg.activeModule?.reset) bg.activeModule.reset();
       });
-
       $('bg-win-close')?.addEventListener('click', backToHub);
 
-      // Leaderboard Testlar | Brain mode switch
       document.querySelectorAll('.lb-mode-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const nextMode = btn.dataset.lbMode || 'tests';
@@ -5511,7 +5105,8 @@
       });
 
       window.SPBrain = {
-        openView() {
+        async openView() {
+          await ensureRegistry();
           if (!bg.activeGameId) {
             $('brain-stage').classList.add('hidden');
             $('brain-hub').classList.remove('hidden');
