@@ -2,11 +2,7 @@ let _si=false;
 function ensureStyles(){if(_si||document.getElementById('sp-sk-style'))return;_si=true;const s=document.createElement('style');s.id='sp-sk-style';s.textContent=`
 .sk-c{aspect-ratio:1/1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;transition:transform .12s}`;document.head.appendChild(s);}
 
-const LEVELS=[
-  {opt:11,map:['#######','#..   #','# $ $ #','#  @  #','#     #','#######']},
-  {opt:10,map:['########','#  .   #','# #$## #','# $ @. #','#  $#  #','#  .   #','########']},
-  {opt:19,map:['#######','#.   .#','# $#$ #','#  @  #','#  $  #','#  .  #','#######']}
-];
+const LEVELS=[{"opt": 19, "map": ["########", "#  .   #", "# $#$  #", "#  @  .#", "#  $#  #", "#  .   #", "########"]}, {"opt": 21, "map": ["########", "#..  # #", "# $$   #", "# #@#  #", "#   $  #", "#  .   #", "########"]}, {"opt": 25, "map": ["########", "#   .  #", "# #$$# #", "# . @ .#", "#  $#  #", "#      #", "########"]}, {"opt": 35, "map": ["########", "#  ..  #", "#  $$  #", "# ##@# #", "#  $   #", "#  .   #", "########"]}];
 let _el=null,_ctx=null,_st=null,_lv=0,_kd=null;
 
 function initGame(keep=false){

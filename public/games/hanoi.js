@@ -10,7 +10,7 @@ const MAX_MOVES = 15; // Exact mathematical optimal 2^4 - 1 = 15!
 let _el=null,_ctx=null,_st=null;
 
 function initGame(){
-  _st={pegs:[[4,3,2,1],[],[]],picked:null,moves:[],used:0,drop:null,shk:null,over:false};
+  _st={pegs:[[5,4,3,2,1],[],[]],picked:null,moves:[],used:0,drop:null,shk:null,over:false};
   _ctx?.setMetric(`0 / ${MAX_MOVES}`);
   render();
 }

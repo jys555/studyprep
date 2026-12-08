@@ -4,10 +4,7 @@ function ensureStyles(){if(_si||document.getElementById('sp-rh-style'))return;_s
 .rh-car{position:absolute;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;transition:left .18s ease,top .18s ease,box-shadow .15s;cursor:pointer;user-select:none}`;document.head.appendChild(s);}
 
 // BFS-verified exact optimal levels (1 single-car slide of any distance = 1 move)
-const LEVELS=[
-  {opt:8,cars:[['R',2,1,2,'H'],['A',0,0,2,'H'],['B',0,5,3,'V'],['C',1,0,3,'V'],['D',1,3,3,'V'],['E',4,0,2,'V'],['F',4,4,2,'H'],['G',5,2,3,'H']]},
-  {opt:12,cars:[['R',2,0,2,'H'],['A',2,2,2,'V'],['B',3,1,2,'V'],['C',4,2,2,'V'],['D',5,3,3,'H'],['E',2,5,3,'V'],['F',4,3,2,'H'],['G',2,4,2,'V'],['H',1,0,3,'H']]}
-];
+const LEVELS=[{"opt": 14, "cars": [["R", 2, 1, 2, "H"], ["A", 1, 1, 2, "H"], ["B", 3, 2, 2, "H"], ["C", 2, 5, 2, "V"], ["D", 4, 0, 2, "H"], ["E", 0, 1, 2, "H"], ["F", 4, 4, 2, "H"], ["G", 4, 2, 2, "V"], ["H", 0, 4, 3, "V"], ["I", 1, 0, 2, "V"], ["J", 5, 3, 3, "H"], ["K", 0, 3, 2, "V"]]}, {"opt": 15, "cars": [["R", 2, 0, 2, "H"], ["A", 0, 1, 2, "H"], ["B", 0, 0, 2, "V"], ["C", 4, 3, 2, "H"], ["D", 2, 5, 3, "V"], ["E", 0, 3, 3, "H"], ["F", 1, 3, 2, "V"], ["G", 5, 3, 2, "H"], ["H", 1, 1, 2, "H"], ["I", 3, 0, 2, "V"], ["J", 2, 2, 2, "V"]]}, {"opt": 17, "cars": [["R", 2, 0, 2, "H"], ["A", 0, 1, 2, "V"], ["B", 0, 2, 3, "V"], ["C", 0, 3, 2, "H"], ["D", 4, 1, 3, "H"], ["E", 1, 5, 3, "V"], ["F", 4, 4, 2, "V"], ["G", 5, 2, 2, "H"], ["H", 3, 0, 2, "V"], ["I", 3, 2, 3, "H"]]}];
 const PAL=['#e11d48','#0284c7','#059669','#d97706','#7c3aed','#db2777','#0d9488','#4f46e5','#ea580c','#475569'];
 let _el=null,_ctx=null,_st=null,_lv=0;
 

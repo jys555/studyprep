@@ -1,6 +1,6 @@
 /**
  * StudyPrep Brain Games Registry (public/games/registry.js)
- * Minimalistic, aniq va lo'nda qoidalar — faqat «❓ Qoida» kartochkasida ko'rinadi.
+ * 30 ta mantiqiy o'yin — aniq, batafsil va misollarsiz qoidalar.
  */
 export const GAME_REGISTRY = [
   {
@@ -9,12 +9,12 @@ export const GAME_REGISTRY = [
     title: 'Water Jug (4L & 9L)',
     icon: '💧',
     accent: 'from-sky-500/20 to-blue-600/20 border-sky-400/40 text-sky-700 dark:text-sky-300',
-    desc: '1–9L hajmlarni aniq 20 harakatda hosil qiling.',
+    desc: '9L va 4L idishlardan foydalanib, 1L dan 9L gacha barcha 9 ta hajmni 20 harakatda hosil qiling.',
     metricLabel: 'Harakat:',
     metricUnit: 'harakat',
     rules: [
-      'Maqsad: 9L va 4L idishlarda 1L dan 9L gacha barcha 9 ta hajmni hosil qilish.',
-      'Cheklov: aniq BFS optimal 20 harakat. Oshib ketsa — Game Over.'
+      'Har yurishda idishni to‘liq to‘ldirish, to‘liq bo‘shatish yoki biridan ikkinchisiga quyish mumkin.',
+      'Istalgan idishda 1L dan 9L gacha hajm hosil bo‘lganda pastdagi tegishli belgi yonadi; barcha 9 hajmni aniq 20 harakat ichida yig‘ish talab etiladi.'
     ]
   },
   {
@@ -23,12 +23,12 @@ export const GAME_REGISTRY = [
     title: 'Ko‘prik va Chiroq',
     icon: '🔥',
     accent: 'from-amber-500/20 to-orange-600/20 border-amber-400/40 text-amber-700 dark:text-amber-300',
-    desc: 'Hammani chiroq o‘chishidan oldin o‘tkazing.',
+    desc: '4 kishini bitta chiroq bilan belgilangan optimal vaqt ichida narigi qirg‘oqqa o‘tkazing.',
     metricLabel: 'Vaqt:',
     metricUnit: 'daq',
     rules: [
-      'Bir vaqtda 1–2 kishi chiroq (🔥) bilan o‘tadi; sekinroq odamning vaqti hisoblanadi.',
-      'Cheklov: chiroq faqat aniq optimal vaqt (15 / 17 / 19 daq) yonadi. Oshib ketsa — Game Over.'
+      'Ko‘prikdan bir vaqtda 1 yoki 2 kishi faqat chiroq (🔥) bilan o‘ta oladi; juftlik o‘tganda sekinroq odamning vaqti sarflanadi.',
+      'Keyingi guruh o‘tishi uchun chiroq narigi qirg‘oqdan qaytib olib kelinishi shart.'
     ]
   },
   {
@@ -37,12 +37,11 @@ export const GAME_REGISTRY = [
     title: 'Lights Out (5×5)',
     icon: '💡',
     accent: 'from-violet-500/20 to-fuchsia-600/20 border-violet-400/40 text-violet-700 dark:text-violet-300',
-    desc: 'Chiroqlarni aniq optimal bosishda o‘chiring.',
+    desc: 'Barcha yonib turgan chiroqlarni aniq minimal bosishlar sonida o‘chiring.',
     metricLabel: 'Harakat:',
     metricUnit: 'harakat',
     rules: [
-      'Har bir bosish o‘sha katak va 4 ta qo‘shnisini teskari holatga o‘tkazadi.',
-      'Cheklov: har bir taxtaning aniq GF(2) optimal bosish soni. Oshsa — Game Over.'
+      'Katakni bosish o‘sha katak va uning tepa, past, chap, o‘ng qo‘shnilarini teskari holatga o‘tkazadi.'
     ]
   },
   {
@@ -51,12 +50,12 @@ export const GAME_REGISTRY = [
     title: 'Kod Buzuvchi',
     icon: '🔐',
     accent: 'from-rose-500/20 to-pink-600/20 border-rose-400/40 text-rose-700 dark:text-rose-300',
-    desc: '4 rangli yashirin kodni 5 urinishda toping.',
+    desc: '4 rangli yashirin kodni 5 urinishda mantiqiy ishoralar orqali aniqlang.',
     metricLabel: 'Urinish:',
     metricUnit: 'urinish',
     rules: [
-      '🟢 — rang ham, o‘rni ham aniq; ⚪ — rang bor, o‘rni boshqa; kulrang — yo‘q.',
-      'Cheklov: Knuth optimal 5 ta urinish. Topilmasa — Game Over.'
+      '4 ta rang tanlab «Tekshirish» bosing; yashirin kodda ranglar takrorlanishi mumkin.',
+      '🟢 — rang va o‘rni aniq mos; ⚪ — rang kodda bor, lekin o‘rni boshqa; kulrang — rang kodda mavjud emas.'
     ]
   },
   {
@@ -65,12 +64,11 @@ export const GAME_REGISTRY = [
     title: 'Xotira Matritsasi',
     icon: '🧩',
     accent: 'from-emerald-500/20 to-teal-600/20 border-emerald-400/40 text-emerald-700 dark:text-emerald-300',
-    desc: '5 bosqichni 3 ta jon bilan eslab qoling.',
-    metricLabel: 'Bosqich:',
+    desc: 'Qisqa yonib o‘chadigan kataklar o‘rnini eslab qoling va 5 bosqichni yakunlang.',
+    metricLabel: '',
     metricUnit: 'xato',
     rules: [
-      'Yonib o‘chgan binafsha kataklarni xotiradan bosing (5 bosqich: 3×3 → 5×5).',
-      'Cheklov: ❤️ 3 ta jon. 3-xatoda — Game Over.'
+      'Har bosqich boshida yongan binafsha kataklar joyini eslab qoling va o‘chganidan so‘ng ularni xotiradan bosing.'
     ]
   },
   {
@@ -79,12 +77,11 @@ export const GAME_REGISTRY = [
     title: 'Xanoy Minorasi',
     icon: '🗼',
     accent: 'from-indigo-500/20 to-violet-600/20 border-indigo-400/40 text-indigo-700 dark:text-indigo-300',
-    desc: '4 halqani aniq 15 harakatda 3-ustunga o‘tkazing.',
+    desc: '5 ta halqani 31 harakatda qoidani buzmasdan 3-ustunga ko‘chiring.',
     metricLabel: 'Harakat:',
     metricUnit: 'harakat',
     rules: [
-      'Katta halqani kichigining ustiga qo‘yish mumkin emas; maqsad — barchasini 3-ustunga yig‘ish.',
-      'Cheklov: qat’iy optimal 15 harakat (2⁴−1). Oshib ketsa — Game Over.'
+      'Bir harakatda faqat ustun tepasidagi bitta halqani ko‘chirish mumkin; katta halqani kichikroq halqa ustiga qo‘yib bo‘lmaydi.'
     ]
   },
   {
@@ -93,12 +90,11 @@ export const GAME_REGISTRY = [
     title: 'Mini Sudoku (6×6)',
     icon: '🔢',
     accent: 'from-cyan-500/20 to-sky-600/20 border-cyan-400/40 text-cyan-700 dark:text-cyan-300',
-    desc: '6×6 taxtani 3 ta jon bilan to‘ldiring.',
-    metricLabel: 'Jon:',
+    desc: 'Bo‘sh kataklarni 1–6 raqamlari bilan takrorlamasdan to‘ldiring.',
+    metricLabel: '',
     metricUnit: 'harakat',
     rules: [
-      'Har bir qator, ustun va 2×3 blokda 1–6 raqamlari takrorlanmasligi shart.',
-      'Cheklov: ❤️ 3 ta jon. Har bir noto‘g‘ri raqam −1 jon; 3-xatoda — Game Over.'
+      'Har bir qator, ustun va 2×3 blokda 1 dan 6 gacha raqamlar faqat bir martadan qatnashishi shart.'
     ]
   },
   {
@@ -107,12 +103,11 @@ export const GAME_REGISTRY = [
     title: '15-Puzzle',
     icon: '🧱',
     accent: 'from-fuchsia-500/20 to-purple-600/20 border-fuchsia-400/40 text-fuchsia-700 dark:text-fuchsia-300',
-    desc: '1–15 plitkalarni aniq optimal harakatda tering.',
+    desc: 'Raqamli plitkalarni optimal qisqa yo‘lda 1 dan 15 gacha tartibga keltiring.',
     metricLabel: 'Harakat:',
     metricUnit: 'harakat',
     rules: [
-      'Bo‘sh katak yonidagi raqamni bosib 1–15 tartibini hosil qiling (yashil = to‘g‘ri joy).',
-      'Cheklov: har taxtaning aniq IDA* eng qisqa yo‘li. Limit tugasa — Game Over.'
+      'Bo‘sh katakka yonma-yon turgan plitkani bosib siljiting va 1–15 ketma-ketligini yig‘ing.'
     ]
   },
   {
@@ -121,12 +116,12 @@ export const GAME_REGISTRY = [
     title: 'Minesweeper (8×8)',
     icon: '🚩',
     accent: 'from-amber-500/20 to-rose-600/20 border-amber-400/40 text-amber-700 dark:text-amber-300',
-    desc: '10 minani aylanib, 54 katakni oching.',
+    desc: 'Raqamli ishoralar asosida 10 ta minani chetlab, barcha 54 ta xavfsiz katakni oching.',
     metricLabel: 'Bosish:',
     metricUnit: 'bosish',
     rules: [
-      'Raqam atrofidagi 8 katakdagi minalar sonini bildiradi; «🚩 Bayroq» bilan minani belgilang.',
-      'Cheklov: 1-bosish xavfsiz; minaga bosilsa — darhol Game Over.'
+      'Ochilgan katakdagi raqam uning atrofidagi 8 katakda nechta mina joylashganini bildiradi.',
+      'Minalarni «🚩 Bayroq» rejimida belgilang; birinchi bosilgan katak doimo xavfsiz.'
     ]
   },
   {
@@ -135,26 +130,24 @@ export const GAME_REGISTRY = [
     title: 'Peg Solitaire (15)',
     icon: '🔺',
     accent: 'from-blue-500/20 to-indigo-600/20 border-blue-400/40 text-blue-700 dark:text-blue-300',
-    desc: 'Toshlarni sakratib atigi 1 ta tosh qoldiring.',
+    desc: 'Toshlarni bir-birining ustidan sakratib, taxtada yagona tosh qoldiring.',
     metricLabel: 'Tosh:',
     metricUnit: 'harakat',
     rules: [
-      'Toshni qo‘shni tosh ustidan yashil bo‘sh teshikka sakrating — o‘rtadagi tosh o‘chadi.',
-      'Cheklov: yurish qolmay 2+ tosh qolib ketsa — Game Over (faqat 1 tosh = G‘alaba).'
+      'Toshni tanlang va qo‘shni tosh ustidan bo‘sh teshikka sakrating; ustidan o‘tilgan tosh taxtadan o‘chadi.'
     ]
   },
   {
     id: 'n-queens',
     module: '/games/n-queens.js',
-    title: '6-Malika (N-Queens)',
+    title: '8-Malika (N-Queens)',
     icon: '👑',
     accent: 'from-violet-500/20 to-purple-600/20 border-violet-400/40 text-violet-700 dark:text-violet-300',
-    desc: '6 malikani aniq 6 qo‘yishda joylashtiring.',
+    desc: '8×8 shaxmat taxtasiga bir-birini urmaydigan 8 ta malikani xatosiz joylashtiring.',
     metricLabel: 'Urinish:',
     metricUnit: 'harakat',
     rules: [
-      '6×6 taxtaga bir-birini (qator, ustun, diagonal) urmaydigan 6 ta malika (👑) qo‘ying.',
-      'Cheklov: aniq 6 ta qo‘yish (xatosiz). Limit tugasa — Game Over.'
+      'Hech qaysi ikki malika bir qator, bir ustun yoki bir diagonalda joylashmasligi shart.'
     ]
   },
   {
@@ -163,12 +156,12 @@ export const GAME_REGISTRY = [
     title: 'Bo‘ri, Echki va Karam',
     icon: '🛶',
     accent: 'from-emerald-500/20 to-cyan-600/20 border-emerald-400/40 text-emerald-700 dark:text-emerald-300',
-    desc: 'Barchasini aniq 7 yurishda xavfsiz o‘tkazing.',
+    desc: 'Dehqon, bo‘ri, echki va karamni 7 yurishda xavfsiz narigi qirg‘oqqa o‘tkazing.',
     metricLabel: 'Yurish:',
     metricUnit: 'yurish',
     rules: [
-      'Qayiqda dehqon + ko‘pi bilan 1 yuk; dehqonsiz Bo‘ri+Echki yoki Echki+Karam qolsa yeyiladi.',
-      'Cheklov: qat’iy optimal 7 yurish. Xavfli holat yoki 7 yurish oshsa — Game Over.'
+      'Qayiqda dehqon bilan birga ko‘pi bilan bitta yuk suzadi.',
+      'Dehqonsiz Bo‘ri bilan Echki yoki Echki bilan Karam bir qirg‘oqda qolmasligi shart.'
     ]
   },
   {
@@ -177,26 +170,25 @@ export const GAME_REGISTRY = [
     title: '3 Olim va 3 Qaroqchi',
     icon: '⛵',
     accent: 'from-sky-500/20 to-indigo-600/20 border-sky-400/40 text-sky-700 dark:text-sky-300',
-    desc: '6 kishini aniq 11 yurishda xavfsiz o‘tkazing.',
+    desc: '3 olim va 3 qaroqchini 11 yurishda xavfsiz narigi qirg‘oqqa o‘tkazing.',
     metricLabel: 'Yurish:',
     metricUnit: 'yurish',
     rules: [
-      'Qayiqda 1–2 kishi suzadi; qaysi qirg‘oqda qaroqchilar olimlardan ko‘p bo‘lsa (olim ≥ 1) — mag‘lubiyat.',
-      'Cheklov: aniq BFS optimal 11 yurish. Xavfli holat yoki 11 yurish oshsa — Game Over.'
+      'Qayiqda 1 yoki 2 kishi suzadi.',
+      'Olimlar mavjud bo‘lgan qirg‘oqda qaroqchilar soni olimlardan ko‘p bo‘lib qolmasligi shart.'
     ]
   },
   {
     id: 'knights-tour',
     module: '/games/knights-tour.js',
-    title: 'Ot Yurishi (5×5)',
+    title: 'Ot Yurishi (6×6)',
     icon: '♞',
     accent: 'from-violet-500/20 to-emerald-600/20 border-violet-400/40 text-violet-700 dark:text-violet-300',
-    desc: 'Shaxmat oti bilan 25 katakni 1 martadan bosing.',
+    desc: 'Shaxmat oti bilan 6×6 taxtaning barcha 36 katagidan bir martadan o‘ting.',
     metricLabel: 'Katak:',
     metricUnit: 'yurish',
     rules: [
-      'Ot faqat «L» shaklida yashil bo‘sh kataklarga sakraydi; har bir katak faqat 1 marta bosiladi.',
-      'Cheklov: aniq 24 sakrash (25/25). Bo‘sh yurish qolmasa — Game Over.'
+      'Ot faqat «L» shaklida bo‘sh kataklarga sakraydi; har bir katakka faqat bir marta tushish mumkin.'
     ]
   },
   {
@@ -205,12 +197,12 @@ export const GAME_REGISTRY = [
     title: 'Tirbandlik (6×6)',
     icon: '🚗',
     accent: 'from-rose-500/20 to-amber-600/20 border-rose-400/40 text-rose-700 dark:text-rose-300',
-    desc: 'Qizil mashinani aniq BFS harakatda chiqaring.',
+    desc: 'Yo‘lni ochib, qizil mashinani minimal harakatda o‘ng chiqishga olib chiqing.',
     metricLabel: 'Harakat:',
     metricUnit: 'harakat',
     rules: [
-      'Mashinani tanlab o‘z yo‘nalishi bo‘ylab siljiting; maqsad — qizil mashinani o‘ng chiqishga olib borish.',
-      'Cheklov: har bosqichning aniq BFS optimal harakati (8 / 12). Limit tugasa — Game Over.'
+      'Mashinani tanlang va faqat o‘z yo‘nalishi bo‘ylab bo‘sh katakka siljiting.',
+      'Bitta mashinani istalgan masofaga uzluksiz surish bitta harakat hisoblanadi.'
     ]
   },
   {
@@ -219,194 +211,191 @@ export const GAME_REGISTRY = [
     title: 'Omborchi (Sokoban)',
     icon: '📦',
     accent: 'from-amber-500/20 to-yellow-600/20 border-amber-400/40 text-amber-700 dark:text-amber-300',
-    desc: 'Qutilarni aniq BFS qadamda nishonlarga itaring.',
+    desc: 'Barcha qutilarni minimal qadamlarda 🎯 nishon kataklarga itarib joylang.',
     metricLabel: 'Qadam:',
     metricUnit: 'qadam',
     rules: [
-      'Qutilarni faqat oldinga itarish mumkin (tortib bo‘lmaydi); barcha qutilarni 🎯 nishonga joylang.',
-      'Cheklov: har bosqichning aniq BFS minimal qadami (11 / 10 / 19). Limit tugasa — Game Over.'
+      'Qutilarni faqat oldinga itarish mumkin; tortib olish yoki ikki qutini baravar surish taqiqlanadi.'
     ]
   },
   {
     id: 'nonogram',
     module: '/games/nonogram.js',
-    title: 'Nonogram (5×5)',
+    title: 'Nonogram (8×8)',
     icon: '🖼️',
     accent: 'from-fuchsia-500/20 to-violet-600/20 border-fuchsia-400/40 text-fuchsia-700 dark:text-fuchsia-300',
-    desc: 'Raqamlar bo‘yicha yashirin 5×5 rasmni oching.',
-    metricLabel: 'Jon:',
-    metricUnit: 'xato',
+    desc: 'Qator va ustun raqamlariga muvofiq 8×8 kataklarni bo‘yab yashirin shaklni tiklang.',
+    metricLabel: 'Chiziq:',
+    metricUnit: 'harakat',
     rules: [
-      'Qator va ustun raqamlari ketma-ket bo‘yalgan kataklar uzunligini bildiradi (yagona yechimli).',
-      'Cheklov: ❤️ 3 ta jon. Bo‘sh katakni bo‘yash −1 jon; 3-xatoda — Game Over.'
+      'Chetdagi raqamlar o‘sha qator yoki ustundagi uzluksiz bo‘yalgan kataklar guruhlarining uzunligini tartib bilan bildiradi; guruhlar orasida kamida bitta bo‘sh katak bo‘ladi.',
+      'Kataklarni erkin bo‘yash va o‘chirish, bo‘sh kataklarni «✕ Belgilash» bilan ajratish mumkin; to‘g‘ri terilgan qator/ustun raqami yashil yonadi.'
     ]
   },
   {
     id: 'takuzu',
     module: '/games/takuzu.js',
-    title: 'Binarnik (6×6)',
+    title: 'Binarnik (8×8)',
     icon: '0️⃣',
     accent: 'from-cyan-500/20 to-blue-600/20 border-cyan-400/40 text-cyan-700 dark:text-cyan-300',
-    desc: '0 va 1 larni mantiqiy qoidada joylashtiring.',
-    metricLabel: 'Jon:',
-    metricUnit: 'xato',
+    desc: '8×8 taxtani 0 va 1 raqamlari bilan tenglik va takrorlanmaslik qoidalari asosida to‘ldiring.',
+    metricLabel: 'Katak:',
+    metricUnit: 'harakat',
     rules: [
-      'Har qator/ustunda aniq 3 ta «0» va 3 ta «1»; yonma-yon 3 ta bir xil raqam va bir xil qator/ustun taqiqlanadi.',
-      'Cheklov: ❤️ 3 ta jon. Noto‘g‘ri raqam −1 jon; 3-xatoda — Game Over.'
+      'Har qator va ustunda aniq 4 ta «0» va 4 ta «1» bo‘lishi shart; katakni bosib 0, 1 yoki bo‘sh holatga almashtiring.',
+      'Ketma-ket 3 ta bir xil raqam va bir-biriga aynan o‘xshash 2 ta qator yoki ustun bo‘lishi taqiqlanadi; buzilgan qoida qizil ko‘rsatiladi.'
     ]
   },
   {
     id: 'futoshiki',
     module: '/games/futoshiki.js',
-    title: 'Tengsizlik (4×4)',
+    title: 'Tengsizlik (5×5)',
     icon: '⚖️',
     accent: 'from-indigo-500/20 to-sky-600/20 border-indigo-400/40 text-indigo-700 dark:text-indigo-300',
-    desc: '1–4 raqamlarini ‹ va › shartlari bilan tering.',
-    metricLabel: 'Jon:',
-    metricUnit: 'xato',
+    desc: '1–5 raqamlarini qator/ustunda takrorlamay va ‹ › tengsizlik belgilariga mos joylashtiring.',
+    metricLabel: 'Katak:',
+    metricUnit: 'harakat',
     rules: [
-      'Har qator va ustunda 1–4 takrorlanmasin hamda kataklar orasidagi ‹, ›, ∧, ∨ tengsizliklar bajarilsin.',
-      'Cheklov: ❤️ 3 ta jon. Noto‘g‘ri raqam −1 jon; 3-xatoda — Game Over.'
+      'Har qator va ustunda 1 dan 5 gacha raqamlar faqat bir martadan qatnashadi; raqamlarni erkin yozish va «✕» bilan o‘chirish mumkin.',
+      'Qo‘shni kataklar orasidagi ‹, ›, ∧, ∨ belgilari kichik va katta son munosabatini belgilaydi; zid kelgan kataklar qizil yonadi.'
     ]
   },
   {
     id: 'tents',
     module: '/games/tents.js',
-    title: 'Chodirlar va Daraxtlar',
+    title: 'Chodirlar va Daraxtlar (7×7)',
     icon: '⛺',
     accent: 'from-emerald-500/20 to-lime-600/20 border-emerald-400/40 text-emerald-700 dark:text-emerald-300',
-    desc: 'Har daraxt yoniga 1 tadan chodir joylashtiring.',
-    metricLabel: 'Jon:',
-    metricUnit: 'xato',
+    desc: 'Qator va ustun sonlariga mos ravishda har 🌲 daraxt yoniga 1 tadan ⛺ chodir joylashtiring.',
+    metricLabel: 'Chodir:',
+    metricUnit: 'harakat',
     rules: [
-      'Har 🌲 daraxtga yonma-yon (gorizontal/vertikal) 1 ta ⛺ chodir mos keladi; chodirlar diagonal ham tegmaydi.',
-      'Cheklov: qator/ustun soniga mos yagona yechim · ❤️ 3 ta jon. 3-xatoda — Game Over.'
+      'Har bir daraxtga gorizontal yoki vertikal qo‘shni bitta chodir juftlanadi; chetdagi raqam shu qator/ustundagi chodirlar sonini bildiradi.',
+      'Ikki chodir bir-biriga yonma-yon ham, diagonal ham tegmasligi shart; chodir va maysa belgilarini erkin qo‘yib-o‘chirish mumkin.'
     ]
   },
   {
     id: 'net',
     module: '/games/net.js',
-    title: 'Tarmoqni Ula (Net)',
+    title: 'Tarmoqni Ula (7×7)',
     icon: '🌐',
     accent: 'from-sky-500/20 to-cyan-600/20 border-sky-400/40 text-sky-700 dark:text-sky-300',
-    desc: 'Kabellarni aniq minimal burishda tarmoqqa ulang.',
+    desc: 'Kabellarni minimal 90° burishda markaziy serverga barcha 49 tugunni ulang.',
     metricLabel: 'Burish:',
     metricUnit: 'burish',
     rules: [
-      'Katakni bosib kabelni 90° soat yo‘nalishida buring; markaziy serverdan barcha 25 tugun ulanishi shart.',
-      'Cheklov: har taxtaning aniq minimal burishlar soni (zaxirasiz). Oshib ketsa — Game Over.'
+      'Katakni bosish kabelni 90° soat yo‘nalishida buradi; markaziy serverga ulangan tugunlar ko‘k rangda yonadi.'
     ]
   },
   {
     id: 'black-box',
     module: '/games/black-box.js',
-    title: 'Qora Quti (Black Box)',
+    title: 'Qora Quti (8×8)',
     icon: '🔬',
     accent: 'from-slate-500/20 to-violet-600/20 border-violet-400/40 text-violet-700 dark:text-violet-300',
-    desc: 'Lazer nurlari orqali 4 ta yashirin atomni toping.',
+    desc: 'Chetdan lazer yuborib, nur burilishiga qarab 8×8 quti ichidagi 5 ta yashirin atomni aniqlang.',
     metricLabel: 'Lazer:',
     metricUnit: 'lazer',
     rules: [
-      'Chetdagi nuqtadan lazer oting: H = atomga urildi, R = qaytdi, raqamlar = kirish/chiqish juftligi.',
-      'Cheklov: maksimal 12 lazer. 4 atomni belgilab «Tekshirish» bosing; xato bo‘lsa — Game Over.'
+      'Chetdagi nuqtani bosing: H — nur atomga urilib yutildi; R — nur qaytdi; bir xil raqamlar — nur kirgan va chiqqan nuqtalar.',
+      '5 ta atom o‘rnini ichkarida belgilab «Tekshirish» tugmasini bosing.'
     ]
   },
   {
     id: 'hashi',
     module: '/games/hashi.js',
-    title: 'Orollar va Ko‘priklar',
+    title: 'Orollar va Ko‘priklar (7×7)',
     icon: '🌉',
     accent: 'from-blue-500/20 to-sky-600/20 border-sky-400/40 text-sky-700 dark:text-sky-300',
-    desc: 'Orollarni raqamiga mos ko‘priklar bilan bog‘lang.',
-    metricLabel: 'Jon:',
-    metricUnit: 'xato',
+    desc: '7×7 maydondagi orollarni raqamiga teng ko‘priklar bilan yagona bog‘langan tarmoqqa ulang.',
+    metricLabel: 'Orol:',
+    metricUnit: 'harakat',
     rules: [
-      '2 ta orolni ketma-ket bosib 1–2 ta ko‘prik torting; barcha orollar yagona tarmoqda bog‘lanishi shart.',
-      'Cheklov: yagona yechimli taxta · ❤️ 3 ta jon. Noto‘g‘ri ko‘prik −1 jon; 3-xatoda — Game Over.'
+      'Bir qator yoki ustundagi 2 orolni ketma-ket bosib 1 ta, 2 ta ko‘prik torting yoki olib tashlang; ko‘priklar boshqa ko‘prik va orollarni kesib o‘tmaydi.',
+      'Har oroldan chiquvchi ko‘priklar soni uning raqamiga teng bo‘lishi va barcha orollar yagona bog‘langan graf hosil qilishi shart.'
     ]
   },
   {
     id: 'towers',
     module: '/games/towers.js',
-    title: 'Osmono‘parlar (4×4)',
+    title: 'Osmono‘parlar (5×5)',
     icon: '🏙️',
     accent: 'from-amber-500/20 to-orange-600/20 border-amber-400/40 text-amber-700 dark:text-amber-300',
-    desc: 'Chetdagi ko‘rinish soniga mos 1–4 binolarni tering.',
-    metricLabel: 'Jon:',
-    metricUnit: 'xato',
+    desc: '5×5 kataklarga 1–5 qavatli binolarni chetdagi ko‘rinish sonlariga mos joylashtiring.',
+    metricLabel: 'Katak:',
+    metricUnit: 'harakat',
     rules: [
-      'Qator/ustunda 1–4 takrorlanmasin; chetdagi raqam shu tomondan nechta bino ko‘rinishini bildiradi.',
-      'Cheklov: yagona yechimli taxta · ❤️ 3 ta jon. 3-xatoda — Game Over.'
+      'Har qator va ustunda 1 dan 5 gacha bino balandliklari faqat bir martadan qatnashadi; balandroq bino o‘z ortidagi pastroq binolarni to‘sadi.',
+      'Tashqi chetdagi raqam shu tomondan qaraganda nechta bino ko‘rinishini bildiradi; raqamlarni erkin yozib «✕» bilan o‘chirish mumkin.'
     ]
   },
   {
     id: 'akari',
     module: '/games/akari.js',
-    title: 'Chiroqlar (Akari 5×5)',
+    title: 'Chiroqlar (Akari 7×7)',
     icon: '🔦',
     accent: 'from-yellow-500/20 to-amber-600/20 border-amber-400/40 text-amber-700 dark:text-amber-300',
-    desc: 'Barcha kataklarni to‘qnashuvsiz lampalar bilan yoriting.',
-    metricLabel: 'Jon:',
-    metricUnit: 'xato',
+    desc: 'Oq kataklarga 💡 lampa joylab butun 7×7 maydonni to‘qnashuvsiz yoriting.',
+    metricLabel: 'Yorug‘:',
+    metricUnit: 'harakat',
     rules: [
-      'Qora devordagi raqam qo‘shni lampalar sonini bildiradi; lampalar bir-birini yoritmasligi shart.',
-      'Cheklov: yagona yechimli taxta · ❤️ 3 ta jon. 3-xatoda — Game Over.'
+      'Har bir lampa o‘z qatori va ustunini qora devorgacha to‘liq yoritadi; hech qaysi ikki lampa bir-birini yoritmasligi shart.',
+      'Qora devordagi raqam unga tepa, past, chap va o‘ngdan tegib turgan lampalar sonini bildiradi; lampa va «· Belgi» erkin qo‘yib-o‘chiriladi.'
     ]
   },
   {
     id: 'zip',
     module: '/games/zip.js',
-    title: 'Ketma-ket Zanjir (Zip)',
+    title: 'Ketma-ket Zanjir (6×6)',
     icon: '🔗',
     accent: 'from-violet-500/20 to-indigo-600/20 border-violet-400/40 text-violet-700 dark:text-violet-300',
-    desc: 'Raqamlarni bog‘lab barcha 25 katakdan 1 marta o‘ting.',
+    desc: '1 dan 7 gacha raqamlarni tartib bilan bog‘lab, devorlarni aylanib barcha 36 katakdan o‘ting.',
     metricLabel: 'Katak:',
     metricUnit: 'qadam',
     rules: [
-      '1 dan boshlab qo‘shni kataklar orqali barcha raqamlarni tartib bilan ulang va 25/25 katakni to‘ldiring.',
-      'Cheklov: aniq 24 qadam. Tartib buzilsa yoki yo‘l berkilsa — darhol Game Over.'
+      '1 dan boshlab qo‘shni kataklar orqali uzluksiz chiziq torting va barcha 36 katakni bir martadan to‘ldirib oxirgi raqamda yakunlang.',
+      'Sariq qalin devorlardan o‘tib bo‘lmaydi; oxirgi katakdan oldingisini bosib orqaga qaytish mumkin.'
     ]
   },
   {
     id: 'flood-it',
     module: '/games/flood-it.js',
-    title: 'Rang To‘lqini (6×6)',
+    title: 'Rang To‘lqini (10×10)',
     icon: '🎨',
     accent: 'from-pink-500/20 to-rose-600/20 border-pink-400/40 text-pink-700 dark:text-pink-300',
-    desc: '6×6 maydonni aniq BFS harakatda bir rangga keltiring.',
+    desc: 'Yuqori-chap burchak rangini o‘zgartirib, butun maydonni minimal harakatda bir rangga keltiring.',
     metricLabel: 'Harakat:',
     metricUnit: 'harakat',
     rules: [
-      'Pastdan rang tanlab yuqori-chap burchakdagi hududni kengaytiring va butun taxtani birlashtiring.',
-      'Cheklov: har bosqichning aniq BFS optimal harakati (7 / 8 / 9). Limit tugasa — Game Over.'
+      'Pastdan rang tanlang — yuqori-chap burchakdagi bir xil rangli hudud shu rangga o‘tib, unga tutash bir xil rangli kataklarni qo‘shib oladi.'
     ]
   },
   {
     id: 'shikaku',
     module: '/games/shikaku.js',
-    title: 'To‘rtburchaklar (5×5)',
+    title: 'To‘rtburchaklar (7×7)',
     icon: '📐',
     accent: 'from-emerald-500/20 to-teal-600/20 border-emerald-400/40 text-emerald-700 dark:text-emerald-300',
-    desc: 'Taxtani raqamiga teng yuzali to‘rtburchaklarga bo‘ling.',
-    metricLabel: 'Jon:',
-    metricUnit: 'xato',
+    desc: '7×7 taxtani har birining yuzasi ichidagi raqamga teng to‘rtburchaklarga to‘liq bo‘ling.',
+    metricLabel: 'Katak:',
+    metricUnit: 'harakat',
     rules: [
-      'To‘rtburchakning 2 qarama-qarshi burchagini bosing; har blokda 1 raqam va yuzasi shu raqamga teng bo‘lsin.',
-      'Cheklov: yagona yechimli taxta · ❤️ 3 ta jon. 3-xatoda — Game Over.'
+      'To‘rtburchak chizish uchun uning ikki qarama-qarshi burchagini ketma-ket bosing; mavjud to‘rtburchakni bosib o‘chirish mumkin.',
+      'Har to‘rtburchak ichida roppa-rosa bitta raqam bo‘lishi va uning kataklari soni shu raqamga teng bo‘lishi shart.'
     ]
   },
   {
     id: 'calcudoku',
     module: '/games/calcudoku.js',
-    title: 'Arifmetik (Calcudoku)',
+    title: 'Arifmetik (Calcudoku 5×5)',
     icon: '🧮',
     accent: 'from-indigo-500/20 to-purple-600/20 border-indigo-400/40 text-indigo-700 dark:text-indigo-300',
-    desc: '1–4 raqamlarini +, −, ×, ÷ shartlari bilan tering.',
-    metricLabel: 'Jon:',
-    metricUnit: 'xato',
+    desc: '5×5 kataklarga 1–5 raqamlarini qator/ustunda takrorlamay va blok amallariga mos tering.',
+    metricLabel: 'Katak:',
+    metricUnit: 'harakat',
     rules: [
-      'Qator va ustunda 1–4 takrorlanmasin; har rangli blokdagi sonlar burchakdagi amal natijasini bersin.',
-      'Cheklov: yagona yechimli taxta · ❤️ 3 ta jon. 3-xatoda — Game Over.'
+      'Har qator va ustunda 1 dan 5 gacha raqamlar faqat bir martadan qatnashadi; raqamlarni erkin yozib «✕» bilan o‘chirish mumkin.',
+      'Har rangli blok ichidagi sonlar burchakda ko‘rsatilgan +, −, × yoki ÷ amalining aniq natijasini berishi shart.'
     ]
   },
   {
@@ -415,12 +404,12 @@ export const GAME_REGISTRY = [
     title: 'Nim (XOR Strategiya)',
     icon: '🔥',
     accent: 'from-orange-500/20 to-rose-600/20 border-orange-400/40 text-orange-700 dark:text-orange-300',
-    desc: 'Optimal XOR AI ga qarshi oxirgi cho‘pni oling.',
+    desc: 'Optimal matematik AI ga qarshi navbat bilan cho‘p oling — oxirgi cho‘pni olgan yutadi.',
     metricLabel: 'Holat:',
     metricUnit: 'yurish',
     rules: [
-      'Istalgan bitta qatordan cho‘p bosib (o‘ngdagi barchasi olinadi) navbat bilan oling; oxirgi cho‘pni olgan yutadi.',
-      'Cheklov: AI optimal Sprague–Grundy (XOR = 0) algoritmida o‘ynaydi. AI oxirgi cho‘pni olsa — Game Over.'
+      'O‘z navbatingizda bitta qatordan istalgan cho‘pni bosing — shu cho‘p va undan o‘ngdagi barchasi olinadi.',
+      'Oxirgi cho‘pni olgan tomon g‘olib bo‘ladi; AI har yurishda optimal XOR strategiyasida o‘ynaydi.'
     ]
   }
 ];
