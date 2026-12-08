@@ -170,5 +170,117 @@ export const GAME_REGISTRY = [
       'Qayiqda dehqon + ko‘pi bilan 1 yuk; dehqonsiz Bo‘ri+Echki yoki Echki+Karam qolsa yeyiladi.',
       'Cheklov: qat’iy optimal 7 yurish. Xavfli holat yoki 7 yurish oshsa — Game Over.'
     ]
+  },
+  {
+    id: 'missionaries',
+    module: '/games/missionaries.js',
+    title: '3 Olim va 3 Qaroqchi',
+    icon: '⛵',
+    accent: 'from-sky-500/20 to-indigo-600/20 border-sky-400/40 text-sky-700 dark:text-sky-300',
+    desc: '6 kishini aniq 11 yurishda xavfsiz o‘tkazing.',
+    metricLabel: 'Yurish:',
+    metricUnit: 'yurish',
+    rules: [
+      'Qayiqda 1–2 kishi suzadi; qaysi qirg‘oqda qaroqchilar olimlardan ko‘p bo‘lsa (olim ≥ 1) — mag‘lubiyat.',
+      'Cheklov: aniq BFS optimal 11 yurish. Xavfli holat yoki 11 yurish oshsa — Game Over.'
+    ]
+  },
+  {
+    id: 'knights-tour',
+    module: '/games/knights-tour.js',
+    title: 'Ot Yurishi (5×5)',
+    icon: '♞',
+    accent: 'from-violet-500/20 to-emerald-600/20 border-violet-400/40 text-violet-700 dark:text-violet-300',
+    desc: 'Shaxmat oti bilan 25 katakni 1 martadan bosing.',
+    metricLabel: 'Katak:',
+    metricUnit: 'yurish',
+    rules: [
+      'Ot faqat «L» shaklida yashil bo‘sh kataklarga sakraydi; har bir katak faqat 1 marta bosiladi.',
+      'Cheklov: aniq 24 sakrash (25/25). Bo‘sh yurish qolmasa — Game Over.'
+    ]
+  },
+  {
+    id: 'rush-hour',
+    module: '/games/rush-hour.js',
+    title: 'Tirbandlik (6×6)',
+    icon: '🚗',
+    accent: 'from-rose-500/20 to-amber-600/20 border-rose-400/40 text-rose-700 dark:text-rose-300',
+    desc: 'Qizil mashinani aniq BFS harakatda chiqaring.',
+    metricLabel: 'Harakat:',
+    metricUnit: 'harakat',
+    rules: [
+      'Mashinani tanlab o‘z yo‘nalishi bo‘ylab siljiting; maqsad — qizil mashinani o‘ng chiqishga olib borish.',
+      'Cheklov: har bosqichning aniq BFS optimal harakati (8 / 12). Limit tugasa — Game Over.'
+    ]
+  },
+  {
+    id: 'sokoban',
+    module: '/games/sokoban.js',
+    title: 'Omborchi (Sokoban)',
+    icon: '📦',
+    accent: 'from-amber-500/20 to-yellow-600/20 border-amber-400/40 text-amber-700 dark:text-amber-300',
+    desc: 'Qutilarni aniq BFS qadamda nishonlarga itaring.',
+    metricLabel: 'Qadam:',
+    metricUnit: 'qadam',
+    rules: [
+      'Qutilarni faqat oldinga itarish mumkin (tortib bo‘lmaydi); barcha qutilarni 🎯 nishonga joylang.',
+      'Cheklov: har bosqichning aniq BFS minimal qadami (11 / 10 / 19). Limit tugasa — Game Over.'
+    ]
+  },
+  {
+    id: 'nonogram',
+    module: '/games/nonogram.js',
+    title: 'Nonogram (5×5)',
+    icon: '🖼️',
+    accent: 'from-fuchsia-500/20 to-violet-600/20 border-fuchsia-400/40 text-fuchsia-700 dark:text-fuchsia-300',
+    desc: 'Raqamlar bo‘yicha yashirin 5×5 rasmni oching.',
+    metricLabel: 'Jon:',
+    metricUnit: 'xato',
+    rules: [
+      'Qator va ustun raqamlari ketma-ket bo‘yalgan kataklar uzunligini bildiradi (yagona yechimli).',
+      'Cheklov: ❤️ 3 ta jon. Bo‘sh katakni bo‘yash −1 jon; 3-xatoda — Game Over.'
+    ]
+  },
+  {
+    id: 'takuzu',
+    module: '/games/takuzu.js',
+    title: 'Binarnik (6×6)',
+    icon: '0️⃣',
+    accent: 'from-cyan-500/20 to-blue-600/20 border-cyan-400/40 text-cyan-700 dark:text-cyan-300',
+    desc: '0 va 1 larni mantiqiy qoidada joylashtiring.',
+    metricLabel: 'Jon:',
+    metricUnit: 'xato',
+    rules: [
+      'Har qator/ustunda aniq 3 ta «0» va 3 ta «1»; yonma-yon 3 ta bir xil raqam va bir xil qator/ustun taqiqlanadi.',
+      'Cheklov: ❤️ 3 ta jon. Noto‘g‘ri raqam −1 jon; 3-xatoda — Game Over.'
+    ]
+  },
+  {
+    id: 'futoshiki',
+    module: '/games/futoshiki.js',
+    title: 'Tengsizlik (4×4)',
+    icon: '⚖️',
+    accent: 'from-indigo-500/20 to-sky-600/20 border-indigo-400/40 text-indigo-700 dark:text-indigo-300',
+    desc: '1–4 raqamlarini ‹ va › shartlari bilan tering.',
+    metricLabel: 'Jon:',
+    metricUnit: 'xato',
+    rules: [
+      'Har qator va ustunda 1–4 takrorlanmasin hamda kataklar orasidagi ‹, ›, ∧, ∨ tengsizliklar bajarilsin.',
+      'Cheklov: ❤️ 3 ta jon. Noto‘g‘ri raqam −1 jon; 3-xatoda — Game Over.'
+    ]
+  },
+  {
+    id: 'tents',
+    module: '/games/tents.js',
+    title: 'Chodirlar va Daraxtlar',
+    icon: '⛺',
+    accent: 'from-emerald-500/20 to-lime-600/20 border-emerald-400/40 text-emerald-700 dark:text-emerald-300',
+    desc: 'Har daraxt yoniga 1 tadan chodir joylashtiring.',
+    metricLabel: 'Jon:',
+    metricUnit: 'xato',
+    rules: [
+      'Har 🌲 daraxtga yonma-yon (gorizontal/vertikal) 1 ta ⛺ chodir mos keladi; chodirlar diagonal ham tegmaydi.',
+      'Cheklov: qator/ustun soniga mos yagona yechim · ❤️ 3 ta jon. 3-xatoda — Game Over.'
+    ]
   }
 ];
