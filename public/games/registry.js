@@ -282,5 +282,145 @@ export const GAME_REGISTRY = [
       'Har 🌲 daraxtga yonma-yon (gorizontal/vertikal) 1 ta ⛺ chodir mos keladi; chodirlar diagonal ham tegmaydi.',
       'Cheklov: qator/ustun soniga mos yagona yechim · ❤️ 3 ta jon. 3-xatoda — Game Over.'
     ]
+  },
+  {
+    id: 'net',
+    module: '/games/net.js',
+    title: 'Tarmoqni Ula (Net)',
+    icon: '🌐',
+    accent: 'from-sky-500/20 to-cyan-600/20 border-sky-400/40 text-sky-700 dark:text-sky-300',
+    desc: 'Kabellarni aniq minimal burishda tarmoqqa ulang.',
+    metricLabel: 'Burish:',
+    metricUnit: 'burish',
+    rules: [
+      'Katakni bosib kabelni 90° soat yo‘nalishida buring; markaziy serverdan barcha 25 tugun ulanishi shart.',
+      'Cheklov: har taxtaning aniq minimal burishlar soni (zaxirasiz). Oshib ketsa — Game Over.'
+    ]
+  },
+  {
+    id: 'black-box',
+    module: '/games/black-box.js',
+    title: 'Qora Quti (Black Box)',
+    icon: '🔬',
+    accent: 'from-slate-500/20 to-violet-600/20 border-violet-400/40 text-violet-700 dark:text-violet-300',
+    desc: 'Lazer nurlari orqali 4 ta yashirin atomni toping.',
+    metricLabel: 'Lazer:',
+    metricUnit: 'lazer',
+    rules: [
+      'Chetdagi nuqtadan lazer oting: H = atomga urildi, R = qaytdi, raqamlar = kirish/chiqish juftligi.',
+      'Cheklov: maksimal 12 lazer. 4 atomni belgilab «Tekshirish» bosing; xato bo‘lsa — Game Over.'
+    ]
+  },
+  {
+    id: 'hashi',
+    module: '/games/hashi.js',
+    title: 'Orollar va Ko‘priklar',
+    icon: '🌉',
+    accent: 'from-blue-500/20 to-sky-600/20 border-sky-400/40 text-sky-700 dark:text-sky-300',
+    desc: 'Orollarni raqamiga mos ko‘priklar bilan bog‘lang.',
+    metricLabel: 'Jon:',
+    metricUnit: 'xato',
+    rules: [
+      '2 ta orolni ketma-ket bosib 1–2 ta ko‘prik torting; barcha orollar yagona tarmoqda bog‘lanishi shart.',
+      'Cheklov: yagona yechimli taxta · ❤️ 3 ta jon. Noto‘g‘ri ko‘prik −1 jon; 3-xatoda — Game Over.'
+    ]
+  },
+  {
+    id: 'towers',
+    module: '/games/towers.js',
+    title: 'Osmono‘parlar (4×4)',
+    icon: '🏙️',
+    accent: 'from-amber-500/20 to-orange-600/20 border-amber-400/40 text-amber-700 dark:text-amber-300',
+    desc: 'Chetdagi ko‘rinish soniga mos 1–4 binolarni tering.',
+    metricLabel: 'Jon:',
+    metricUnit: 'xato',
+    rules: [
+      'Qator/ustunda 1–4 takrorlanmasin; chetdagi raqam shu tomondan nechta bino ko‘rinishini bildiradi.',
+      'Cheklov: yagona yechimli taxta · ❤️ 3 ta jon. 3-xatoda — Game Over.'
+    ]
+  },
+  {
+    id: 'akari',
+    module: '/games/akari.js',
+    title: 'Chiroqlar (Akari 5×5)',
+    icon: '🔦',
+    accent: 'from-yellow-500/20 to-amber-600/20 border-amber-400/40 text-amber-700 dark:text-amber-300',
+    desc: 'Barcha kataklarni to‘qnashuvsiz lampalar bilan yoriting.',
+    metricLabel: 'Jon:',
+    metricUnit: 'xato',
+    rules: [
+      'Qora devordagi raqam qo‘shni lampalar sonini bildiradi; lampalar bir-birini yoritmasligi shart.',
+      'Cheklov: yagona yechimli taxta · ❤️ 3 ta jon. 3-xatoda — Game Over.'
+    ]
+  },
+  {
+    id: 'zip',
+    module: '/games/zip.js',
+    title: 'Ketma-ket Zanjir (Zip)',
+    icon: '🔗',
+    accent: 'from-violet-500/20 to-indigo-600/20 border-violet-400/40 text-violet-700 dark:text-violet-300',
+    desc: 'Raqamlarni bog‘lab barcha 25 katakdan 1 marta o‘ting.',
+    metricLabel: 'Katak:',
+    metricUnit: 'qadam',
+    rules: [
+      '1 dan boshlab qo‘shni kataklar orqali barcha raqamlarni tartib bilan ulang va 25/25 katakni to‘ldiring.',
+      'Cheklov: aniq 24 qadam. Tartib buzilsa yoki yo‘l berkilsa — darhol Game Over.'
+    ]
+  },
+  {
+    id: 'flood-it',
+    module: '/games/flood-it.js',
+    title: 'Rang To‘lqini (6×6)',
+    icon: '🎨',
+    accent: 'from-pink-500/20 to-rose-600/20 border-pink-400/40 text-pink-700 dark:text-pink-300',
+    desc: '6×6 maydonni aniq BFS harakatda bir rangga keltiring.',
+    metricLabel: 'Harakat:',
+    metricUnit: 'harakat',
+    rules: [
+      'Pastdan rang tanlab yuqori-chap burchakdagi hududni kengaytiring va butun taxtani birlashtiring.',
+      'Cheklov: har bosqichning aniq BFS optimal harakati (7 / 8 / 9). Limit tugasa — Game Over.'
+    ]
+  },
+  {
+    id: 'shikaku',
+    module: '/games/shikaku.js',
+    title: 'To‘rtburchaklar (5×5)',
+    icon: '📐',
+    accent: 'from-emerald-500/20 to-teal-600/20 border-emerald-400/40 text-emerald-700 dark:text-emerald-300',
+    desc: 'Taxtani raqamiga teng yuzali to‘rtburchaklarga bo‘ling.',
+    metricLabel: 'Jon:',
+    metricUnit: 'xato',
+    rules: [
+      'To‘rtburchakning 2 qarama-qarshi burchagini bosing; har blokda 1 raqam va yuzasi shu raqamga teng bo‘lsin.',
+      'Cheklov: yagona yechimli taxta · ❤️ 3 ta jon. 3-xatoda — Game Over.'
+    ]
+  },
+  {
+    id: 'calcudoku',
+    module: '/games/calcudoku.js',
+    title: 'Arifmetik (Calcudoku)',
+    icon: '🧮',
+    accent: 'from-indigo-500/20 to-purple-600/20 border-indigo-400/40 text-indigo-700 dark:text-indigo-300',
+    desc: '1–4 raqamlarini +, −, ×, ÷ shartlari bilan tering.',
+    metricLabel: 'Jon:',
+    metricUnit: 'xato',
+    rules: [
+      'Qator va ustunda 1–4 takrorlanmasin; har rangli blokdagi sonlar burchakdagi amal natijasini bersin.',
+      'Cheklov: yagona yechimli taxta · ❤️ 3 ta jon. 3-xatoda — Game Over.'
+    ]
+  },
+  {
+    id: 'nim',
+    module: '/games/nim.js',
+    title: 'Nim (XOR Strategiya)',
+    icon: '🔥',
+    accent: 'from-orange-500/20 to-rose-600/20 border-orange-400/40 text-orange-700 dark:text-orange-300',
+    desc: 'Optimal XOR AI ga qarshi oxirgi cho‘pni oling.',
+    metricLabel: 'Holat:',
+    metricUnit: 'yurish',
+    rules: [
+      'Istalgan bitta qatordan cho‘p bosib (o‘ngdagi barchasi olinadi) navbat bilan oling; oxirgi cho‘pni olgan yutadi.',
+      'Cheklov: AI optimal Sprague–Grundy (XOR = 0) algoritmida o‘ynaydi. AI oxirgi cho‘pni olsa — Game Over.'
+    ]
   }
 ];
