@@ -6,6 +6,7 @@ const ALLOWED_ORIGINS = [
   'http://localhost:5000',
   'http://127.0.0.1:5000'
 ];
+const PREVIEW_ORIGIN_RE = /^https:\/\/study-prep-b9f71--[a-z0-9-]+\.web\.app$/;
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'study-prep-b9f71';
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'jumanovyashnarbek55@gmail.com').toLowerCase();
@@ -15,7 +16,7 @@ let certsExpiresAt = 0;
 
 export function setCors(req, res) {
   const origin = req.headers.origin || '';
-  if (ALLOWED_ORIGINS.includes(origin)) {
+  if (ALLOWED_ORIGINS.includes(origin) || PREVIEW_ORIGIN_RE.test(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   } else {
     res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGINS[0]);
@@ -33,8 +34,53 @@ export function setCors(req, res) {
   return false;
 }
 
-async function getGoogleCerts() {
-  if (cachedCerts && Date.now() < certsExpiresAt) return cachedCerts;
+export function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function safeError(err, fallback = 'Ichki server xatoligi') {
+  if (err && err.status && err.status < 500 && err.message) return err.message;
+  return fallback;
+}
+
+export function verifyTelegramInitData(initDataStr, botToken) {
+  if (!initDataStr || typeof initDataStr !== 'string' || !botToken) return null;
+  try {
+    const params = new URLSearchParams(initDataStr);
+    const hash = params.get('hash');
+    if (!hash || !/^[0-9a-f]{64}$/i.test(hash)) return null;
+    const authDate = Number(params.get('auth_date') || 0);
+    const now = Math.floor(Date.now() / 1000);
+    if (!authDate || Math.abs(now - authDate) > 86400) return null;
+
+    params.delete('hash');
+    const dataCheckString = Array.from(params.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => `${k}=${v}`)
+      .join('\n');
+
+    const secretKey = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest();
+    const expected = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
+    const a = Buffer.from(hash.toLowerCase(), 'hex');
+    const b = Buffer.from(expected.toLowerCase(), 'hex');
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+
+    const userJson = params.get('user');
+    if (!userJson) return null;
+    const user = JSON.parse(userJson);
+    if (!user || !user.id) return null;
+    return { id: String(user.id), username: user.username || '', firstName: user.first_name || '' };
+  } catch {
+    return null;
+  }
+}
+
+async function getGoogleCerts(forceRefresh = false) {
+  if (!forceRefresh && cachedCerts && Date.now() < certsExpiresAt) return cachedCerts;
   const r = await fetch('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com');
   if (!r.ok) throw new Error('Google sertifikatlarini olib bo\'lmadi');
   cachedCerts = await r.json();
@@ -62,20 +108,31 @@ export async function verifyFirebaseToken(req) {
     throw err;
   }
 
-  const header = JSON.parse(b64urlToBuf(parts[0]).toString('utf8'));
-  const payload = JSON.parse(b64urlToBuf(parts[1]).toString('utf8'));
-  const sig = b64urlToBuf(parts[2]);
+  let header, payload, sig;
+  try {
+    header = JSON.parse(b64urlToBuf(parts[0]).toString('utf8'));
+    payload = JSON.parse(b64urlToBuf(parts[1]).toString('utf8'));
+    sig = b64urlToBuf(parts[2]);
+  } catch {
+    const err = new Error('JWT tuzilmasi yaroqsiz');
+    err.status = 401;
+    throw err;
+  }
 
-  if (header.alg !== 'RS256' || !header.kid) {
+  if (!header || header.alg !== 'RS256' || !header.kid) {
     const err = new Error('JWT algoritmi qo\'llab-quvvatlanmaydi');
     err.status = 401;
     throw err;
   }
 
-  const certs = await getGoogleCerts();
-  const pem = certs[header.kid];
+  let certs = await getGoogleCerts(false);
+  let pem = certs[header.kid];
   if (!pem) {
-    cachedCerts = null;
+    // Google key rotation: force-refresh once before rejecting
+    certs = await getGoogleCerts(true);
+    pem = certs[header.kid];
+  }
+  if (!pem) {
     const err = new Error('JWT kaliti mos kelmadi');
     err.status = 401;
     throw err;
@@ -96,7 +153,7 @@ export async function verifyFirebaseToken(req) {
     err.status = 401;
     throw err;
   }
-  if (!payload.sub || payload.exp <= now) {
+  if (!payload.sub || !payload.exp || payload.exp <= now || (payload.iat && payload.iat > now + 300)) {
     const err = new Error('Sessiya muddati tugagan, qayta kiring');
     err.status = 401;
     throw err;
@@ -124,7 +181,6 @@ export async function verifyCronOrAdmin(req) {
       return { mode: 'cron', isAdmin: true };
     }
   }
-  // Fallback: faqat tekshirilgan admin Firebase JWT bilan qo'lda chaqirish
   const authUser = await verifyFirebaseToken(req);
   if (!authUser.isAdmin) {
     const err = new Error('Faqat Vercel Cron yoki Admin ruxsatiga ega');
@@ -135,7 +191,6 @@ export async function verifyCronOrAdmin(req) {
 }
 
 export function getIsoWeekId(date = new Date()) {
-  // O'zbekiston vaqti (UTC+5) bo'yicha hafta raqami
   const uz = new Date(date.getTime() + 5 * 3600 * 1000);
   const d = new Date(Date.UTC(uz.getUTCFullYear(), uz.getUTCMonth(), uz.getUTCDate()));
   const dayNum = d.getUTCDay() || 7;

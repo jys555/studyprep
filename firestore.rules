@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isVerifiedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'jumanovyashnarbek55@gmail.com';
+    }
+
+    // Katalog, fanlar, mavzular va e'lonlar: hamma o'qiydi, faqat tasdiqlangan Admin yozadi
+    match /subjects/{docId} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin();
+    }
+    match /topic_meta/{docId} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin();
+    }
+    match /topic_data/{docId} {
+      allow read: if request.auth != null;
+      allow write: if isVerifiedAdmin();
+    }
+    match /announcements/{docId} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin();
+    }
+    match /stats/{docId} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin();
+    }
+
+    // Har bir talaba faqat o'z progress hujjatini o'qiy/yoza oladi
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Qolgan barcha kolleksiyalar sukut bo'yicha yopiq
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

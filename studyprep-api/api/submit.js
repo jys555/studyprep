@@ -1,4 +1,4 @@
-import { setCors, verifyFirebaseToken, getIsoWeekId, getUzDateStr } from './_lib/auth.js';
+import { setCors, verifyFirebaseToken, getIsoWeekId, getUzDateStr, safeError } from './_lib/auth.js';
 import { sbRest } from './_lib/supabase.js';
 
 export default async function handler(req, res) {
@@ -7,27 +7,43 @@ export default async function handler(req, res) {
 
   try {
     const authUser = await verifyFirebaseToken(req);
-    const { topicId, correctCount, answeredCount, answeredIds = [], wrongIds = [] } = req.body || {};
+    const body = req.body || {};
+    const { topicId, correctCount, answeredCount } = body;
+    const answeredIds = Array.isArray(body.answeredIds) ? body.answeredIds : [];
+    const wrongIds = Array.isArray(body.wrongIds) ? body.wrongIds : [];
 
-    if (!topicId || typeof correctCount !== 'number' || typeof answeredCount !== 'number') {
-      return res.status(400).json({ ok: false, error: 'Sessiya ma\'lumotlari to\'liq emas' });
+    if (typeof topicId !== 'string' || !/^[a-zA-Z0-9_-]{2,80}$/.test(topicId)) {
+      return res.status(400).json({ ok: false, error: 'Mavzu identifikatori noto\'g\'ri' });
     }
-    if (answeredCount < 1 || answeredCount > 60 || correctCount < 0 || correctCount > answeredCount) {
+    if (!Number.isInteger(correctCount) || !Number.isInteger(answeredCount)) {
+      return res.status(400).json({ ok: false, error: 'Sessiya sonlari butun son bo\'lishi shart' });
+    }
+    if (answeredCount < 1 || answeredCount > 200 || correctCount < 0 || correctCount > answeredCount) {
       return res.status(400).json({ ok: false, error: 'Ball chegaradan tashqarida' });
     }
 
-    const uRows = await sbRest(`users?uid=eq.${encodeURIComponent(authUser.uid)}&select=*`);
-    const user = uRows[0];
-    if (!user || user.profile_v < 2 || !user.group_code) {
-      return res.status(400).json({ ok: false, error: 'Avval yo\'nalish va guruhingizni tanlang' });
+    // Atomic 10-second anti-spam lock (prevents parallel race condition)
+    const nowIso = new Date().toISOString();
+    const cutoffIso = new Date(Date.now() - 10000).toISOString();
+    const lockedRows = await sbRest(
+      `users?uid=eq.${encodeURIComponent(authUser.uid)}&profile_v=gte.2&group_code=not.is.null&or=(last_submit_at.is.null,last_submit_at.lt.${encodeURIComponent(cutoffIso)})`,
+      {
+        method: 'PATCH',
+        prefer: 'return=representation',
+        body: { last_submit_at: nowIso }
+      }
+    );
+
+    const user = Array.isArray(lockedRows) ? lockedRows[0] : null;
+    if (!user) {
+      const check = await sbRest(`users?uid=eq.${encodeURIComponent(authUser.uid)}&select=profile_v,group_code,last_submit_at`);
+      const u0 = check[0];
+      if (!u0 || u0.profile_v < 2 || !u0.group_code) {
+        return res.status(400).json({ ok: false, error: 'Avval yo\'nalish va guruhingizni tanlang' });
+      }
+      return res.status(429).json({ ok: false, error: 'Juda tez so\'rov yuborildi, 10 soniya kuting' });
     }
 
-    // 10 soniyalik anti-spam cooldown
-    if (user.last_submit_at && (Date.now() - new Date(user.last_submit_at).getTime()) < 10000) {
-      return res.status(429).json({ ok: false, error: 'Juda tez so\'rov yuborildi, biroz kuting' });
-    }
-
-    // Mavzu progressini yangilash (best_score oshgan farqni total_correct ga qo'shamiz)
     const pRows = await sbRest(
       `topic_progress?uid=eq.${encodeURIComponent(authUser.uid)}&topic_id=eq.${encodeURIComponent(topicId)}&select=*`
     );
@@ -36,8 +52,10 @@ export default async function handler(req, res) {
     const newBest = Math.max(prevBest, correctCount);
     const scoreDelta = Math.max(0, newBest - prevBest);
 
-    const mergedAnswered = Array.from(new Set([...(prev?.answered_ids || []), ...answeredIds.slice(0, 60)])).slice(0, 120);
-    const cleanWrong = Array.from(new Set(wrongIds.slice(0, 60)));
+    const cleanAnsIds = answeredIds.filter((x) => typeof x === 'number' || typeof x === 'string').slice(0, 200);
+    const cleanWrgIds = wrongIds.filter((x) => typeof x === 'number' || typeof x === 'string').slice(0, 200);
+    const mergedAnswered = Array.from(new Set([...(prev?.answered_ids || []), ...cleanAnsIds])).slice(0, 250);
+    const cleanWrong = Array.from(new Set(cleanWrgIds)).slice(0, 200);
 
     await sbRest('topic_progress', {
       method: 'POST',
@@ -49,11 +67,10 @@ export default async function handler(req, res) {
         sessions_done: (prev?.sessions_done || 0) + 1,
         answered_ids: mergedAnswered,
         wrong_ids: cleanWrong,
-        updated_at: new Date().toISOString()
+        updated_at: nowIso
       }
     });
 
-    // Kunlik Streak hisobi (O'zbekiston sanasi bo'yicha)
     const today = getUzDateStr();
     const yesterday = getUzDateStr(new Date(Date.now() - 86400 * 1000));
     let newStreak = user.streak_days || 0;
@@ -80,14 +97,14 @@ export default async function handler(req, res) {
         best_streak: Math.max(user.best_streak || 0, newStreak),
         last_active_day: today,
         daily_sessions_today: dailyToday,
-        last_submit_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
+        updated_at: nowIso
       }
     });
 
-    // Haftalik kubok ballari (admin qatnashmaydi)
+    // Weekly points: capped at 30 sessions/day & max 60 pts/session to stop automated farming
     const weekId = getIsoWeekId();
-    if (!user.is_admin && correctCount > 0) {
+    const weeklyCredit = dailyToday <= 30 ? Math.min(correctCount, 60) : 0;
+    if (!user.is_admin && weeklyCredit > 0) {
       const wRows = await sbRest(
         `weekly_scores?week_id=eq.${encodeURIComponent(weekId)}&uid=eq.${encodeURIComponent(authUser.uid)}&select=*`
       );
@@ -101,9 +118,9 @@ export default async function handler(req, res) {
           cohort_year: user.cohort_year || 26,
           faculty_code: user.faculty_code,
           group_code: user.group_code,
-          points: (prevW?.points || 0) + correctCount,
+          points: (prevW?.points || 0) + weeklyCredit,
           sessions_count: (prevW?.sessions_count || 0) + 1,
-          updated_at: new Date().toISOString()
+          updated_at: nowIso
         }
       });
     }
@@ -117,6 +134,6 @@ export default async function handler(req, res) {
       user: updatedUser[0]
     });
   } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: err.message });
+    res.status(err.status || 500).json({ ok: false, error: safeError(err) });
   }
 }

@@ -1,8 +1,9 @@
-import { setCors, verifyFirebaseToken, getIsoWeekId } from './_lib/auth.js';
+import { setCors, verifyFirebaseToken, getIsoWeekId, safeError } from './_lib/auth.js';
 import { sbRpc } from './_lib/supabase.js';
 
 export default async function handler(req, res) {
   if (setCors(req, res)) return;
+  if (req.method !== 'GET') return res.status(405).json({ ok: false, error: 'Method not allowed' });
   try {
     const mode = String(req.query?.mode || 'tests').toLowerCase();
     const scope = String(req.query?.scope || 'snapshot').toLowerCase();
@@ -35,7 +36,8 @@ export default async function handler(req, res) {
     }
 
     // Default: Academic Tests rankings
-    const weekId = req.query?.weekId || getIsoWeekId();
+    const rawWeek = req.query?.weekId;
+    const weekId = rawWeek && /^\d{4}-W\d{2}$/.test(String(rawWeek)) ? String(rawWeek) : getIsoWeekId();
 
     if (scope === 'me') {
       const authUser = await verifyFirebaseToken(req);
@@ -56,6 +58,6 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
     res.status(200).json({ ok: true, ...snapshot });
   } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: err.message });
+    res.status(err.status || 500).json({ ok: false, error: safeError(err) });
   }
 }

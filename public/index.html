@@ -1289,7 +1289,7 @@
     };
 
     function isAdmin() {
-      return Boolean(state.user && state.user.email && state.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+      return Boolean(state.user && state.user.email && state.user.emailVerified !== false && state.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
     }
 
     function friendlyAuthError(err) {
@@ -1344,7 +1344,7 @@
         return `@@MATH_${idx}@@`;
       });
       // 2) Inline math $...$ (avoids matching standalone currency like "225 $")
-      work = work.replace(/(^|[^\\])\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (m, pre, tex) => {
+      work = work.replace(/(^|[^\\])\$(?!\s)([^$\n]+?)\$/g, (m, pre, tex) => { if (/\s$/.test(tex)) return m;
         const idx = mathTokens.length;
         mathTokens.push(renderTexSpan(tex, false));
         return `${pre}@@MATH_${idx}@@`;
@@ -2430,6 +2430,7 @@
       state.view = 'admin';
       setAdminTab('subjects');
       renderAll();
+      if (typeof loadAdminLeads === 'function') loadAdminLeads();
     });
 
     document.getElementById('btn-open-leaderboard').addEventListener('click', () => {
@@ -3033,8 +3034,11 @@
       const prog = getTopicProgress(state.activeTopicId);
       if (isSp ? sp2.sprintSession.answers[qid] : prog.answers[qid]) return;
       const isCorrect = oidx === q.ans;
-      if (isSp) sp2.sprintSession.answers[qid] = { selected: oidx, isCorrect };
-      prog.answers[qid] = { selected: oidx, isCorrect };
+      if (isSp) {
+        sp2.sprintSession.answers[qid] = { selected: oidx, isCorrect };
+      } else {
+        prog.answers[qid] = { selected: oidx, isCorrect };
+      }
       state.lifetimeAnswered = (state.lifetimeAnswered || 0) + 1;
       if (isCorrect) state.lifetimeCorrect = (state.lifetimeCorrect || 0) + 1;
       state.answersSinceSync = (state.answersSinceSync || 0) + 1;
@@ -3264,7 +3268,14 @@
     document.getElementById('btn-logout').addEventListener('click', async () => {
       profileMenu.classList.add('hidden');
       stopTimer();
-      try { localStorage.removeItem('studyprep_user_cache'); } catch (e) {}
+      try {
+        localStorage.removeItem('studyprep_user_cache');
+        localStorage.removeItem('studyprep_profile_v2_cache');
+        localStorage.removeItem('studyprep_ann_last_seen');
+      } catch (e) {}
+      if (typeof sp2 !== 'undefined') {
+        sp2.profile = null; sp2.myRanks = null; sp2.rankings = null; sp2.rankingsAt = 0; sp2.sprintSession = null;
+      }
       await signOut(auth);
     });
 
@@ -3284,7 +3295,15 @@
       if (!state.user) return;
       profileMenu.classList.add('hidden');
       document.getElementById('edit-prof-name').value = state.user.name || '';
+      const facSel = document.getElementById('edit-prof-faculty');
+      if (facSel && state.user.faculty) facSel.value = state.user.faculty;
+      if (typeof renderEditGroupOptions === 'function') renderEditGroupOptions(state.user.faculty || '', state.user.group || '');
       document.getElementById('edit-prof-group').value = state.user.group || '';
+      const noteEl = document.getElementById('edit-prof-lock-note');
+      if (noteEl) {
+        noteEl.className = 'text-[11px] text-slate-500 dark:text-slate-400';
+        noteEl.textContent = 'Guruhni 30 kunda faqat 1 marta o‘zgartirish mumkin.';
+      }
       document.getElementById('edit-profile-modal').classList.remove('hidden');
     });
     document.getElementById('btn-close-edit-profile').addEventListener('click', () => {
@@ -3754,12 +3773,15 @@
       for (const r of (lastTgDeliveryReport.results || []).filter((x) => x.status !== 'sent')) {
         rows.push([r.chatId || '', r.name || '', r.username || '', r.status || '', r.reason || '']);
       }
-      const csv = rows.map((row) => row.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const csvSafe = (v) => { const s = String(v ?? ''); return /^[=+\-@]/.test(s) ? "'" + s : s; };
+      const csv = rows.map((row) => row.map((v) => '"' + csvSafe(v).replace(/"/g, '""') + '"').join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = 'telegram_hisobot_' + Date.now() + '.csv';
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
     document.getElementById('form-send-announcement').addEventListener('submit', async (e) => {
@@ -4137,7 +4159,7 @@
           body: {
             displayName: state.user.name || state.user.email || 'Talaba',
             groupCode: sp2.onbGroup,
-            tgChatId: tgId
+            tgInitData: window.Telegram?.WebApp?.initData || ''
           }
         });
         sp2.profile = res.user;
@@ -4205,7 +4227,7 @@
             sp2Fetch('/api/profile', {
               method: 'POST',
               authRequired: true,
-              body: { tgChatId: tgId }
+              body: { tgInitData: window.Telegram?.WebApp?.initData || '' }
             }).catch(() => {});
           }
           document.getElementById('onboarding-modal')?.classList.add('hidden');
@@ -4842,7 +4864,7 @@
       const h = (window.location.hash || '').replace(/^#/, '');
       if (h === 'leaderboard') {
         state.view = 'leaderboard';
-      } else if (h === 'admin') {
+      } else if (h === 'admin' && isAdmin()) {
         state.view = 'admin';
       } else if (h.startsWith('topics/')) {
         const sid = decodeURIComponent(h.slice(7));
@@ -4858,7 +4880,7 @@
     onAuthStateChanged(auth, async (fbUser) => {
       state.authResolved = true;
       if (fbUser) {
-        state.user = { uid: fbUser.uid, name: fbUser.displayName || fbUser.email, email: fbUser.email, photoURL: fbUser.photoURL || null };
+        state.user = { uid: fbUser.uid, name: fbUser.displayName || fbUser.email, email: fbUser.email, emailVerified: Boolean(fbUser.emailVerified), photoURL: fbUser.photoURL || null };
         lsSet('studyprep_user_cache', JSON.stringify(state.user));
         authModal.classList.add('hidden');
         renderAll();

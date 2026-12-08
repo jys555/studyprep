@@ -1,4 +1,4 @@
-import { setCors, verifyFirebaseToken } from './_lib/auth.js';
+import { setCors, verifyFirebaseToken, escHtml, safeError } from './_lib/auth.js';
 import { sbRest } from './_lib/supabase.js';
 
 export default async function handler(req, res) {
@@ -12,11 +12,16 @@ export default async function handler(req, res) {
     }
 
     const botToken = process.env.BOT_TOKEN;
-    if (!botToken) return res.status(500).json({ ok: false, error: 'BOT_TOKEN sozlanmagan' });
+    if (!botToken) return res.status(500).json({ ok: false, error: 'Bot tokeni sozlanmagan' });
 
-    const { action = 'send', title = '', text = '', facultyCode = null, groupCode = null } = req.body || {};
+    const body = req.body || {};
+    const action = typeof body.action === 'string' ? body.action : 'send';
+    const title = typeof body.title === 'string' ? body.title.trim() : '';
+    const text = typeof body.text === 'string' ? body.text.trim() : '';
+    const facultyCode = typeof body.facultyCode === 'string' && body.facultyCode.trim() ? body.facultyCode.trim() : null;
+    const groupCode = typeof body.groupCode === 'string' && body.groupCode.trim() ? body.groupCode.trim() : null;
 
-    let query = 'users?select=uid,display_name,faculty_code,group_code,tg_chat_id&tg_chat_id=not.is.null';
+    let query = 'users?select=uid,display_name,faculty_code,group_code,tg_chat_id&tg_chat_id=not.is.null&limit=5000';
     if (facultyCode) query += `&faculty_code=eq.${encodeURIComponent(facultyCode)}`;
     if (groupCode) query += `&group_code=eq.${encodeURIComponent(groupCode)}`;
 
@@ -29,11 +34,11 @@ export default async function handler(req, res) {
       map.set(cid, {
         tg_chat_id: cid,
         display_name: u.display_name || 'Talaba',
-        group_code: u.group_code || '-'
+        group_code: u.group_code || '-',
+        username: ''
       });
     }
 
-    // Agar "Barchasi" (filtrsiz) tanlangan bo'lsa, bot_subscribers jadvalidagi barcha eski/yangi /start bosganlarni ham qo'shamiz
     if (!facultyCode && !groupCode) {
       try {
         const subRows = await sbRest('bot_subscribers?select=chat_id,first_name,username&limit=5000');
@@ -43,12 +48,11 @@ export default async function handler(req, res) {
           map.set(cid, {
             tg_chat_id: cid,
             display_name: s.first_name || (s.username ? '@' + s.username : 'Obunachi'),
-            group_code: s.username ? '@' + s.username : 'bot'
+            group_code: 'bot',
+            username: s.username || ''
           });
         }
-      } catch (_) {
-        // bot_subscribers jadvali hali yaratilmagan bo'lsa ham users bilan ishlayveradi
-      }
+      } catch (_) {}
     }
 
     const recipients = Array.from(map.values());
@@ -60,8 +64,8 @@ export default async function handler(req, res) {
       });
     }
 
-    if (!text.trim()) return res.status(400).json({ ok: false, error: 'Xabar matni bo\'sh' });
-    const fullMessage = title.trim() ? `<b>${title.trim()}</b>\n\n${text.trim()}` : text.trim();
+    if (!text) return res.status(400).json({ ok: false, error: 'Xabar matni bo\'sh' });
+    const fullMessage = title ? `<b>${escHtml(title)}</b>\n\n${escHtml(text)}` : escHtml(text);
 
     let sent = 0;
     const failed = [];
@@ -88,12 +92,13 @@ export default async function handler(req, res) {
             failed.push({
               name: u.display_name,
               group: u.group_code || '-',
+              username: u.username || '',
               chatId: u.tg_chat_id,
               reason: j.description || `HTTP ${r.status}`
             });
           }
         } catch (e) {
-          failed.push({ name: u.display_name, group: u.group_code || '-', chatId: u.tg_chat_id, reason: e.message });
+          failed.push({ name: u.display_name, group: u.group_code || '-', username: u.username || '', chatId: u.tg_chat_id, reason: 'Tarmoq xatosi' });
         }
       }));
       if (i + CHUNK < recipients.length) {
@@ -103,6 +108,6 @@ export default async function handler(req, res) {
 
     res.status(200).json({ ok: true, total: recipients.length, sent, failedCount: failed.length, failed });
   } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: err.message });
+    res.status(err.status || 500).json({ ok: false, error: safeError(err) });
   }
 }
