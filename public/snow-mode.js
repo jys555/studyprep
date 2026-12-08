@@ -255,7 +255,7 @@
         display: none !important;
       }
       @media (min-width: 640px) {
-        #brand-title-text.sp-brand-snow.sm\:inline {
+        #brand-title-text.sp-brand-snow.sm\\:inline {
           display: inline-block !important;
         }
       }

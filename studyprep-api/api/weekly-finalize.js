@@ -1,9 +1,5 @@
-import { setCors, verifyCronOrAdmin, getIsoWeekId, getPrevIsoWeekId } from './_lib/auth.js';
+import { setCors, verifyCronOrAdmin, getIsoWeekId, getPrevIsoWeekId, escHtml, safeError } from './_lib/auth.js';
 import { sbRpc, sbRest } from './_lib/supabase.js';
-
-function escHtml(s) {
-  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
 
 export default async function handler(req, res) {
   if (setCors(req, res)) return;
@@ -14,8 +10,7 @@ export default async function handler(req, res) {
   try {
     await verifyCronOrAdmin(req);
 
-    const requestedWeek = req.query?.weekId || req.body?.weekId || '';
-    // Yakshanba 20:30 (Toshkent vaqti, UTC+5) da joriy hafta yakunlanadi; boshqa kunlarda o'tgan hafta
+    const requestedWeek = String(req.query?.weekId || req.body?.weekId || '');
     const uzNow = new Date(Date.now() + 5 * 3600 * 1000);
     const isSundayEvening = uzNow.getUTCDay() === 0 && uzNow.getUTCHours() >= 18;
     const defaultWeekId = isSundayEvening ? getIsoWeekId() : getPrevIsoWeekId();
@@ -50,17 +45,31 @@ export default async function handler(req, res) {
       lines.push('', `Yangi hafta 0 dan boshlandi — bu hafta sizning navbatingiz! 🚀`);
       const text = lines.join('\n');
 
-      const recipients = await sbRest('users?select=tg_chat_id&tg_chat_id=not.is.null');
+      const chatSet = new Set();
+      const userRows = await sbRest('users?select=tg_chat_id&tg_chat_id=not.is.null&limit=5000');
+      for (const u of (userRows || [])) {
+        const cid = String(u.tg_chat_id || '').trim();
+        if (cid) chatSet.add(cid);
+      }
+      try {
+        const subRows = await sbRest('bot_subscribers?select=chat_id&limit=5000');
+        for (const s of (subRows || [])) {
+          const cid = String(s.chat_id || '').trim();
+          if (cid) chatSet.add(cid);
+        }
+      } catch (_) {}
+
+      const recipients = Array.from(chatSet);
       const CHUNK = 25;
       for (let i = 0; i < recipients.length; i += CHUNK) {
         const slice = recipients.slice(i, i + CHUNK);
-        await Promise.all(slice.map(async (u) => {
+        await Promise.all(slice.map(async (chatId) => {
           try {
             const r = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                chat_id: u.tg_chat_id,
+                chat_id: chatId,
                 text,
                 parse_mode: 'HTML',
                 disable_web_page_preview: true
@@ -76,6 +85,6 @@ export default async function handler(req, res) {
 
     res.status(200).json({ ok: true, weekId, alreadyFinalized: false, telegramSent, data });
   } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: err.message });
+    res.status(err.status || 500).json({ ok: false, error: safeError(err) });
   }
 }

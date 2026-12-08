@@ -2,11 +2,17 @@ let _si=false;
 function ensureStyles(){if(_si||document.getElementById('sp-hn-style'))return;_si=true;const s=document.createElement('style');s.id='sp-hn-style';s.textContent=`
 @keyframes hnDrop{0%{transform:translateY(-20px) scale(1.04)}65%{transform:translateY(2px)}100%{transform:translateY(0)}}
 @keyframes hnShk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.hn-d{height:24px;border-radius:9999px;box-shadow:inset 0 2px 4px rgba(255,255,255,.55),0 4px 10px -2px rgba(15,23,42,.3);transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.hn-d{height:22px;border-radius:9999px;box-shadow:inset 0 2px 4px rgba(255,255,255,.55),0 4px 10px -2px rgba(15,23,42,.3);transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
 .hn-up{transform:translateY(-14px) scale(1.05)}.hn-dn{animation:hnDrop .26s cubic-bezier(.34,1.56,.64,1)}.hn-shk{animation:hnShk .26s ease}`;document.head.appendChild(s);}
 
-const DS={1:{w:'36%',bg:'linear-gradient(135deg,#f472b6,#db2777)'},2:{w:'54%',bg:'linear-gradient(135deg,#fbbf24,#d97706)'},3:{w:'72%',bg:'linear-gradient(135deg,#38bdf8,#2563eb)'},4:{w:'92%',bg:'linear-gradient(135deg,#a78bfa,#6d28d9)'}};
-const MAX_MOVES = 15; // Exact mathematical optimal 2^4 - 1 = 15!
+const N=5,MAX_MOVES=31;
+const DS={
+  1:{w:'32%',bg:'linear-gradient(135deg,#f472b6,#db2777)'},
+  2:{w:'46%',bg:'linear-gradient(135deg,#fbbf24,#d97706)'},
+  3:{w:'60%',bg:'linear-gradient(135deg,#34d399,#059669)'},
+  4:{w:'76%',bg:'linear-gradient(135deg,#38bdf8,#2563eb)'},
+  5:{w:'92%',bg:'linear-gradient(135deg,#a78bfa,#6d28d9)'}
+};
 let _el=null,_ctx=null,_st=null;
 
 function initGame(){
@@ -18,29 +24,43 @@ function initGame(){
 function tap(pIdx){
   if(_st.over)return;
   _st.drop=null;_st.shk=null;
-  if(_st.picked===null){if(!_st.pegs[pIdx].length)return;_st.picked=pIdx;render();return;}
-  if(_st.picked===pIdx){_st.picked=null;render();return;}
-  const from=_st.pegs[_st.picked],to=_st.pegs[pIdx],d=from[from.length-1],top=to[to.length-1];
-  if(top!==undefined&&d>top){_st.shk=pIdx;render();return;}
-  from.pop();to.push(d);_st.moves.push({from:_st.picked,to:pIdx});_st.used++;_st.drop={p:pIdx,d};_st.picked=null;
+  if(_st.picked===null){
+    if(!_st.pegs[pIdx].length)return;
+    _st.picked=pIdx;render();return;
+  }
+  const f=_st.picked;_st.picked=null;
+  if(f===pIdx){render();return;}
+  const d=_st.pegs[f][_st.pegs[f].length-1],top=_st.pegs[pIdx][_st.pegs[pIdx].length-1];
+  if(top!==undefined&&d>top){_st.shk=pIdx;render();setTimeout(()=>{_st.shk=null;},280);return;}
+  _st.pegs[f].pop();_st.pegs[pIdx].push(d);
+  _st.moves.push({from:f,to:pIdx});_st.used++;_st.drop=d;
   _ctx.setMetric(`${_st.used} / ${MAX_MOVES}`);
   render();
-  if(_st.pegs[2].length===4){
+  if(_st.pegs[2].length===N){
     _st.over=true;
     setTimeout(()=>_ctx.win({moves:_st.moves},_st.used,'Harakat'),260);
   }else if(_st.used>=MAX_MOVES){
     _st.over=true;
-    setTimeout(()=>_ctx.fail('Limit tugadi!',`Optimal 15 harakat ichida barcha halqalar 3-ustunga o‘tmadi.`,'🗼'),260);
+    setTimeout(()=>_ctx.fail('Harakatlar tugadi!',`Aniq optimal ${MAX_MOVES} harakatda 5 halqa 3-ustunga ko‘chirilmadi.`,'🗼'),260);
   }
 }
 
 function render(){
   if(!_el)return;
-  const html=_st.pegs.map((stk,pi)=>{
-    const ds=[...stk].reverse().map((d,ri)=>`<div class="hn-d ${_st.picked===pi&&ri===0?'hn-up':''} ${_st.drop&&_st.drop.p===pi&&_st.drop.d===d?'hn-dn':''} mx-auto flex items-center justify-center text-[10px] font-extrabold text-white" style="width:${DS[d].w};background:${DS[d].bg}">${d}</div>`).join('');
-    return `<button type="button" data-p="${pi}" class="glass-sub rounded-2xl p-2.5 pt-5 flex flex-col items-center justify-end min-h-[168px] relative transition ${_st.picked===pi?'ring-2 ring-violet-500/70 bg-violet-500/10':''} ${_st.shk===pi?'hn-shk border-rose-500':''}"><div class="absolute bottom-7 top-4 w-2 rounded-full bg-slate-300/70 dark:bg-slate-600/70"></div><div class="relative z-10 w-full flex flex-col gap-1.5 mb-2">${ds}</div><div class="w-full h-2 rounded-full bg-slate-400/50 dark:bg-slate-600/80"></div><span class="text-[10px] font-extrabold mt-1.5 ${pi===2?'text-emerald-500':'text-slate-400'}">${pi===2?'🎯 3':(pi+1)}</span></button>`;
+  const cols=[0,1,2].map(p=>{
+    const pk=_st.picked===p,sh=_st.shk===p;
+    const ds=_st.pegs[p].map((d,i)=>{
+      const isTop=i===_st.pegs[p].length-1;
+      return `<div class="hn-d ${pk&&isTop?'hn-up':''} ${_st.drop===d&&isTop?'hn-dn':''}" style="width:${DS[d].w};background:${DS[d].bg}"></div>`;
+    }).join('');
+    return `<button type="button" data-p="${p}" class="relative flex flex-col items-center justify-end h-44 pt-4 pb-2 px-1 rounded-2xl transition ${pk?'bg-violet-500/15 ring-2 ring-violet-500':p===2?'bg-emerald-500/10 border border-emerald-400/35':'glass-sub'} ${sh?'hn-shk ring-2 ring-rose-500':''}">
+      <div class="absolute bottom-7 top-5 w-2 rounded-full bg-slate-400/35 dark:bg-slate-600/60"></div>
+      <div class="relative z-10 w-full flex flex-col-reverse items-center gap-1 mb-1">${ds}</div>
+      <div class="w-full h-2 rounded-full bg-slate-400/55 dark:bg-slate-600"></div>
+      <span class="text-[11px] font-extrabold mt-1 ${p===2?'text-emerald-600 dark:text-emerald-400':'text-slate-500'}">${p+1}${p===2?' ★':''}</span>
+    </button>`;
   }).join('');
-  _el.innerHTML=`<div class="grid grid-cols-3 gap-2.5">${html}</div>`;
+  _el.innerHTML=`<div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto py-1">${cols}</div>`;
   _el.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>tap(Number(b.dataset.p))));
 }
 
