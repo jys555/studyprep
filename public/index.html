@@ -213,6 +213,9 @@
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 13v-1a8 8 0 0116 0v1m-14 0h2a1 1 0 011 1v3a1 1 0 01-1 1H6a2 2 0 01-2-2v-3zm14 0h-2a1 1 0 00-1 1v3a1 1 0 001 1h2a2 2 0 002-2v-3zm-2 5v1a2 2 0 01-2 2h-3"/></svg>
                 </button>
               </div>
+              <button id="btn-open-coffee-menu" type="button" class="w-full py-2 rounded-xl text-xs font-bold bg-amber-50/90 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 hover:bg-amber-100/80 dark:hover:bg-amber-900/50 transition flex items-center justify-center gap-1.5">
+                <span>☕</span><span>Share a cup of COFFEE!</span>
+              </button>
               <button id="btn-logout" type="button" class="w-full py-2 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition">
                 Akkauntdan chiqish
               </button>
@@ -285,6 +288,13 @@
       </div>
 
       <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <div class="pt-2 pb-1 flex flex-wrap items-center justify-center gap-2.5 text-xs">
+        <div id="hub-social-proof" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-sub text-[11px] font-semibold text-slate-500 dark:text-slate-400"></div>
+        <button id="btn-open-coffee-home" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-sub text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-50/80 dark:hover:bg-amber-950/40 border border-amber-300/40 dark:border-amber-700/40 transition cursor-pointer">
+          <span>☕</span><span>Share a cup of COFFEE!</span>
+        </button>
+      </div>
     </section>
 
     <!-- VIEW 2: TOPICS OF SELECTED SUBJECT -->
@@ -460,9 +470,19 @@
         </div>
       </div>
 
-      <!-- Sub-filters (ONLY for Talabalar) -->
-      <div id="lb-sub-bar" class="hidden flex items-center justify-between gap-2">
+      <!-- Sub-filters + Compact Hafta | Umumiy Period Switch (0 extra row bloat) -->
+      <div id="lb-sub-bar" class="hidden flex flex-wrap items-center justify-between gap-2">
         <div id="lb-sub-filters" class="inline-flex flex-wrap gap-1.5"></div>
+        <div id="lb-period-wrap" class="inline-flex p-0.5 rounded-xl glass-card ml-auto">
+          <button type="button" data-lb-period="weekly" class="lb-period-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-violet-600 text-white shadow-sm transition">Hafta</button>
+          <button type="button" data-lb-period="all_time" class="lb-period-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-600 dark:text-slate-300 transition">Umumiy</button>
+        </div>
+      </div>
+
+      <!-- Smart Auto-Fallback Live Banner (shown when new week has <3 active users) -->
+      <div id="lb-weekly-nudge" class="hidden glass-sub rounded-2xl px-3.5 py-2.5 border border-amber-300/50 dark:border-amber-700/40 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">🔥 Yangi hafta boshlandi · 1-o‘rin hali bo‘sh — birinchi ballni siz oling!</span>
+        <button id="btn-lb-goto-weekly" type="button" class="text-[11px] font-extrabold text-violet-600 dark:text-violet-300 hover:underline shrink-0">Haftalik →</button>
       </div>
 
       <!-- HERO PODIUM AT THE TOP (with large Category-Specific Reward SVGs!) -->
@@ -1127,6 +1147,24 @@
   </div>
 
   <!-- Support Modal -->
+  <!-- Share a Coffee Modal -->
+  <div id="coffee-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-4 text-center relative shadow-2xl border border-amber-300/30 dark:border-amber-700/30">
+      <button id="btn-close-coffee" type="button" aria-label="Yopish" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-sub text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-sm font-bold transition">✕</button>
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400/25 to-orange-500/20 border border-amber-400/40 flex items-center justify-center text-3xl shadow-sm">☕</div>
+      <div class="space-y-1.5">
+        <h3 id="coffee-modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">Bir finjon kofe ulashing</h3>
+        <p id="coffee-modal-desc" class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">StudyPrep barcha talabalar uchun bepul va reklamasiz. Agar platforma dars va imtihonlaringizda foyda berayotgan bo‘lsa, muallif bilan bir finjon kofe ulashib loyihani qo‘llab-quvvatlashingiz mumkin.</p>
+      </div>
+      <div class="pt-1 space-y-2">
+        <button id="btn-coffee-go" type="button" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>☕</span><span>Kofe ulashish (Taps)</span>
+        </button>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500">Uzcard · Humo · Click · Payme orqali xavfsiz</p>
+      </div>
+    </div>
+  </div>
+
   <div id="support-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-md w-full p-6 shadow-xl fade-in">
       <div class="flex items-center justify-between mb-4">
@@ -1244,7 +1282,18 @@
     const app = initializeApp(firebaseConfig);
     let analytics = null;
     try { analytics = getAnalytics(app); } catch (e) {}
-    function trackEvent(name, params = {}) { try { if (analytics) logEvent(analytics, name, params); } catch (e) {} }
+    const COFFEE_CONFIG = {
+      url: 'https://taps.so/study_prep_bot',
+      title: 'Bir finjon kofe ulashing',
+      desc: 'StudyPrep barcha talabalar uchun bepul va reklamasiz. Agar platforma dars va imtihonlaringizda foyda berayotgan bo‘lsa, muallif bilan bir finjon kofe ulashib loyihani qo‘llab-quvvatlashingiz mumkin! Kofe uchun rahmat❤️'
+    };
+    const ENTRY_SOURCE = (typeof window !== 'undefined' && window.Telegram?.WebApp?.initData) ? 'tg_miniapp' : 'web';
+    function trackEvent(name, params = {}) {
+      try {
+        if (analytics) logEvent(analytics, name, { entry_source: ENTRY_SOURCE, ...params });
+      } catch (e) {}
+    }
+    try { trackEvent('app_entry', { theme: localStorage.getItem('studyprep_theme') || 'system' }); } catch (e) {}
     const auth = getAuth(app);
     let db;
     try {
@@ -1867,6 +1916,8 @@
       stopTimer();
       state.activeSubjectId = subjectId;
       state.view = 'topics';
+      const subjObj = (state.subjects || []).find((s) => s.id === subjectId);
+      trackEvent('subject_open', { subject_id: subjectId, subject_name: (subjObj?.title || '').slice(0, 60) });
       renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1961,6 +2012,7 @@
         else quickBtn.classList.add('hidden');
       }
       document.getElementById('quiz-start-modal').classList.remove('hidden');
+      trackEvent('topic_open', { topic_id: topicId, subject_id: state.activeSubjectId || '' });
     }
 
     async function launchTopicQuiz(topicId, mode = 'fresh', btnEl = null) {
@@ -2017,6 +2069,8 @@
         state.activeCats = new Set(['all']);
         document.getElementById('quiz-start-modal').classList.add('hidden');
         state.view = 'quiz';
+        state.quizStartedAt = Date.now();
+        state.quizMode = mode;
         trackEvent('quiz_start', { topic_id: topicId, mode });
         renderAll();
         startTimerFromDeadline(state.progressByTopic[topicId].deadlineAt);
@@ -2437,7 +2491,7 @@
       if (!state.user) return;
       stopTimer();
       state.view = 'leaderboard';
-      trackEvent('leaderboard_view');
+      trackEvent('leaderboard_view', { mode: sp2.lbMode || 'tests', tab: sp2.lbTab || 'users', period: sp2.lbPeriod || 'weekly' });
       renderAll();
       loadLeaderboard();
     });
@@ -3082,7 +3136,9 @@
       prog.updatedAt = new Date().toISOString();
       await persistTopicProgress(tid, true);
       if (isSp) sp2.sprintSession = null;
-      trackEvent(isSp ? 'sprint_finish' : 'quiz_finish', { topic_id: tid, correct, total });
+      const quizDurSec = state.quizStartedAt ? Math.max(1, Math.round((Date.now() - state.quizStartedAt) / 1000)) : 0;
+      state.quizStartedAt = 0;
+      trackEvent(isSp ? 'sprint_finish' : 'quiz_finish', { topic_id: tid, correct, total, duration_sec: quizDurSec });
 
       document.getElementById('finish-summary').textContent = isSp
         ? `⚡ Sprint yakunlandi! ${total} ta savoldan ${answered} tasi yechildi. To‘g‘ri javoblar: ${correct} ta (${pct}%).`
@@ -3145,6 +3201,7 @@
         ? gloss.map((g) => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><div class="font-bold text-slate-900 dark:text-white">${formatQuizText(g.term)}</div><div class="text-slate-600 dark:text-slate-300 mt-0.5">${formatQuizText(g.def)}</div></div>`).join('')
         : '<p class="text-slate-500">Bu mavzu uchun konspekt hali qo‘shilmagan.</p>';
       document.getElementById('glossary-modal').classList.remove('hidden');
+      trackEvent('notes_open', { topic_id: meta?.id || '' });
     }
     document.getElementById('btn-glossary').addEventListener('click', openGlossaryModal);
     document.getElementById('btn-close-glossary').addEventListener('click', () => document.getElementById('glossary-modal').classList.add('hidden'));
@@ -3289,6 +3346,30 @@
     });
     document.getElementById('btn-close-support').addEventListener('click', () => {
       document.getElementById('support-modal').classList.add('hidden');
+    });
+
+    const openCoffeeModal = (source = 'home_footer') => {
+      profileMenu?.classList.add('hidden');
+      const tEl = document.getElementById('coffee-modal-title');
+      const dEl = document.getElementById('coffee-modal-desc');
+      if (tEl) tEl.textContent = COFFEE_CONFIG.title;
+      if (dEl) dEl.textContent = COFFEE_CONFIG.desc;
+      document.getElementById('coffee-modal')?.classList.remove('hidden');
+      trackEvent('coffee_open', { source });
+    };
+    const closeCoffeeModal = () => document.getElementById('coffee-modal')?.classList.add('hidden');
+    document.getElementById('btn-open-coffee-menu')?.addEventListener('click', () => openCoffeeModal('profile_menu'));
+    document.getElementById('btn-open-coffee-home')?.addEventListener('click', () => openCoffeeModal('home_footer'));
+    document.getElementById('btn-close-coffee')?.addEventListener('click', closeCoffeeModal);
+    document.getElementById('coffee-modal')?.addEventListener('click', (e) => { if (e.target.id === 'coffee-modal') closeCoffeeModal(); });
+    document.getElementById('btn-coffee-go')?.addEventListener('click', () => {
+      trackEvent('coffee_link_click', { target: 'taps' });
+      const tgApp = window.Telegram?.WebApp;
+      if (tgApp && typeof tgApp.openLink === 'function') {
+        tgApp.openLink(COFFEE_CONFIG.url);
+      } else {
+        window.open(COFFEE_CONFIG.url, '_blank', 'noopener,noreferrer');
+      }
     });
 
     document.getElementById('btn-edit-profile').addEventListener('click', () => {
@@ -4308,6 +4389,30 @@
       }
     });
 
+    function renderHubSocialProof(stats) {
+      const el = document.getElementById('hub-social-proof');
+      if (!el || !stats) return;
+      const u = Number(stats.totalUsers || 0);
+      const s = Number(stats.totalSolved || 0);
+      if (u < 5 && s < 20) return;
+      const fmtNum = (n) => n.toLocaleString('uz-UZ').replace(/,/g, ' ');
+      el.innerHTML = `<span>👥 ${fmtNum(u)} talaba</span><span class="opacity-40">·</span><span>✅ ${fmtNum(s)}+ savol</span>`;
+      el.classList.remove('hidden');
+    }
+
+    // Lightweight background prefetch for Home Social Proof + instant Leaderboard
+    setTimeout(() => {
+      if (sp2.rankings?.stats) { renderHubSocialProof(sp2.rankings.stats); return; }
+      sp2Fetch('/api/rankings?scope=snapshot').then((snap) => {
+        if (snap?.stats) renderHubSocialProof(snap.stats);
+        if (snap && !sp2.rankings) {
+          sp2.rankings = snap;
+          sp2.rankingsMode = 'tests';
+          sp2.rankingsAt = Date.now();
+        }
+      }).catch(() => {});
+    }, 1200);
+
     // Multi-level Leaderboard V2 (Vercel API + Supabase Postgres)
     async function loadLeaderboardV2(forceRefresh = false) {
       if (!sp2.lbMode) sp2.lbMode = 'tests';
@@ -4338,6 +4443,7 @@
           window.SPBrain.syncMyScores(meRes.me.myScores, meRes.me.totalBrainScore || 0);
         }
         sp2.rankingsAt = Date.now();
+        if (!isBrain && snap?.stats) renderHubSocialProof(snap.stats);
       } catch (e) {
         state.leaderboardError = e.message || 'Reytingni yuklab bo‘lmadi.';
       }
@@ -4477,9 +4583,37 @@
           : 'lb-main-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
       });
 
-      // 3-doira sub-filtri FAQAT Talabalar bo'limida (default: Guruhim)
+      // Smart Auto-Fallback: agar joriy haftada <3 ta faol talaba bo'lsa, foydalanuvchi o'zi Hafta'ni bosmaguncha Umumiy ko'rinadi
+      const hasAllTimeData = !isBrainMode && Boolean(sp2.rankings?.all_time?.users?.length);
+      const weeklyUserCount = (sp2.rankings?.weekly?.users || []).length;
+      if (isBrainMode) {
+        sp2.lbPeriod = 'weekly';
+      } else if (!sp2.lbPeriodManual) {
+        sp2.lbPeriod = (weeklyUserCount < 3 && hasAllTimeData) ? 'all_time' : 'weekly';
+      } else if (sp2.lbPeriod === 'all_time' && !hasAllTimeData) {
+        sp2.lbPeriod = 'weekly';
+      }
+      const isAllTime = !isBrainMode && sp2.lbPeriod === 'all_time' && hasAllTimeData;
+
+      const periodWrap = document.getElementById('lb-period-wrap');
+      if (periodWrap) periodWrap.classList.toggle('hidden', isBrainMode || !hasAllTimeData);
+      document.querySelectorAll('.lb-period-btn').forEach((b) => {
+        const active = b.dataset.lbPeriod === (isAllTime ? 'all_time' : 'weekly');
+        b.className = active
+          ? 'lb-period-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-violet-600 text-white shadow-sm transition'
+          : 'lb-period-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-600 dark:text-slate-300 transition';
+      });
+
+      const nudgeEl = document.getElementById('lb-weekly-nudge');
+      if (nudgeEl) {
+        const showNudge = isAllTime && weeklyUserCount < 3;
+        nudgeEl.classList.toggle('hidden', !showNudge);
+      }
+
+      // 3-doira sub-filtri FAQAT Talabalar bo'limida; period pill esa Testlar rejimida har doim shu qatorda turadi
+      const showSubBar = sp2.lbTab === 'users' || (!isBrainMode && hasAllTimeData);
+      subBarEl?.classList.toggle('hidden', !showSubBar);
       if (sp2.lbTab === 'users') {
-        subBarEl?.classList.remove('hidden');
         const opts = [
           { id: 'group', label: 'Guruhim' },
           { id: 'faculty', label: 'Yo‘nalishim' },
@@ -4496,11 +4630,11 @@
         subFiltersEl.querySelectorAll('[data-lb-sub]').forEach((b) => {
           b.addEventListener('click', () => {
             sp2.lbSub = b.dataset.lbSub;
+            trackEvent('leaderboard_switch', { mode: sp2.lbMode || 'tests', tab: sp2.lbTab, sub: sp2.lbSub, period: isAllTime ? 'all_time' : 'weekly' });
             renderLeaderboardV2();
           });
         });
       } else {
-        subBarEl?.classList.add('hidden');
         subFiltersEl.innerHTML = '';
       }
 
@@ -4540,15 +4674,17 @@
         return `<div class="${sizeCls} rounded-full bg-gradient-to-br from-violet-600/90 to-indigo-600/90 text-white font-extrabold flex items-center justify-center ring-2 ring-white/80 dark:ring-slate-800 shadow-sm shrink-0">${escapeHtml(tag)}</div>`;
       };
 
-      // Shaxsiy haftalik karta (ortiqcha 2026-W48 / CEN takrorisiz!)
+      // Shaxsiy karta (Hafta / Umumiy ga avtomatik moslashadi)
       const me = sp2.myRanks;
-      const fmtRank = (v) => (v && Number(v) > 0 && Number(me?.weeklyPoints || 0) > 0) ? ('#' + v) : '—';
+      const myPts = isAllTime ? Number(me?.totalCorrect || 0) : Number(me?.weeklyPoints || 0);
+      const myRankObj = isAllTime ? (me?.allTimeRanks || {}) : (me?.ranks || {});
+      const fmtRank = (v) => (v && Number(v) > 0 && myPts > 0) ? ('#' + v) : '—';
       if (me && me.registered && !isAdmin()) {
         myCard.classList.remove('hidden');
-        document.getElementById('my-rank-badge').textContent = fmtRank(me.ranks?.global);
+        document.getElementById('my-rank-badge').textContent = fmtRank(myRankObj.global);
         document.getElementById('my-rank-title').textContent = state.user?.name || 'Talaba';
-        document.getElementById('my-rank-sub').textContent = me.group || '';
-        document.getElementById('my-rank-weekly').textContent = me.weeklyPoints || 0;
+        document.getElementById('my-rank-sub').textContent = (me.group || '') + (isAllTime ? ' · Umumiy' : '');
+        document.getElementById('my-rank-weekly').textContent = myPts;
         const uzDay = (off = 0) => new Date(Date.now() + 5 * 3600 * 1000 + off * 86400 * 1000).toISOString().slice(0, 10);
         const ld = sp2.profile?.last_active_day || '';
         const liveSt = (!ld || ld === uzDay(0) || ld === uzDay(-1)) ? (me.streakDays || 0) : 0;
@@ -4560,29 +4696,33 @@
           rankPill.className = `sp-rank-pill ${cr.cls} shrink-0`;
           rankPill.textContent = cr.label;
         }
-        document.getElementById('my-rank-in-group').textContent = fmtRank(me.ranks?.group);
-        document.getElementById('my-rank-in-faculty').textContent = fmtRank(me.ranks?.faculty);
-        document.getElementById('my-rank-in-global').textContent = fmtRank(me.ranks?.global);
+        document.getElementById('my-rank-in-group').textContent = fmtRank(myRankObj.group);
+        document.getElementById('my-rank-in-faculty').textContent = fmtRank(myRankObj.faculty);
+        document.getElementById('my-rank-in-global').textContent = fmtRank(myRankObj.global);
       } else {
         myCard.classList.add('hidden');
       }
 
-      const bucket = sp2.rankings.weekly || {};
+      const bucket = (isAllTime ? sp2.rankings.all_time : sp2.rankings.weekly) || {};
       let rows = [];
 
       if (sp2.lbTab === 'faculties') {
-        rows = [...(bucket.faculties || [])].sort((a, b) =>
-          Number(b.avg_score || 0) - Number(a.avg_score || 0) || (b.total_score || 0) - (a.total_score || 0)
+        rows = [...(bucket.faculties || [])].sort((a, b) => isAllTime
+          ? ((b.total_score || 0) - (a.total_score || 0) || (b.active_users || 0) - (a.active_users || 0))
+          : (Number(b.avg_score || 0) - Number(a.avg_score || 0) || (b.total_score || 0) - (a.total_score || 0))
         );
       } else if (sp2.lbTab === 'groups') {
-        rows = [...(bucket.groups || [])].sort((a, b) =>
-          Number(b.avg_score || 0) - Number(a.avg_score || 0) || (b.total_score || 0) - (a.total_score || 0)
+        rows = [...(bucket.groups || [])].sort((a, b) => isAllTime
+          ? ((b.total_score || 0) - (a.total_score || 0) || (b.active_users || 0) - (a.active_users || 0))
+          : (Number(b.avg_score || 0) - Number(a.avg_score || 0) || (b.total_score || 0) - (a.total_score || 0))
         );
       } else {
         if (sp2.lbSub === 'group') {
-          rows = (me?.groupPeers || []).filter((u) => (u.total_correct || 0) > 0);
+          const src = isAllTime ? (me?.allTimeGroupPeers || (bucket.users || []).filter((u) => sp2.profile?.group_code && u.group_code === sp2.profile.group_code)) : (me?.groupPeers || []);
+          rows = src.filter((u) => (u.total_correct || 0) > 0);
         } else if (sp2.lbSub === 'faculty') {
-          rows = (me?.facultyTop || []).filter((u) => (u.total_correct || 0) > 0);
+          const src = isAllTime ? (me?.allTimeFacultyTop || (bucket.users || []).filter((u) => sp2.profile?.faculty_code && u.faculty_code === sp2.profile.faculty_code)) : (me?.facultyTop || []);
+          rows = src.filter((u) => (u.total_correct || 0) > 0);
         } else {
           rows = [...(bucket.users || [])].filter((u) => (u.total_correct || 0) > 0);
         }
@@ -4592,11 +4732,15 @@
 
       if (!rows.length) {
         podiumEl.classList.add('hidden');
-        listEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Bu hafta hali natijalar yo‘q — birinchi bo‘lib Sprint yeching!</div>`;
+        listEl.innerHTML = isAllTime
+          ? `<div class="p-8 text-center text-sm text-slate-500">Bu bo‘limda hali natijalar yo‘q — birinchi bo‘lib test yeching!</div>`
+          : `<div class="p-8 text-center text-sm text-slate-500 space-y-2"><div>Bu hafta hali natijalar yo‘q — birinchi bo‘lib Sprint yeching!</div>${hasAllTimeData ? `<button type="button" onclick="document.querySelector('[data-lb-period=all_time]')?.click()" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-violet-600 text-white shadow-sm">Umumiy reytingni ko‘rish</button>` : ''}</div>`;
         return;
       }
 
-      const getScoreVal = (r) => sp2.lbTab === 'users' ? (r.total_correct || 0) : Number(r.avg_score || 0);
+      const getScoreVal = (r) => sp2.lbTab === 'users'
+        ? (r.total_correct || 0)
+        : (isAllTime ? (r.total_score || 0) : Number(r.avg_score || 0));
       const getName = (r) => {
         if (sp2.lbTab === 'users') return r.display_name || 'Talaba';
         if (sp2.lbTab === 'faculties') return `${r.code} · ${r.name}`;
@@ -4643,7 +4787,7 @@
               </div>`;
           }
           const avHtml = renderAvatar(r, sl.idx === 0 ? 'w-12 h-12 text-sm mx-auto' : 'w-10 h-10 text-xs mx-auto');
-          const subTag = sp2.lbTab === 'users' ? (r.group_code || '') : `${r.active_users || 0} faol`;
+          const subTag = sp2.lbTab === 'users' ? (r.group_code || '') : `${r.active_users || 0} ${isAllTime ? 'talaba' : 'faol'}`;
           return `
             <div class="flex flex-col items-center">
               <div class="mb-2 ${sl.idx === 0 ? 'sp-trophy-float' : ''}" style="filter:${sl.glow}">${rewardSvg}</div>
@@ -4676,7 +4820,7 @@
         const leadHtml = sp2.lbTab === 'users' ? renderLeadBadge(r) : '';
         const rightSub = sp2.lbTab === 'users'
           ? (r.streak_days ? `🔥 ${r.streak_days}` : '')
-          : `${r.active_users || 0} faol · ${r.total_score || 0}`;
+          : (isAllTime ? `${r.active_users || 0} talaba` : `${r.active_users || 0} faol · ${r.total_score || 0}`);
 
         return `
           <div class="px-4 py-3.5 flex items-center justify-between gap-3 ${isMe ? 'bg-violet-50/70 dark:bg-violet-950/35' : ''}">
@@ -4710,8 +4854,26 @@
       b.addEventListener('click', () => {
         sp2.lbTab = b.dataset.lbTab;
         sp2.lbSub = sp2.lbTab === 'users' ? 'group' : 'global';
+        trackEvent('leaderboard_switch', { mode: sp2.lbMode || 'tests', tab: sp2.lbTab, sub: sp2.lbSub, period: sp2.lbPeriod || 'weekly' });
         renderLeaderboardV2();
       });
+    });
+
+    document.querySelectorAll('.lb-period-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        const p = b.dataset.lbPeriod || 'weekly';
+        sp2.lbPeriod = p;
+        sp2.lbPeriodManual = true;
+        trackEvent('leaderboard_switch', { mode: sp2.lbMode || 'tests', tab: sp2.lbTab || 'users', sub: sp2.lbSub || 'group', period: p });
+        renderLeaderboardV2();
+      });
+    });
+
+    document.getElementById('btn-lb-goto-weekly')?.addEventListener('click', () => {
+      sp2.lbPeriod = 'weekly';
+      sp2.lbPeriodManual = true;
+      trackEvent('leaderboard_switch', { mode: 'tests', tab: sp2.lbTab || 'users', sub: sp2.lbSub || 'group', period: 'weekly' });
+      renderLeaderboardV2();
     });
 
 
@@ -5038,6 +5200,8 @@
         $('bg-fail-title').textContent = title || 'Game Over';
         $('bg-fail-reason').textContent = reason || '';
         $('bg-fail-modal').classList.remove('hidden');
+        const failDur = bg.startedAt ? Math.max(1, Math.floor((Date.now() - bg.startedAt) / 1000)) : 0;
+        trackEvent('brain_game_fail', { game_id: bg.activeGameId || '', duration_sec: failDur });
       }
 
       async function handleWin(gameId, payload, metricVal, metricLbl) {
@@ -5062,6 +5226,7 @@
           });
           $('bg-win-score').textContent = String(res.score || 0);
           $('bg-win-title').textContent = res.isNewBest ? 'Ajoyib! Rekord yangilandi!' : 'Yechim muvaffaqiyatli!';
+          trackEvent('brain_game_win', { game_id: gameId, score: Number(res.score || 0), moves: Number(metricVal || 0), duration_sec: elapsed, is_new_best: Boolean(res.isNewBest) });
           $('bg-win-sub').textContent = `Eng yaxshi natijangiz: ${res.bestScore} ball · Umumiy Brain: ${res.totalBrainScore} ball`;
           if (res.isNewBest) $('bg-win-badge').classList.remove('hidden');
           bg.myScores[gameId] = {
@@ -5085,6 +5250,7 @@
         await ensureRegistry();
         const meta = GAME_REGISTRY.find((x) => x.id === gameId);
         if (!meta) return;
+        trackEvent('brain_game_open', { game_id: gameId });
         if (bg.activeModule?.destroy) { try { bg.activeModule.destroy(); } catch (e) {} }
         bg.activeGameId = gameId;
         bg.won = false;
@@ -5141,7 +5307,7 @@
         renderHub();
       }
 
-      $('btn-open-brain-games')?.addEventListener('click', () => { state.view = 'brain-games'; renderAll(); });
+      $('btn-open-brain-games')?.addEventListener('click', () => { state.view = 'brain-games'; trackEvent('brain_hub_open'); renderAll(); });
       $('btn-brain-back-home')?.addEventListener('click', () => { stopTimer(); state.view = 'subjects'; renderAll(); });
       $('btn-brain-back-hub')?.addEventListener('click', backToHub);
       $('btn-brain-open-lb')?.addEventListener('click', () => {
@@ -5153,8 +5319,8 @@
       });
 
       $('bg-btn-undo')?.addEventListener('click', () => { if (!bg.won && bg.activeModule?.undo) bg.activeModule.undo(); });
-      $('bg-btn-reset')?.addEventListener('click', () => { if (bg.activeModule?.reset) { bg.won = false; startTimer(); bg.activeModule.reset(); } });
-      $('bg-btn-new')?.addEventListener('click', () => { if (bg.activeModule?.newBoard) { bg.won = false; startTimer(); bg.activeModule.newBoard(); } });
+      $('bg-btn-reset')?.addEventListener('click', () => { if (bg.activeModule?.reset) { bg.won = false; startTimer(); trackEvent('brain_game_restart', { game_id: bg.activeGameId || '', action: 'reset' }); bg.activeModule.reset(); } });
+      $('bg-btn-new')?.addEventListener('click', () => { if (bg.activeModule?.newBoard) { bg.won = false; startTimer(); trackEvent('brain_game_restart', { game_id: bg.activeGameId || '', action: 'new_board' }); bg.activeModule.newBoard(); } });
       $('bg-win-replay')?.addEventListener('click', () => {
         $('bg-win-modal').classList.add('hidden');
         $('bg-fail-modal')?.classList.add('hidden');
@@ -5193,6 +5359,7 @@
           const nextMode = btn.dataset.lbMode || 'tests';
           if (sp2.lbMode === nextMode) return;
           sp2.lbMode = nextMode;
+          trackEvent('leaderboard_switch', { mode: nextMode, tab: sp2.lbTab || 'users', sub: sp2.lbSub || 'group', period: sp2.lbPeriod || 'weekly' });
           loadLeaderboardV2(true);
         });
       });
