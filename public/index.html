@@ -484,6 +484,21 @@
           Mavzularni aralashtirish
         </button>
       </div>
+      <!-- Topics Status Filter Chips (Phase 2) -->
+      <div id="topics-filter-bar" class="flex items-center gap-2 overflow-x-auto pb-1 mb-4 -mx-1 px-1">
+        <button type="button" data-topic-filter="all" class="topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-violet-600 text-white shadow-sm">
+          <span>Barchasi</span><span data-tf-count="all" class="px-1.5 py-0.5 rounded-md text-[10px] bg-white/20">0</span>
+        </button>
+        <button type="button" data-topic-filter="in_progress" class="topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300">
+          <span>Jarayonda</span><span data-tf-count="in_progress" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200/70 dark:bg-slate-700/70">0</span>
+        </button>
+        <button type="button" data-topic-filter="not_started" class="topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300">
+          <span>Boshlanmagan</span><span data-tf-count="not_started" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200/70 dark:bg-slate-700/70">0</span>
+        </button>
+        <button type="button" data-topic-filter="completed" class="topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300">
+          <span>Yakunlangan</span><span data-tf-count="completed" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200/70 dark:bg-slate-700/70">0</span>
+        </button>
+      </div>
       <div id="topics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
@@ -501,11 +516,14 @@
               <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Mantiqiy jumboqlar · har bir o‘yinda eng yaxshi natijangiz saqlanadi</p>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
             <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-500/15 to-indigo-500/15 border border-violet-400/40 text-xs font-extrabold text-violet-700 dark:text-violet-300">
               <span>🧠</span><span id="brain-total-score">0</span><span>ball</span>
             </div>
-            <button id="btn-brain-open-lb" type="button" class="px-3 py-1.5 rounded-xl glass-sub text-xs font-extrabold text-amber-600 dark:text-amber-300 hover:bg-amber-50/70 dark:hover:bg-amber-950/40 transition">
+            <button id="btn-brain-random" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-extrabold shadow-sm shadow-violet-600/25 transition cursor-pointer">
+              <span>🎲</span><span>Tasodifiy o‘yin</span>
+            </button>
+            <button id="btn-brain-open-lb" type="button" class="px-3 py-1.5 rounded-xl glass-sub text-xs font-extrabold text-amber-600 dark:text-amber-300 hover:bg-amber-50/70 dark:hover:bg-amber-950/40 transition cursor-pointer">
               🏆 Reyting
             </button>
           </div>
@@ -542,27 +560,32 @@
           </div>
         </div>
 
-        <!-- Game Board Area -->
-        <div id="bg-board" class="glass-card rounded-2xl p-4 sm:p-5"></div>
+        <!-- 2-Column Desktop Arena (Board left, Sticky Leaders right; stacked on mobile) -->
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-4 items-start">
+          <div class="space-y-4 min-w-0">
+            <!-- Game Board Area -->
+            <div id="bg-board" class="glass-card rounded-2xl p-4 sm:p-5"></div>
 
-        <!-- Minimalistic Bottom Controls -->
-        <div class="flex items-center justify-center gap-2.5">
-          <button id="bg-btn-undo" type="button" class="px-4 py-2.5 rounded-xl glass-card text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition">↩ Bekor</button>
-          <button id="bg-btn-reset" type="button" class="px-4 py-2.5 rounded-xl glass-card text-xs font-extrabold text-rose-600 dark:text-rose-300 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition">↺ Qayta</button>
-          <button id="bg-btn-new" type="button" class="hidden px-4 py-2.5 rounded-xl bg-violet-600 text-white text-xs font-extrabold shadow-sm hover:bg-violet-700 transition">✦ Yangi</button>
-        </div>
+            <!-- Minimalistic Bottom Controls -->
+            <div class="flex items-center justify-center gap-2.5">
+              <button id="bg-btn-undo" type="button" class="px-4 py-2.5 rounded-xl glass-card text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition cursor-pointer">↩ Bekor</button>
+              <button id="bg-btn-reset" type="button" class="px-4 py-2.5 rounded-xl glass-card text-xs font-extrabold text-rose-600 dark:text-rose-300 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition cursor-pointer">↺ Qayta</button>
+              <button id="bg-btn-new" type="button" class="hidden px-4 py-2.5 rounded-xl bg-violet-600 text-white text-xs font-extrabold shadow-sm hover:bg-violet-700 transition cursor-pointer">✦ Yangi</button>
+            </div>
+          </div>
 
-        <!-- Per-Game Top Leaders (directly inside each game!) -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
-              <span>🏆</span><span id="bg-leaders-title">O‘yin liderlari</span>
-            </h3>
-            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Eng yaxshi natijalar</span>
-          </div>
-          <div id="bg-leaders-list" class="space-y-2">
-            <div class="py-4 text-center text-xs text-slate-500">Yuklanmoqda...</div>
-          </div>
+          <!-- Per-Game Top Leaders (sticky right panel on Desktop Arena) -->
+          <aside class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 lg:sticky lg:top-20">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5 min-w-0">
+                <span>🏆</span><span id="bg-leaders-title" class="truncate">O‘yin liderlari</span>
+              </h3>
+              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">Top</span>
+            </div>
+            <div id="bg-leaders-list" class="space-y-2">
+              <div class="py-4 text-center text-xs text-slate-500">Yuklanmoqda...</div>
+            </div>
+          </aside>
         </div>
       </div>
 
@@ -785,16 +808,66 @@
         </div>
       </header>
 
-      <main id="questions-list" class="space-y-4"></main>
-
-      <div id="empty-wrong" class="hidden glass-card rounded-2xl p-8 text-center">
-        <p class="text-base font-bold text-slate-800 dark:text-slate-200">Hozircha savollar topilmadi!</p>
+      <!-- Mobile Horizontal Question Strip (Phase 3 Focus Mode) -->
+      <div id="quiz-mobile-strip-wrap" class="hidden lg:hidden sticky top-[68px] z-20 mb-3">
+        <div class="glass-card rounded-2xl px-2.5 py-2 flex items-center gap-2">
+          <div id="quiz-mobile-strip" class="flex items-center gap-1.5 overflow-x-auto flex-1 py-0.5 no-scrollbar"></div>
+          <button id="btn-qstrip-next" type="button" title="Keyingi javobsiz savol" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-violet-600/15 text-violet-700 dark:text-violet-300 border border-violet-400/35 hover:bg-violet-600/25 transition cursor-pointer">
+            Keyingi →
+          </button>
+        </div>
       </div>
 
-      <div id="quiz-bottom-actions" class="mt-6 flex justify-center">
-        <button id="btn-finish-quiz-bottom" type="button" class="px-7 py-2.5 rounded-xl text-sm font-bold bg-violet-600 hover:bg-violet-700 text-white transition shadow-sm">
-          Yakunlash
-        </button>
+      <!-- Desktop 2-Column Focus Split: Questions Left, Sticky Question Map Right -->
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_272px] gap-4 items-start">
+        <div class="min-w-0">
+          <main id="questions-list" class="space-y-4"></main>
+
+          <div id="empty-wrong" class="hidden glass-card rounded-2xl p-8 text-center">
+            <p class="text-base font-bold text-slate-800 dark:text-slate-200">Hozircha savollar topilmadi!</p>
+          </div>
+
+          <div id="quiz-bottom-actions" class="mt-6 flex justify-center">
+            <button id="btn-finish-quiz-bottom" type="button" class="px-7 py-2.5 rounded-xl text-sm font-bold bg-violet-600 hover:bg-violet-700 text-white transition shadow-sm">
+              Yakunlash
+            </button>
+          </div>
+        </div>
+
+        <!-- Desktop Sticky Question Map Sidebar -->
+        <aside id="quiz-map-card" class="hidden lg:block lg:sticky lg:top-20 glass-card rounded-2xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Savollar xaritasi</h2>
+            <span id="qmap-progress-pill" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-violet-500/15 text-violet-700 dark:text-violet-300 tabular-nums">0/0</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="glass-sub rounded-xl py-1.5 px-1">
+              <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">To‘g‘ri</div>
+              <div id="qmap-correct" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">0</div>
+            </div>
+            <div class="glass-sub rounded-xl py-1.5 px-1">
+              <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Xato</div>
+              <div id="qmap-wrong" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">0</div>
+            </div>
+            <div class="glass-sub rounded-xl py-1.5 px-1">
+              <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Qoldi</div>
+              <div id="qmap-left" class="text-xs font-extrabold text-slate-700 dark:text-slate-200 tabular-nums">0</div>
+            </div>
+          </div>
+
+          <div id="quiz-desktop-map" class="grid grid-cols-5 gap-1.5 max-h-[50vh] overflow-y-auto pr-0.5"></div>
+
+          <div class="pt-2 border-t border-slate-200/70 dark:border-white/10 space-y-2">
+            <button id="btn-qmap-next-unanswered" type="button" class="w-full py-2 rounded-xl text-xs font-extrabold bg-violet-600/15 hover:bg-violet-600/25 text-violet-700 dark:text-violet-300 border border-violet-400/35 transition cursor-pointer">
+              Keyingi javobsiz →
+            </button>
+            <button id="btn-qmap-finish" type="button" class="w-full py-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer">
+              Testni yakunlash
+            </button>
+            <p class="text-[10px] font-semibold text-center text-slate-400 dark:text-slate-500">Klaviatura: ↑↓ savol · 1–4 javob</p>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -2167,12 +2240,8 @@
       if (subjMetas.length >= 2) mixBtn.classList.remove('hidden');
       else mixBtn.classList.add('hidden');
       const grid = document.getElementById('topics-grid');
-      if (subjMetas.length === 0) {
-        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-sm text-slate-500">Bu fanga hali mavzular qo‘shilmagan.</div>`;
-        return;
-      }
-
-      grid.innerHTML = subjMetas.map((t) => {
+      const activeFilter = state.topicFilter || 'all';
+      const enriched = subjMetas.map((t) => {
         const qc = t.questionCount || 0;
         const mins = Math.round((qc * SEC_PER_QUESTION) / 60);
         const prog = state.progressByTopic[t.id] || { answers: {}, bestScore: 0 };
@@ -2183,7 +2252,48 @@
         const bestPct = qc ? Math.round((bestScore / qc) * 100) : 0;
         const isInProgress = answered > 0 && !prog.finished;
         const isFinished = Boolean(prog.finished) || (!isInProgress && bestScore > 0);
+        const status = isInProgress ? 'in_progress' : (isFinished ? 'completed' : 'not_started');
         const barPct = isInProgress ? (qc ? Math.round((answered / qc) * 100) : 0) : (isFinished ? bestPct : 0);
+        return { t, qc, mins, answered, bestScore, bestPct, isInProgress, isFinished, status, barPct };
+      });
+
+      const counts = {
+        all: enriched.length,
+        in_progress: enriched.filter((x) => x.status === 'in_progress').length,
+        not_started: enriched.filter((x) => x.status === 'not_started').length,
+        completed: enriched.filter((x) => x.status === 'completed').length
+      };
+      document.querySelectorAll('.topic-filter-chip').forEach((chip) => {
+        const key = chip.dataset.topicFilter || 'all';
+        const isAct = key === activeFilter;
+        chip.className = isAct
+          ? 'topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-violet-600 text-white shadow-sm'
+          : 'topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300 hover:border-violet-400/40';
+        const cntEl = chip.querySelector(`[data-tf-count="${key}"]`);
+        if (cntEl) {
+          cntEl.textContent = String(counts[key] ?? 0);
+          cntEl.className = isAct
+            ? 'px-1.5 py-0.5 rounded-md text-[10px] bg-white/20 text-white'
+            : 'px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200/70 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300';
+        }
+      });
+
+      if (subjMetas.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-sm text-slate-500">Bu fanga hali mavzular qo‘shilmagan.</div>`;
+        return;
+      }
+
+      const filtered = activeFilter === 'all' ? enriched : enriched.filter((x) => x.status === activeFilter);
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-2.5">
+            <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Bu holatda mavzular topilmadi.</p>
+            <button type="button" data-reset-topic-filter="1" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-violet-600 hover:bg-violet-700 text-white transition cursor-pointer">Barchasini ko‘rish</button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(({ t, qc, mins, answered, bestScore, bestPct, isInProgress, isFinished, barPct }) => {
 
         return `
           <div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-violet-400 dark:hover:border-violet-600 transition">
@@ -2222,6 +2332,7 @@
     function openSubject(subjectId) {
       stopTimer();
       state.activeSubjectId = subjectId;
+      state.topicFilter = 'all';
       state.view = 'topics';
       const subjObj = (state.subjects || []).find((s) => s.id === subjectId);
       trackEvent('subject_open', { subject_id: subjectId, subject_name: (subjObj?.title || '').slice(0, 60) });
@@ -2463,9 +2574,14 @@
         return state.activeCats.has(q.cat);
       });
 
+      state.quizVisibleIds = visibleIds;
+      if (typeof state.quizFocusIdx !== 'number' || state.quizFocusIdx < 0 || state.quizFocusIdx >= visibleIds.length) {
+        state.quizFocusIdx = 0;
+      }
       if (visibleIds.length === 0) {
         container.innerHTML = '';
         emptyState.classList.remove('hidden');
+        renderQuizNavMap([], prog.answers || {});
         return;
       }
       emptyState.classList.add('hidden');
@@ -2513,7 +2629,7 @@
           </div>` : '';
 
         return `
-          <article class="glass-card rounded-2xl p-5 sm:p-6">
+          <article id="q-card-${idx}" data-q-idx="${idx}" class="quiz-q-card scroll-mt-28 glass-card rounded-2xl p-5 sm:p-6 transition ${idx === state.quizFocusIdx ? 'ring-2 ring-violet-500/45 border-violet-400/60' : ''}">
             <div class="flex items-center justify-between gap-2 mb-3">
               <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Savol #${idx + 1}</span>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(q.catLabel || 'Umumiy')}</span>
@@ -2523,6 +2639,107 @@
             ${expHtml}
           </article>`;
       }).join('');
+      renderQuizNavMap(visibleIds, prog.answers || {});
+    }
+
+    function renderQuizNavMap(visibleIds, ansMap) {
+      const desktopMap = document.getElementById('quiz-desktop-map');
+      const mobileStrip = document.getElementById('quiz-mobile-strip');
+      const mobileWrap = document.getElementById('quiz-mobile-strip-wrap');
+      const mapCard = document.getElementById('quiz-map-card');
+      const total = visibleIds.length;
+      if (!total) {
+        if (mobileWrap) mobileWrap.classList.add('hidden');
+        if (desktopMap) desktopMap.innerHTML = '';
+        if (mobileStrip) mobileStrip.innerHTML = '';
+        return;
+      }
+      if (mobileWrap) mobileWrap.classList.remove('hidden');
+      if (mapCard) mapCard.classList.remove('hidden');
+
+      let cCount = 0, wCount = 0;
+      const pillItems = visibleIds.map((id, idx) => {
+        const st = ansMap[String(id)];
+        const isFocus = idx === state.quizFocusIdx;
+        let cls = 'glass-sub text-slate-700 dark:text-slate-200 hover:border-violet-400/50';
+        if (st) {
+          if (st.isCorrect) {
+            cCount++;
+            cls = 'bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 border border-emerald-400/50';
+          } else {
+            wCount++;
+            cls = 'bg-rose-500/18 text-rose-700 dark:text-rose-300 border border-rose-400/50';
+          }
+        }
+        const focusCls = isFocus ? ' ring-2 ring-violet-500 ring-offset-1 dark:ring-offset-slate-900' : '';
+        return { idx, cls: cls + focusCls };
+      });
+
+      const leftCount = Math.max(0, total - cCount - wCount);
+      const progPill = document.getElementById('qmap-progress-pill');
+      const elC = document.getElementById('qmap-correct');
+      const elW = document.getElementById('qmap-wrong');
+      const elL = document.getElementById('qmap-left');
+      if (progPill) progPill.textContent = `${cCount + wCount}/${total}`;
+      if (elC) elC.textContent = String(cCount);
+      if (elW) elW.textContent = String(wCount);
+      if (elL) elL.textContent = String(leftCount);
+
+      if (desktopMap) {
+        desktopMap.innerHTML = pillItems.map((it) => `
+          <button type="button" data-qjump="${it.idx}" class="h-9 rounded-xl text-xs font-extrabold tabular-nums transition cursor-pointer ${it.cls}">${it.idx + 1}</button>
+        `).join('');
+      }
+      if (mobileStrip) {
+        mobileStrip.innerHTML = pillItems.map((it) => `
+          <button type="button" data-qjump="${it.idx}" class="shrink-0 w-8 h-8 rounded-xl text-xs font-extrabold tabular-nums transition cursor-pointer ${it.cls}">${it.idx + 1}</button>
+        `).join('');
+        const activeChip = mobileStrip.querySelector(`[data-qjump="${state.quizFocusIdx}"]`);
+        if (activeChip) activeChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    function focusQuizQuestion(idx, shouldScroll = true) {
+      const list = state.quizVisibleIds || [];
+      if (!list.length) return;
+      const clamped = Math.max(0, Math.min(list.length - 1, Number(idx) || 0));
+      state.quizFocusIdx = clamped;
+      document.querySelectorAll('.quiz-q-card').forEach((card) => {
+        const isAct = Number(card.dataset.qIdx) === clamped;
+        card.classList.toggle('ring-2', isAct);
+        card.classList.toggle('ring-violet-500/45', isAct);
+        card.classList.toggle('border-violet-400/60', isAct);
+      });
+      document.querySelectorAll('[data-qjump]').forEach((btn) => {
+        const isAct = Number(btn.dataset.qjump) === clamped;
+        btn.classList.toggle('ring-2', isAct);
+        btn.classList.toggle('ring-violet-500', isAct);
+        btn.classList.toggle('ring-offset-1', isAct);
+        btn.classList.toggle('dark:ring-offset-slate-900', isAct);
+      });
+      const targetCard = document.getElementById(`q-card-${clamped}`);
+      if (shouldScroll && targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      const mobileActive = document.querySelector(`#quiz-mobile-strip [data-qjump="${clamped}"]`);
+      if (mobileActive) mobileActive.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+
+    function jumpToNextUnanswered() {
+      const list = state.quizVisibleIds || [];
+      if (!list.length) return;
+      const meta = getActiveTopicMeta();
+      const isSp = Boolean(sp2.sprintSession && sp2.sprintSession.topicId === meta?.id);
+      const ansMap = isSp ? (sp2.sprintSession.answers || {}) : (getTopicProgress(meta?.id).answers || {});
+      const start = ((state.quizFocusIdx ?? -1) + 1) % list.length;
+      for (let step = 0; step < list.length; step++) {
+        const idx = (start + step) % list.length;
+        if (!ansMap[String(list[idx])]) {
+          focusQuizQuestion(idx, true);
+          return;
+        }
+      }
+      focusQuizQuestion(list.length - 1, true);
     }
 
     function renderAll() {
@@ -3353,7 +3570,19 @@
       const btn = e.target.closest('[data-open-subject]');
       if (btn) openSubject(btn.dataset.openSubject);
     });
+    document.getElementById('topics-filter-bar')?.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-topic-filter]');
+      if (!chip) return;
+      state.topicFilter = chip.dataset.topicFilter || 'all';
+      renderTopics();
+    });
     document.getElementById('topics-grid').addEventListener('click', (e) => {
+      const resetBtn = e.target.closest('[data-reset-topic-filter]');
+      if (resetBtn) {
+        state.topicFilter = 'all';
+        renderTopics();
+        return;
+      }
       const btn = e.target.closest('[data-open-quiz]');
       if (btn) openQuizStartModal(btn.dataset.openQuiz);
     });
@@ -3395,6 +3624,11 @@
       renderQuiz();
     });
     document.getElementById('questions-list').addEventListener('click', async (e) => {
+      const cardEl = e.target.closest('.quiz-q-card');
+      if (cardEl && cardEl.dataset.qIdx !== undefined) {
+        const cIdx = Number(cardEl.dataset.qIdx);
+        if (Number.isFinite(cIdx) && cIdx !== state.quizFocusIdx) focusQuizQuestion(cIdx, false);
+      }
       const btn = e.target.closest('.opt-btn');
       if (!btn || btn.disabled) return;
       const qidRaw = btn.dataset.qid; const qid = isNaN(Number(qidRaw)) ? qidRaw : Number(qidRaw);
@@ -3429,6 +3663,50 @@
       const data = state.topicDataCache[state.activeTopicId] || { questions: [] };
       buildOptionOrders(state.activeTopicId, data.questions || [], true);
       renderQuiz();
+    });
+
+    // Phase 3 Focus Mode: Question Map clicks, Mobile Strip clicks, and Keyboard Navigation
+    document.getElementById('quiz-desktop-map')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-qjump]');
+      if (btn) focusQuizQuestion(Number(btn.dataset.qjump), true);
+    });
+    document.getElementById('quiz-mobile-strip')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-qjump]');
+      if (btn) focusQuizQuestion(Number(btn.dataset.qjump), true);
+    });
+    document.getElementById('btn-qmap-next-unanswered')?.addEventListener('click', jumpToNextUnanswered);
+    document.getElementById('btn-qstrip-next')?.addEventListener('click', jumpToNextUnanswered);
+    document.getElementById('btn-qmap-finish')?.addEventListener('click', () => document.getElementById('btn-finish-quiz')?.click());
+
+    document.addEventListener('keydown', (e) => {
+      if (state.view !== 'quiz') return;
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
+      const anyModalOpen = ['quiz-start-modal', 'quiz-finish-modal', 'glossary-modal', 'coffee-modal', 'auth-modal', 'edit-profile-modal', 'support-modal', 'onboarding-modal'].some((id) => {
+        const m = document.getElementById(id);
+        return m && !m.classList.contains('hidden');
+      });
+      if (anyModalOpen) return;
+
+      const list = state.quizVisibleIds || [];
+      if (!list.length) return;
+      const key = e.key;
+      if (key === 'ArrowDown' || key === 'ArrowRight' || key === 'j' || key === 'J') {
+        e.preventDefault();
+        focusQuizQuestion((state.quizFocusIdx || 0) + 1, true);
+      } else if (key === 'ArrowUp' || key === 'ArrowLeft' || key === 'k' || key === 'K') {
+        e.preventDefault();
+        focusQuizQuestion((state.quizFocusIdx || 0) - 1, true);
+      } else if (['1', '2', '3', '4', 'a', 'b', 'c', 'd', 'A', 'B', 'C', 'D'].includes(key)) {
+        const mapIdx = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 }[key.toLowerCase()];
+        const card = document.getElementById(`q-card-${state.quizFocusIdx || 0}`);
+        const optBtns = card ? card.querySelectorAll('.opt-btn') : [];
+        const targetBtn = optBtns[mapIdx];
+        if (targetBtn && !targetBtn.disabled) {
+          e.preventDefault();
+          targetBtn.click();
+        }
+      }
     });
 
     async function finishActiveQuiz() {
@@ -4814,7 +5092,7 @@
         const subj = state.subjects.find((s) => s.id === meta.subjectId);
         const total = Number(meta.questionCount || answeredCount || 1);
         const inProgress = answeredCount < total && !prog.finished;
-        const ts = Number(prog.updatedAt || prog.deadlineAt || 0);
+        const ts = typeof prog.updatedAt === 'number' ? prog.updatedAt : (Date.parse(prog.updatedAt || '') || Number(prog.deadlineAt || 0));
         candidates.push({ topicId, meta, subj, answeredCount, total, inProgress, ts });
       }
       if (!candidates.length) {
@@ -4961,7 +5239,7 @@
           const subj = state.subjects.find((s) => s.id === meta.subjectId);
           const correct = ansVals.filter((x) => x && x.isCorrect).length;
           const total = Number(meta.questionCount || ansVals.length || 1);
-          const ts = Number(prog.updatedAt || prog.deadlineAt || 0);
+          const ts = typeof prog.updatedAt === 'number' ? prog.updatedAt : (Date.parse(prog.updatedAt || '') || Number(prog.deadlineAt || 0));
           items.push({ topicId, meta, subj, answered: ansVals.length, correct, total, ts });
         }
         items.sort((a, b) => b.ts - a.ts);
@@ -5418,18 +5696,18 @@
       const positiveRows = rows.filter((r) => getScoreVal(r) > 0);
       if (positiveRows.length >= 1) {
         podiumEl.classList.remove('hidden');
-        podiumEl.className = 'grid grid-cols-3 gap-2.5 sm:gap-4 items-end pt-2';
+        podiumEl.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 items-end pt-2';
         const slots = [
-          { idx: 1, h: 'pt-4 pb-3 border-slate-300/70 dark:border-slate-700', size: 82, glow: 'drop-shadow(0 10px 22px rgba(148,163,184,0.55))', emptyLbl: '2-o‘rin bo‘sh' },
-          { idx: 0, h: 'pt-5 pb-4 border-amber-400/85 dark:border-amber-500/85 shadow-xl shadow-amber-500/15', size: 108, glow: 'drop-shadow(0 12px 28px rgba(245,196,81,0.68))', emptyLbl: '1-o‘rin' },
-          { idx: 2, h: 'pt-3.5 pb-2.5 border-orange-300/70 dark:border-orange-800/70', size: 74, glow: 'drop-shadow(0 10px 20px rgba(234,140,85,0.52))', emptyLbl: '3-o‘rin bo‘sh' }
+          { idx: 1, orderCls: 'order-2 sm:order-1', h: 'pt-4 pb-3 border-slate-300/70 dark:border-slate-700', size: 82, glow: 'drop-shadow(0 10px 22px rgba(148,163,184,0.55))', emptyLbl: '2-o‘rin bo‘sh' },
+          { idx: 0, orderCls: 'order-1 sm:order-2 col-span-2 sm:col-span-1', h: 'pt-5 pb-4 border-amber-400/85 dark:border-amber-500/85 shadow-xl shadow-amber-500/15', size: 108, glow: 'drop-shadow(0 12px 28px rgba(245,196,81,0.68))', emptyLbl: '1-o‘rin' },
+          { idx: 2, orderCls: 'order-3 sm:order-3', h: 'pt-3.5 pb-2.5 border-orange-300/70 dark:border-orange-800/70', size: 74, glow: 'drop-shadow(0 10px 20px rgba(234,140,85,0.52))', emptyLbl: '3-o‘rin bo‘sh' }
         ];
         podiumEl.innerHTML = slots.map((sl) => {
           const r = positiveRows[sl.idx];
           const rewardSvg = getCategoryRewardSvg(sl.idx, sl.size);
           if (!r) {
             return `
-              <div class="flex flex-col items-center">
+              <div class="${sl.orderCls} flex flex-col items-center">
                 <div class="mb-2 grayscale opacity-40">${rewardSvg}</div>
                 <div class="w-full glass-card rounded-2xl border border-dashed border-slate-300/50 dark:border-slate-800 ${sl.h} px-2.5 text-center opacity-55">
                   <div class="w-10 h-10 rounded-full border border-dashed border-slate-400/50 mx-auto flex items-center justify-center text-xs font-bold text-slate-400">#${sl.idx + 1}</div>
@@ -5440,7 +5718,7 @@
           const avHtml = renderAvatar(r, sl.idx === 0 ? 'w-12 h-12 text-sm mx-auto' : 'w-10 h-10 text-xs mx-auto');
           const subTag = sp2.lbTab === 'users' ? (r.group_code || '') : `${r.active_users || 0} ${isAllTime ? 'talaba' : 'faol'}`;
           return `
-            <div class="flex flex-col items-center">
+            <div class="${sl.orderCls} flex flex-col items-center">
               <div class="mb-2 ${sl.idx === 0 ? 'sp-trophy-float' : ''}" style="filter:${sl.glow}">${rewardSvg}</div>
               <div class="w-full glass-card rounded-2xl border ${sl.h} px-2.5 text-center">
                 <div class="flex justify-center">${avHtml}</div>
@@ -5961,6 +6239,18 @@
       $('btn-open-brain-games')?.addEventListener('click', () => { state.view = 'brain-games'; trackEvent('brain_hub_open'); renderAll(); });
       $('btn-brain-back-home')?.addEventListener('click', () => { stopTimer(); state.view = 'subjects'; renderAll(); });
       $('btn-brain-back-hub')?.addEventListener('click', backToHub);
+      $('btn-brain-random')?.addEventListener('click', async () => {
+        await ensureRegistry();
+        if (!GAME_REGISTRY.length) return;
+        const pool = GAME_REGISTRY.length > 1 && bg.activeGameId
+          ? GAME_REGISTRY.filter((g) => g.id !== bg.activeGameId)
+          : GAME_REGISTRY;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pick) {
+          trackEvent('brain_random_click', { game_id: pick.id });
+          openGame(pick.id);
+        }
+      });
       $('btn-brain-open-lb')?.addEventListener('click', () => {
         stopTimer();
         sp2.lbMode = 'brain';
