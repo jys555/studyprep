@@ -12,7 +12,10 @@
     tailwind.config = { darkMode: 'class' };
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0');
+    .font-mono-num { font-family: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; display: inline-flex; align-items: center; justify-content: center; line-height: 1; user-select: none; }
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .fade-in { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -431,93 +434,142 @@
       <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">Ma’lumotlar yuklanmoqda...</p>
     </div>
 
-    <!-- Auth Required Gate (No Guest Mode) -->
-    <section id="view-auth-gate" class="hidden fade-in py-10">
-      <div class="max-w-md mx-auto glass-card rounded-2xl p-6 sm:p-8 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-violet-100 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center mx-auto mb-4">
-          <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+    <!-- Auth Required Gate (Stitch Split-Screen Glass Architecture) -->
+    <section id="view-auth-gate" class="hidden fade-in py-8 sm:py-14">
+      <div class="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+        <div class="rounded-3xl bg-gradient-to-br from-[#630ED4] to-[#4B41E1] text-white p-7 sm:p-8 flex flex-col justify-between gap-6 shadow-xl shadow-violet-600/20">
+          <div class="flex items-center gap-3">
+            <img src="/logo.png" alt="StudyPrep" class="w-10 h-10 rounded-xl bg-white/15 p-1 object-cover shrink-0" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><span style="display:none" class="w-10 h-10 rounded-xl bg-white text-[#630ED4] items-center justify-center font-extrabold text-sm shrink-0">SP</span>
+            <span class="font-extrabold text-lg tracking-tight">StudyPrep</span>
+          </div>
+          <div class="space-y-2.5">
+            <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight">Imtihonlarga aqlli tayyorgarlik</h1>
+            <p class="text-sm text-white/85 leading-relaxed">Fanlar bo‘yicha mavzuli testlar, tezkor izohlar, Brain Games va talabalar reytingi bitta oynada.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full bg-white text-[#630ED4] text-xs font-extrabold">Cyber University</span>
+            <span class="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold backdrop-blur">Bepul &amp; reklamasiz</span>
+          </div>
         </div>
-        <h1 class="text-xl font-extrabold text-slate-900 dark:text-white">StudyPrep portaliga xush kelibsiz!</h1>
-  
-        <button id="btn-gate-signin" type="button" class="mt-5 w-full py-2.5 rounded-xl text-sm font-bold bg-violet-600 hover:bg-violet-700 text-white transition shadow-sm">
-          Kirish / Ro‘yxatdan o‘tish
-        </button>
+        <div class="glass-card rounded-3xl p-7 sm:p-8 flex flex-col justify-center text-center md:text-left">
+          <div class="w-12 h-12 rounded-2xl bg-violet-500/15 text-violet-600 dark:text-violet-300 flex items-center justify-center mx-auto md:mx-0 mb-4">
+            <span class="material-symbols-outlined text-2xl">lock_open</span>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Platformaga kirish</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Google yoki Email hisobingiz orqali kiring — barcha natijalar, streak va kuboklaringiz saqlanib boradi.</p>
+          <button id="btn-gate-signin" type="button" class="mt-6 w-full py-3 rounded-xl text-sm font-extrabold bg-[#630ED4] hover:bg-violet-700 text-white transition shadow-md shadow-violet-600/25 cursor-pointer">
+            Kirish / Ro‘yxatdan o‘tish
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- VIEW 1: SUBJECTS HOME (Architect Minimalist Layout) -->
-    <section id="view-subjects" class="hidden fade-in space-y-5">
-      <!-- Clean Page Top Bar: Search Left + Streak Right -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="relative flex-1 min-w-[220px] max-w-md">
-          <svg class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
-          <input id="hub-search-input" type="search" autocomplete="off" placeholder="Fan yoki mavzu qidirish..." class="w-full pl-10 pr-9 py-2.5 rounded-xl glass-sub text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition">
-          <button id="hub-search-clear" type="button" aria-label="Tozalash" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <div id="hub-streak-pill" title="Kunlik seriya" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl glass-sub text-slate-400 dark:text-slate-500 text-xs sm:text-sm font-extrabold transition-all tabular-nums">
-            <span id="hub-streak-icon" class="text-sm leading-none grayscale opacity-60 transition-all">🔥</span><span id="hub-streak-days">0</span><span class="hidden sm:inline text-xs font-bold opacity-75">kun</span>
+    <!-- VIEW 1: SUBJECTS HOME (Exact Stitch subjects_home_desktop / mobile layout) -->
+    <section id="view-subjects" class="hidden fade-in space-y-6">
+      <!-- Contextual Top Bar: Greeting Left + Search Right -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/70 dark:border-white/10">
+        <h1 id="hub-greeting" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">Salom, Talaba</h1>
+        <div class="flex items-center gap-2.5 flex-1 sm:flex-initial justify-end">
+          <div class="relative flex-1 sm:w-64 md:w-72">
+            <span class="material-symbols-outlined text-[18px] text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+            <input id="hub-search-input" type="search" autocomplete="off" placeholder="Fan yoki mavzu qidirish..." class="w-full pl-9 pr-8 py-2 rounded-xl glass-sub text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition">
+            <button id="hub-search-clear" type="button" aria-label="Tozalash" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition">
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
           </div>
-          <!-- Kept hidden for backward JS compatibility; navigation is in Sidebar & Bottom Bar -->
           <button id="btn-open-brain-games" type="button" class="hidden" aria-hidden="true"></button>
         </div>
       </div>
 
-      <!-- Mobile-only Community & Coffee Micro-Bar (on Desktop these live cleanly in the Sidebar bottom) -->
-      <div class="flex lg:hidden flex-wrap items-center justify-between gap-2">
+      <!-- Mobile-only Community & Coffee Micro-Bar -->
+      <div class="flex lg:hidden flex-wrap items-center justify-between gap-2 -mt-2">
         <div id="hub-social-proof" class="hidden inline-flex items-center gap-2 px-3 py-1 rounded-full glass-sub border border-violet-400/20 text-[11px] font-bold text-slate-600 dark:text-slate-300"></div>
-        <button id="btn-open-coffee-home" type="button" class="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-violet-600/15 to-indigo-600/15 hover:from-violet-600/25 hover:to-indigo-600/25 border border-violet-400/35 text-[11px] font-extrabold text-violet-700 dark:text-violet-300 transition cursor-pointer">
+        <button id="btn-open-coffee-home" type="button" class="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-violet-600/15 to-indigo-600/15 border border-violet-400/35 text-[11px] font-extrabold text-violet-700 dark:text-violet-300 transition cursor-pointer">
           <span>☕</span><span>Share a cup of COFFEE!</span>
         </button>
       </div>
 
-      <!-- Continue Learning Hero Card (shown when user has started at least 1 topic) -->
-      <div id="hub-continue-card" class="hidden glass-card rounded-2xl p-4 sm:p-5 border border-violet-400/35 dark:border-violet-500/35 bg-gradient-to-br from-violet-600/12 via-indigo-600/5 to-transparent"></div>
+      <!-- Action-First Hero Row: 7-col Violet Gradient Continue Card + 5-col 3 Stacked Stat Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div id="hub-continue-card" class="lg:col-span-7 rounded-3xl bg-gradient-to-br from-[#630ED4] to-[#4B41E1] text-white p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-lg shadow-violet-600/20"></div>
 
-      <!-- 3 Minimalist Stat Tiles (Architect Spec) -->
-      <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
-        <div class="glass-card rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5">
-          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Fanlar</div>
-          <div id="hub-stat-subjects" class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5 tabular-nums">0</div>
-        </div>
-        <div class="glass-card rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5">
-          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">O‘zlashtirish</div>
-          <div id="hub-stat-mastery" class="text-lg sm:text-2xl font-extrabold text-violet-600 dark:text-violet-300 mt-0.5 tabular-nums">0%</div>
-        </div>
-        <div class="glass-card rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5">
-          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Jami savollar</div>
-          <div id="hub-stat-questions" class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5 tabular-nums">0</div>
+        <!-- 3 Glanceable Horizontal Stat Cards (stacked on desktop, 3-col on mobile) -->
+        <div class="lg:col-span-5 grid grid-cols-3 lg:grid-cols-1 gap-2.5 sm:gap-3">
+          <div class="glass-card rounded-2xl p-3.5 sm:px-4 sm:py-3.5 flex flex-col lg:flex-row items-center lg:justify-between gap-1.5 lg:gap-3 text-center lg:text-left">
+            <div class="flex items-center gap-3">
+              <div class="hidden lg:flex w-9 h-9 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-300 items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">menu_book</span>
+              </div>
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Faol fanlar</span>
+            </div>
+            <span class="font-mono-num text-base sm:text-lg font-extrabold text-slate-900 dark:text-white"><span id="hub-stat-subjects">0</span><span class="text-xs font-bold opacity-75 ml-0.5">ta</span></span>
+          </div>
+
+          <div class="glass-card rounded-2xl p-3.5 sm:px-4 sm:py-3.5 flex flex-col lg:flex-row items-center lg:justify-between gap-1.5 lg:gap-3 text-center lg:text-left">
+            <div class="flex items-center gap-3">
+              <div class="hidden lg:flex w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">analytics</span>
+              </div>
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">O‘zlashtirish</span>
+            </div>
+            <span id="hub-stat-mastery" class="font-mono-num text-base sm:text-lg font-extrabold text-violet-600 dark:text-violet-300">0%</span>
+          </div>
+
+          <div id="hub-streak-pill" title="Kunlik streak" class="glass-card rounded-2xl p-3.5 sm:px-4 sm:py-3.5 flex flex-col lg:flex-row items-center lg:justify-between gap-1.5 lg:gap-3 text-center lg:text-left transition-all">
+            <div class="flex items-center gap-3">
+              <div class="hidden lg:flex w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 items-center justify-center shrink-0">
+                <span id="hub-streak-icon" class="material-symbols-outlined text-[20px] grayscale opacity-60 transition-all">local_fire_department</span>
+              </div>
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Kunlik streak</span>
+            </div>
+            <span class="font-mono-num text-base sm:text-lg font-extrabold text-slate-900 dark:text-white"><span id="hub-streak-days">0</span><span class="text-xs font-bold opacity-75 ml-0.5">kun</span></span>
+          </div>
+          <span id="hub-stat-questions" class="hidden">0</span>
         </div>
       </div>
 
       <!-- Section Header + Segmented Scope Tabs -->
-      <div class="flex items-center justify-between gap-3 pt-1">
-        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Fanlar</h1>
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Semestr fanlari</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Imtihon va oraliq nazorat testlari</p>
+        </div>
         <div class="inline-flex p-1 rounded-xl glass-sub shrink-0">
-          <button type="button" data-subj-scope="mine" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-sm transition">Fanlarim</button>
-          <button type="button" data-subj-scope="all" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">Barchasi</button>
+          <button type="button" data-subj-scope="mine" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#630ED4] text-white shadow-sm transition cursor-pointer">Fanlarim</button>
+          <button type="button" data-subj-scope="all" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition cursor-pointer">Barchasi</button>
         </div>
       </div>
 
       <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- VIEW 2: TOPICS OF SELECTED SUBJECT (Architect Breadcrumb Header) -->
-    <section id="view-topics" class="hidden fade-in space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-            <button type="button" data-nav-view="subjects" class="hover:text-violet-600 dark:hover:text-violet-300 transition cursor-pointer">Fanlar</button>
-            <span class="opacity-50">/</span>
-            <span id="subj-badge" class="text-violet-600 dark:text-violet-300 font-bold"></span>
+    <!-- VIEW 2: TOPICS OF SELECTED SUBJECT (Exact Stitch topics_list_desktop layout) -->
+    <section id="view-topics" class="hidden fade-in space-y-5">
+      <!-- Breadcrumb Top Bar -->
+      <div class="flex items-center gap-2.5 pb-3 border-b border-slate-200/70 dark:border-white/10">
+        <button type="button" data-nav-view="subjects" class="glass-icon-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-violet-400/50 transition shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          <span>Fanlar</span>
+        </button>
+        <span class="text-slate-400 dark:text-slate-600">/</span>
+        <span id="subj-crumb-title" class="text-sm font-extrabold text-slate-900 dark:text-white truncate"></span>
+      </div>
+
+      <!-- Subject Hero Banner -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0 flex-1 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="subj-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-400/30 shrink-0"></span>
+            <span id="subj-hero-meta" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
           </div>
-          <h1 id="subj-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white truncate"></h1>
+          <h1 id="subj-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate"></h1>
+          <div class="w-full max-w-sm h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden pt-0">
+            <div id="subj-hero-bar" class="h-full rounded-full bg-gradient-to-r from-[#630ED4] to-[#4B41E1] transition-all duration-300" style="width: 0%"></div>
+          </div>
         </div>
-        <button id="btn-open-mix" type="button" class="hidden shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/12 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400/35 transition cursor-pointer">
-          Mavzularni aralashtirish
+        <button id="btn-open-mix" type="button" class="hidden shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#4B41E1] hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/25 transition cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">shuffle</span>
+          <span>Aralash test boshlash</span>
         </button>
       </div>
       <!-- Topics Status Filter Chips (Phase 2) -->
@@ -693,9 +745,9 @@
 
       <!-- Single Compact Filter Row: Testlar/Brain Left, Scope + Period Right -->
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="inline-flex p-1 rounded-xl glass-sub">
-          <button type="button" data-lb-mode="tests" class="lb-mode-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-violet-600 text-white shadow-sm transition cursor-pointer">📚 Testlar</button>
-          <button type="button" data-lb-mode="brain" class="lb-mode-btn px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 transition cursor-pointer">🧠 Brain</button>
+        <div class="inline-flex p-1 rounded-xl glass-sub shrink-0">
+          <button type="button" data-lb-mode="tests" class="lb-mode-btn inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#630ED4] text-white shadow-sm transition cursor-pointer"><span class="material-symbols-outlined text-[15px]">menu_book</span><span>Testlar</span></button>
+          <button type="button" data-lb-mode="brain" class="lb-mode-btn inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 transition cursor-pointer"><span class="material-symbols-outlined text-[15px]">psychology</span><span>Brain</span></button>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex p-1 rounded-xl glass-sub">
@@ -1220,48 +1272,50 @@
 
     <!-- VIEW 7: DEDICATED NATIJALARIM & PROFIL (Architect Minimalist Layout) -->
     <section id="view-profile" class="hidden fade-in space-y-4">
-      <div class="flex items-center justify-between gap-3">
-        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Natijalarim</h1>
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200/70 dark:border-white/10">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Natijalarim va Profil</h1>
+        <button id="prof-btn-edit-top" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold glass-icon-btn text-slate-700 dark:text-slate-200 hover:border-violet-400/50 transition cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">edit</span>
+          <span>Tahrirlash</span>
+        </button>
       </div>
-      <!-- Profile Hero Card -->
-      <div class="glass-card rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-          <div id="prof-avatar-slot" class="shrink-0"></div>
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 id="prof-name" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white truncate">Talaba</h1>
-              <span id="prof-rank-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-400/35">Cyber Talaba</span>
-            </div>
-            <p id="prof-meta-line" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1 truncate"></p>
-            <div class="mt-3 max-w-md">
-              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-                <span>Unvon darajasi</span>
-                <span id="prof-rank-progress-text">0 / 100</span>
+      <!-- Profile Hero Card (Exact Stitch profile_stats_desktop layout with inline 3 stat boxes) -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="flex items-center gap-4 min-w-0">
+            <div id="prof-avatar-slot" class="shrink-0"></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="prof-name" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white truncate">Talaba</h2>
+                <span id="prof-rank-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-400/35">Cyber Talaba</span>
               </div>
-              <div class="w-full h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
-                <div id="prof-rank-progress-bar" class="h-full rounded-full bg-gradient-to-r from-violet-600 to-indigo-500 transition-all duration-300" style="width: 0%"></div>
+              <p id="prof-meta-line" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate"></p>
+              <div class="mt-2.5 max-w-xs">
+                <div class="flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                  <span>Unvon darajasi</span>
+                  <span id="prof-rank-progress-text" class="font-mono-num">0 / 100</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+                  <div id="prof-rank-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#630ED4] to-[#4B41E1] transition-all duration-300" style="width: 0%"></div>
+                </div>
               </div>
             </div>
           </div>
-          <button id="prof-btn-edit-top" type="button" class="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold glass-icon-btn text-slate-700 dark:text-slate-200 hover:border-violet-400/50 transition">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-            <span>Tahrirlash</span>
-          </button>
-        </div>
 
-        <!-- 3 Stat Tiles -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-5 pt-4 border-t border-slate-200/70 dark:border-white/10">
-          <div class="glass-sub rounded-xl p-3 text-center">
-            <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Umumiy ball</div>
-            <div id="prof-stat-points" class="text-lg sm:text-xl font-extrabold text-violet-700 dark:text-violet-300 mt-0.5 tabular-nums">0</div>
-          </div>
-          <div class="glass-sub rounded-xl p-3 text-center">
-            <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Streak</div>
-            <div id="prof-stat-streak" class="text-lg sm:text-xl font-extrabold text-amber-600 dark:text-amber-300 mt-0.5 tabular-nums">0 kun</div>
-          </div>
-          <div class="glass-sub rounded-xl p-3 text-center">
-            <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Aniqlik</div>
-            <div id="prof-stat-accuracy" class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">0%</div>
+          <!-- 3 Inline Square Stat Boxes (Stitch style) -->
+          <div class="grid grid-cols-3 gap-2.5 shrink-0">
+            <div class="glass-sub rounded-2xl px-3.5 py-2.5 text-center min-w-[88px]">
+              <div id="prof-stat-points" class="font-mono-num text-base sm:text-lg font-extrabold text-violet-600 dark:text-violet-300">0</div>
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Umumiy ball</div>
+            </div>
+            <div class="glass-sub rounded-2xl px-3.5 py-2.5 text-center min-w-[88px]">
+              <div id="prof-stat-streak" class="font-mono-num text-base sm:text-lg font-extrabold text-amber-600 dark:text-amber-300">0 kun</div>
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Streak</div>
+            </div>
+            <div class="glass-sub rounded-2xl px-3.5 py-2.5 text-center min-w-[88px]">
+              <div id="prof-stat-accuracy" class="font-mono-num text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400">0%</div>
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Aniqlik</div>
+            </div>
           </div>
         </div>
       </div>
@@ -2279,6 +2333,8 @@
       if (!subj) return;
       document.getElementById('subj-badge').textContent = subj.code || 'Fan';
       document.getElementById('subj-title').textContent = subj.title;
+      const crumbEl = document.getElementById('subj-crumb-title');
+      if (crumbEl) crumbEl.textContent = subj.title;
 
       const subjMetas = state.topicMetas.filter((t) => t.subjectId === subj.id);
       const mixBtn = document.getElementById('btn-open-mix');
@@ -2301,6 +2357,14 @@
         const barPct = isInProgress ? (qc ? Math.round((answered / qc) * 100) : 0) : (isFinished ? bestPct : 0);
         return { t, qc, mins, answered, bestScore, bestPct, isInProgress, isFinished, status, barPct };
       });
+
+      const totalSubjQ = enriched.reduce((a, x) => a + x.qc, 0);
+      const totalSubjAns = enriched.reduce((a, x) => a + x.answered, 0);
+      const subjPct = totalSubjQ ? Math.round((totalSubjAns / totalSubjQ) * 100) : 0;
+      const heroMeta = document.getElementById('subj-hero-meta');
+      const heroBar = document.getElementById('subj-hero-bar');
+      if (heroMeta) heroMeta.textContent = `${enriched.length} mavzu · ${totalSubjQ} savol · ${subjPct}% bajarildi`;
+      if (heroBar) heroBar.style.width = `${subjPct}%`;
 
       const counts = {
         all: enriched.length,
@@ -2631,59 +2695,75 @@
       }
       emptyState.classList.add('hidden');
       const letters = ['A', 'B', 'C', 'D'];
-      container.innerHTML = visibleIds.map((id, idx) => {
-        const q = qMap.get(String(id));
-        const st = prog.answers[String(id)];
-        const isAnswered = Boolean(st);
+      const idx = state.quizFocusIdx;
+      const id = visibleIds[idx];
+      const q = qMap.get(String(id));
+      const st = prog.answers[String(id)];
+      const isAnswered = Boolean(st);
 
-        const optPerm = (state.optionOrders[meta.id] && state.optionOrders[meta.id][String(q.id)]) || q.opts.map((_, i) => i);
-        const correctDispIdx = optPerm.indexOf(q.ans);
+      const optPerm = (state.optionOrders[meta.id] && state.optionOrders[meta.id][String(q.id)]) || q.opts.map((_, i) => i);
+      const correctDispIdx = optPerm.indexOf(q.ans);
 
-        const optsHtml = optPerm.map((origIdx, dispIdx) => {
-          const optText = formatQuizText(q.opts[origIdx]);
-          let btnCls = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-violet-300 dark:hover:border-violet-600 text-slate-800 dark:text-slate-200';
-          let badgeCls = 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+      const optsHtml = optPerm.map((origIdx, dispIdx) => {
+        const optText = formatQuizText(q.opts[origIdx]);
+        let btnCls = 'glass-sub hover:border-violet-400/70 text-slate-800 dark:text-slate-100';
+        let badgeCls = 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200';
 
-          if (isAnswered) {
-            if (origIdx === q.ans) {
-              btnCls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-semibold';
-              badgeCls = 'bg-emerald-600 text-white';
-            } else if (origIdx === st.selected) {
-              btnCls = 'border-rose-400 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200';
-              badgeCls = 'bg-rose-600 text-white';
-            } else {
-              btnCls = 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500';
-              badgeCls = 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-500';
-            }
+        if (isAnswered) {
+          if (origIdx === q.ans) {
+            btnCls = 'border-emerald-500 bg-emerald-500/12 text-emerald-900 dark:text-emerald-200 font-semibold';
+            badgeCls = 'bg-emerald-600 text-white';
+          } else if (origIdx === st.selected) {
+            btnCls = 'border-rose-500 bg-rose-500/12 text-rose-900 dark:text-rose-200';
+            badgeCls = 'bg-rose-600 text-white';
+          } else {
+            btnCls = 'border-slate-200/60 dark:border-slate-800 bg-slate-100/40 dark:bg-slate-900/40 text-slate-400 dark:text-slate-500 opacity-75';
+            badgeCls = 'bg-slate-200/70 dark:bg-slate-800 text-slate-400 dark:text-slate-500';
           }
-
-          return `
-            <button type="button" data-qid="${escapeHtml(q.id)}" data-oidx="${origIdx}" ${isAnswered ? 'disabled' : ''}
-              class="opt-btn w-full text-left px-4 py-3 rounded-xl border text-sm flex items-start gap-3 transition ${btnCls}">
-              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${badgeCls}">${letters[dispIdx]}</span>
-              <span class="leading-relaxed">${optText}</span>
-            </button>`;
-        }).join('');
-
-        const expHtml = isAnswered ? `
-          <div class="mt-4 p-4 rounded-xl border fade-in ${st.isCorrect ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'}">
-            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wide mb-1 ${st.isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-800 dark:text-amber-400'}">
-              ${st.isCorrect ? '✓ To‘g‘ri javob!' : '✕ Noto‘g‘ri. To‘g‘ri javob: ' + letters[correctDispIdx >= 0 ? correctDispIdx : q.ans]}
-            </div>
-            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${formatQuizText(q.exp)}</p>
-          </div>` : '';
+        }
 
         return `
-          <article id="q-card-${idx}" data-q-idx="${idx}" class="quiz-q-card scroll-mt-28 glass-card rounded-2xl p-5 sm:p-6 transition ${idx === state.quizFocusIdx ? 'ring-2 ring-violet-500/45 border-violet-400/60' : ''}">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Savol #${idx + 1}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(q.catLabel || 'Umumiy')}</span>
-            </div>
-            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug mb-4">${formatQuizText(q.q)}</h3>
-            <div class="space-y-2.5">${optsHtml}</div>
-            ${expHtml}
-          </article>`;
+          <button type="button" data-qid="${escapeHtml(q.id)}" data-oidx="${origIdx}" ${isAnswered ? 'disabled' : ''}
+            class="opt-btn w-full text-left px-4 py-3.5 rounded-2xl border text-sm flex items-start gap-3 transition cursor-pointer ${btnCls}">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${badgeCls}">${letters[dispIdx]}</span>
+            <span class="leading-relaxed flex-1">${optText}</span>
+          </button>`;
       }).join('');
+
+      const expHtml = isAnswered ? `
+        <div class="mt-5 p-4 rounded-2xl border fade-in ${st.isCorrect ? 'bg-emerald-500/10 border-emerald-500/35' : 'bg-amber-500/10 border-amber-500/35'}">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide mb-1 ${st.isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}">
+            <span class="material-symbols-outlined text-[16px]">${st.isCorrect ? 'check_circle' : 'lightbulb'}</span>
+            <span>${st.isCorrect ? 'To‘g‘ri javob!' : 'Izoh · To‘g‘ri javob: ' + letters[correctDispIdx >= 0 ? correctDispIdx : q.ans]}</span>
+          </div>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${formatQuizText(q.exp)}</p>
+        </div>` : '';
+
+      const isFirst = idx <= 0;
+      const isLast = idx >= visibleIds.length - 1;
+      container.innerHTML = `
+        <article id="q-card-${idx}" data-q-idx="${idx}" class="quiz-q-card glass-card rounded-3xl p-5 sm:p-7 fade-in">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-400/30 font-mono-num text-xs font-extrabold">Savol #${idx + 1}</span>
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${visibleIds.length} tadan</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold glass-sub text-slate-600 dark:text-slate-300">${escapeHtml(q.catLabel || 'Umumiy')}</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug mb-5">${formatQuizText(q.q)}</h3>
+          <div class="space-y-3">${optsHtml}</div>
+          ${expHtml}
+          <div class="mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-3">
+            <button type="button" data-qstep="-1" ${isFirst ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold glass-sub text-slate-700 dark:text-slate-200 disabled:opacity-40 hover:border-violet-400/50 transition cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+              <span>Oldingi</span>
+            </button>
+            <button type="button" data-qstep="1" ${isLast ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#630ED4] hover:bg-violet-700 text-white disabled:opacity-40 shadow-sm shadow-violet-600/25 transition cursor-pointer">
+              <span>Keyingi savol</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </button>
+          </div>
+        </article>`;
       renderQuizNavMap(visibleIds, prog.answers || {});
     }
 
@@ -2749,25 +2829,8 @@
       if (!list.length) return;
       const clamped = Math.max(0, Math.min(list.length - 1, Number(idx) || 0));
       state.quizFocusIdx = clamped;
-      document.querySelectorAll('.quiz-q-card').forEach((card) => {
-        const isAct = Number(card.dataset.qIdx) === clamped;
-        card.classList.toggle('ring-2', isAct);
-        card.classList.toggle('ring-violet-500/45', isAct);
-        card.classList.toggle('border-violet-400/60', isAct);
-      });
-      document.querySelectorAll('[data-qjump]').forEach((btn) => {
-        const isAct = Number(btn.dataset.qjump) === clamped;
-        btn.classList.toggle('ring-2', isAct);
-        btn.classList.toggle('ring-violet-500', isAct);
-        btn.classList.toggle('ring-offset-1', isAct);
-        btn.classList.toggle('dark:ring-offset-slate-900', isAct);
-      });
-      const targetCard = document.getElementById(`q-card-${clamped}`);
-      if (shouldScroll && targetCard) {
-        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      const mobileActive = document.querySelector(`#quiz-mobile-strip [data-qjump="${clamped}"]`);
-      if (mobileActive) mobileActive.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      renderQuiz();
+      if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function jumpToNextUnanswered() {
@@ -3669,10 +3732,10 @@
       renderQuiz();
     });
     document.getElementById('questions-list').addEventListener('click', async (e) => {
-      const cardEl = e.target.closest('.quiz-q-card');
-      if (cardEl && cardEl.dataset.qIdx !== undefined) {
-        const cIdx = Number(cardEl.dataset.qIdx);
-        if (Number.isFinite(cIdx) && cIdx !== state.quizFocusIdx) focusQuizQuestion(cIdx, false);
+      const stepBtn = e.target.closest('[data-qstep]');
+      if (stepBtn && !stepBtn.disabled) {
+        focusQuizQuestion((state.quizFocusIdx || 0) + Number(stepBtn.dataset.qstep), true);
+        return;
       }
       const btn = e.target.closest('.opt-btn');
       if (!btn || btn.disabled) return;
@@ -4728,8 +4791,8 @@
       if (streakEl) streakEl.textContent = effectiveStreak;
       if (pillEl) {
         pillEl.className = lit
-          ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-400/60 text-xs sm:text-sm font-extrabold shadow-sm shadow-amber-500/15 transition-all tabular-nums'
-          : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl glass-sub text-slate-400 dark:text-slate-500 text-xs sm:text-sm font-extrabold transition-all tabular-nums';
+          ? 'glass-card rounded-2xl p-3.5 sm:px-4 sm:py-3.5 flex flex-col lg:flex-row items-center lg:justify-between gap-1.5 lg:gap-3 text-center lg:text-left border-amber-400/60 shadow-sm shadow-amber-500/15 transition-all'
+          : 'glass-card rounded-2xl p-3.5 sm:px-4 sm:py-3.5 flex flex-col lg:flex-row items-center lg:justify-between gap-1.5 lg:gap-3 text-center lg:text-left transition-all';
         pillEl.title = lit ? `Streak yonmoqda (${todaySessions})` : 'Bugun hali sessiya ishlanmagan';
       }
       if (iconEl) {
@@ -5150,9 +5213,30 @@
         const ts = typeof prog.updatedAt === 'number' ? prog.updatedAt : (Date.parse(prog.updatedAt || '') || Number(prog.deadlineAt || 0));
         candidates.push({ topicId, meta, subj, answeredCount, total, inProgress, ts });
       }
+      const greetEl = document.getElementById('hub-greeting');
+      if (greetEl && state.user) {
+        const firstName = String(state.user.name || 'Talaba').trim().split(/\s+/)[0] || 'Talaba';
+        greetEl.textContent = `Salom, ${firstName}`;
+      }
       if (!candidates.length) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
+        const firstSubj = state.subjects[0];
+        box.innerHTML = `
+          <div class="flex items-start justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-white/80">BUGUNGI TAYYORGARLIK</span>
+              <h2 class="text-lg sm:text-2xl font-extrabold leading-tight truncate">${firstSubj ? escapeHtml(firstSubj.title) : 'Imtihon testlarini boshlang'}</h2>
+              <p class="text-xs sm:text-sm text-white/85">Birinchi mavzuni tanlang va kunlik streakni yoqing.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white text-[#630ED4] font-mono-num text-xs font-extrabold shrink-0">0%</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+            <div class="flex-1 min-w-[140px] space-y-1.5">
+              <div class="w-full h-2 rounded-full bg-white/25 overflow-hidden"><div class="h-full bg-white rounded-full" style="width: 6%"></div></div>
+              <span class="text-[11px] font-bold text-white/85">Boshlashga tayyor</span>
+            </div>
+            ${firstSubj ? `<button type="button" data-hero-subject="${escapeHtml(firstSubj.id)}" class="px-5 py-2.5 rounded-xl bg-white text-[#630ED4] text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 transition shrink-0 cursor-pointer"><span>Boshlash</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span></button>` : ''}
+          </div>`;
+        box.classList.remove('hidden');
         return;
       }
       candidates.sort((a, b) => {
@@ -5162,26 +5246,27 @@
       });
       const top = candidates[0];
       const pct = Math.min(100, Math.round((top.answeredCount / Math.max(1, top.total)) * 100));
-      const label = top.inProgress ? 'Oxirgi testni davom ettiring' : 'Yana bir bor mashq qiling';
+      const label = top.inProgress ? 'OXIRGI TESTNI DAVOM ETTIRING' : 'YANA BIR BOR MASHQ QILING';
 
       box.innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2 mb-1.5">
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-violet-600 text-white shadow-sm">▶ ${label}</span>
-              ${top.subj ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/12 text-violet-700 dark:text-violet-300 border border-violet-400/25">${escapeHtml(top.subj.code || top.subj.title)}</span>` : ''}
-            </div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(top.meta.title)}</h2>
-            <div class="mt-2.5 flex items-center gap-3 max-w-md">
-              <div class="flex-1 h-2 rounded-full bg-slate-200/80 dark:bg-slate-800/90 overflow-hidden">
-                <div class="h-full rounded-full bg-gradient-to-r from-violet-600 to-indigo-500 transition-all duration-300" style="width: ${pct}%"></div>
-              </div>
-              <span class="text-xs font-extrabold text-violet-700 dark:text-violet-300 shrink-0 tabular-nums">${top.answeredCount}/${top.total} (${pct}%)</span>
-            </div>
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-1 min-w-0">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-white/80">${label}</span>
+            <h2 class="text-lg sm:text-2xl font-extrabold leading-tight truncate">${top.subj ? escapeHtml(top.subj.title) : escapeHtml(top.meta.title)}</h2>
+            <p class="text-xs sm:text-sm text-white/85 truncate">${escapeHtml(top.meta.title)}</p>
           </div>
-          <button type="button" data-continue-topic="${escapeHtml(top.topicId)}" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-md shadow-violet-600/25 transition cursor-pointer">
+          <span class="px-3 py-1 rounded-full bg-white text-[#630ED4] font-mono-num text-xs font-extrabold shrink-0">${top.answeredCount} / ${top.total}</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+          <div class="flex-1 min-w-[140px] space-y-1.5">
+            <div class="w-full h-2 rounded-full bg-white/25 overflow-hidden">
+              <div class="h-full bg-white rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <span class="text-[11px] font-bold text-white/90 font-mono-num">${pct}% bajarildi</span>
+          </div>
+          <button type="button" data-continue-topic="${escapeHtml(top.topicId)}" class="px-5 py-2.5 rounded-xl bg-white text-[#630ED4] text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 transition shrink-0 cursor-pointer">
             <span>Davom ettirish</span>
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
           </button>
         </div>`;
       box.classList.remove('hidden');
@@ -5327,6 +5412,11 @@
     document.getElementById('btn-quiz-focus-back')?.addEventListener('click', () => document.getElementById('btn-back')?.click());
     document.getElementById('btn-open-coffee-sidebar')?.addEventListener('click', () => openCoffeeModal('sidebar'));
     document.getElementById('hub-continue-card')?.addEventListener('click', (e) => {
+      const subjBtn = e.target.closest('[data-hero-subject]');
+      if (subjBtn) {
+        openSubject(subjBtn.dataset.heroSubject);
+        return;
+      }
       const btn = e.target.closest('[data-continue-topic]');
       if (!btn) return;
       trackEvent('continue_learning_click', { topic_id: btn.dataset.continueTopic });
