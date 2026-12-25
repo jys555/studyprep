@@ -131,32 +131,46 @@
       border-top: 1px solid rgba(255, 255, 255, 0.10);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 -10px 30px -10px rgba(0, 0, 0, 0.65);
     }
+    body {
+      background-color: #FAF8FF;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(79, 70, 229, 0.07) 0px, transparent 45%);
+      background-attachment: fixed;
+    }
+    .dark body, html.dark body {
+      background-color: #0B1326;
+      background-image:
+        radial-gradient(at 15% 0%, rgba(124, 58, 237, 0.16) 0px, transparent 50%),
+        radial-gradient(at 88% 10%, rgba(79, 70, 229, 0.13) 0px, transparent 45%);
+      background-attachment: fixed;
+    }
     @media (min-width: 1024px) {
       body.sp-has-sidebar {
         padding-left: 16rem;
       }
-      body.sp-has-sidebar #btn-home,
-      body.sp-has-sidebar #btn-open-leaderboard,
-      body.sp-has-sidebar #btn-open-admin {
+      body.sp-has-sidebar #sp-top-nav {
         display: none !important;
       }
     }
+    body.sp-focus-mode #sp-top-nav {
+      display: none !important;
+    }
     .sp-nav-item {
       position: relative;
-      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
     }
     .sp-nav-item.active {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.14), rgba(79, 70, 229, 0.12));
-      color: #6d28d9;
-      border-color: rgba(124, 58, 237, 0.30);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      color: #ffffff !important;
+      border-color: transparent;
+      box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
-    .dark .sp-nav-item.active {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(79, 70, 229, 0.22));
-      color: #ddd6fe;
-      border-color: rgba(139, 92, 246, 0.42);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px -8px rgba(124, 58, 237, 0.45);
+    .sp-nav-item.active span {
+      color: #ffffff;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .sp-bottom-tab {
       position: relative;
       transition: color 0.18s ease, transform 0.15s ease;
@@ -214,6 +228,13 @@
           <div class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white leading-tight truncate">StudyPrep</div>
           <div id="sb-user-group" class="text-[11px] font-semibold text-violet-600 dark:text-violet-300 truncate">Cyber University</div>
         </div>
+      </button>
+      <button id="sb-btn-announcements" type="button" aria-label="Xabarlar" title="Xabarlar va e'lonlar" class="relative w-8 h-8 rounded-xl flex items-center justify-center glass-icon-btn text-slate-600 dark:text-slate-300 hover:text-violet-600 dark:hover:text-violet-300 transition shrink-0">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <span id="sb-ann-badge-wrap" class="hidden absolute -top-1 -right-1 flex items-center justify-center">
+          <span class="absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75 animate-ping"></span>
+          <span id="sb-ann-badge" class="relative min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center"></span>
+        </span>
       </button>
     </div>
 
@@ -292,8 +313,8 @@
     </button>
   </nav>
 
-  <!-- Top Navbar -->
-  <nav class="sticky top-0 z-30 glass-nav">
+  <!-- Compact Mobile Top Bar (hidden on Desktop where Sidebar lives & hidden in Focus Mode) -->
+  <nav id="sp-top-nav" class="sticky top-0 z-30 glass-nav">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <button id="btn-home" type="button" class="flex items-center gap-2 text-left group focus:outline-none shrink-0">
@@ -424,63 +445,78 @@
       </div>
     </section>
 
-    <!-- VIEW 1: SUBJECTS HOME -->
-    <section id="view-subjects" class="hidden fade-in space-y-4">
-      <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 sm:gap-3">
-          <div title="Fanlar" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 text-sm font-extrabold text-slate-900 dark:text-white shadow-sm">
-            <span class="text-base leading-none">📚</span><span id="hub-stat-subjects">0</span>
-          </div>
-          <div title="O‘zlashtirish" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-500/15 to-indigo-500/15 border border-violet-400/40 dark:border-violet-500/40 text-sm font-extrabold text-violet-700 dark:text-violet-300 shadow-sm">
-            <span class="text-base leading-none">📊</span><span id="hub-stat-mastery">0%</span>
-          </div>
-          <div id="hub-streak-pill" title="Streak" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 border border-slate-200/70 dark:border-slate-700/70 text-sm font-extrabold transition-all">
-            <span id="hub-streak-icon" class="text-base leading-none grayscale opacity-60 transition-all">🔥</span><span id="hub-streak-days">0</span>
-          </div>
-          <span id="hub-stat-questions" class="hidden">0</span>
-        </div>
-        <div class="flex items-center gap-2 shrink-0 flex-wrap">
-          <div class="inline-flex p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 shrink-0">
-            <button type="button" data-subj-scope="mine" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-sm transition">Fanlarim</button>
-            <button type="button" data-subj-scope="all" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">Barchasi</button>
-          </div>
-          <button id="btn-open-brain-games" type="button" class="brain-magic-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold text-white transition cursor-pointer shrink-0">
-            <span>✨</span><span>Brain Games</span>
+    <!-- VIEW 1: SUBJECTS HOME (Architect Minimalist Layout) -->
+    <section id="view-subjects" class="hidden fade-in space-y-5">
+      <!-- Clean Page Top Bar: Search Left + Streak Right -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
+          <svg class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+          <input id="hub-search-input" type="search" autocomplete="off" placeholder="Fan yoki mavzu qidirish..." class="w-full pl-10 pr-9 py-2.5 rounded-xl glass-sub text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition">
+          <button id="hub-search-clear" type="button" aria-label="Tozalash" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="hub-streak-pill" title="Kunlik seriya" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl glass-sub text-slate-400 dark:text-slate-500 text-xs sm:text-sm font-extrabold transition-all tabular-nums">
+            <span id="hub-streak-icon" class="text-sm leading-none grayscale opacity-60 transition-all">🔥</span><span id="hub-streak-days">0</span><span class="hidden sm:inline text-xs font-bold opacity-75">kun</span>
+          </div>
+          <!-- Kept hidden for backward JS compatibility; navigation is in Sidebar & Bottom Bar -->
+          <button id="btn-open-brain-games" type="button" class="hidden" aria-hidden="true"></button>
         </div>
       </div>
 
-      <!-- Top Live Community & Share a Coffee Micro-Bar (always visible above subjects) -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <!-- Mobile-only Community & Coffee Micro-Bar (on Desktop these live cleanly in the Sidebar bottom) -->
+      <div class="flex lg:hidden flex-wrap items-center justify-between gap-2">
         <div id="hub-social-proof" class="hidden inline-flex items-center gap-2 px-3 py-1 rounded-full glass-sub border border-violet-400/20 text-[11px] font-bold text-slate-600 dark:text-slate-300"></div>
         <button id="btn-open-coffee-home" type="button" class="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-violet-600/15 to-indigo-600/15 hover:from-violet-600/25 hover:to-indigo-600/25 border border-violet-400/35 text-[11px] font-extrabold text-violet-700 dark:text-violet-300 transition cursor-pointer">
           <span>☕</span><span>Share a cup of COFFEE!</span>
         </button>
       </div>
 
-      <!-- Continue Learning Hero Card (hidden until user has started at least 1 topic) -->
-      <div id="hub-continue-card" class="hidden glass-card rounded-2xl p-4 sm:p-5 border border-violet-400/35 dark:border-violet-500/35 bg-gradient-to-br from-violet-600/10 via-indigo-600/5 to-transparent"></div>
+      <!-- Continue Learning Hero Card (shown when user has started at least 1 topic) -->
+      <div id="hub-continue-card" class="hidden glass-card rounded-2xl p-4 sm:p-5 border border-violet-400/35 dark:border-violet-500/35 bg-gradient-to-br from-violet-600/12 via-indigo-600/5 to-transparent"></div>
 
-      <!-- Instant Subject & Topic Search Bar -->
-      <div class="relative">
-        <svg class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
-        <input id="hub-search-input" type="search" autocomplete="off" placeholder="Fan yoki mavzu qidirish..." class="w-full pl-10 pr-10 py-2.5 rounded-xl glass-sub text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition">
-        <button id="hub-search-clear" type="button" aria-label="Tozalash" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition">
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+      <!-- 3 Minimalist Stat Tiles (Architect Spec) -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+        <div class="glass-card rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Fanlar</div>
+          <div id="hub-stat-subjects" class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5 tabular-nums">0</div>
+        </div>
+        <div class="glass-card rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">O‘zlashtirish</div>
+          <div id="hub-stat-mastery" class="text-lg sm:text-2xl font-extrabold text-violet-600 dark:text-violet-300 mt-0.5 tabular-nums">0%</div>
+        </div>
+        <div class="glass-card rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Jami savollar</div>
+          <div id="hub-stat-questions" class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5 tabular-nums">0</div>
+        </div>
+      </div>
+
+      <!-- Section Header + Segmented Scope Tabs -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Fanlar</h1>
+        <div class="inline-flex p-1 rounded-xl glass-sub shrink-0">
+          <button type="button" data-subj-scope="mine" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-sm transition">Fanlarim</button>
+          <button type="button" data-subj-scope="all" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">Barchasi</button>
+        </div>
       </div>
 
       <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- VIEW 2: TOPICS OF SELECTED SUBJECT -->
-    <section id="view-topics" class="hidden fade-in">
-      <div class="glass-card rounded-2xl p-4 sm:p-5 mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span id="subj-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-50/80 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200/80 dark:border-violet-800 shrink-0"></span>
-          <h1 id="subj-title" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white truncate"></h1>
+    <!-- VIEW 2: TOPICS OF SELECTED SUBJECT (Architect Breadcrumb Header) -->
+    <section id="view-topics" class="hidden fade-in space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            <button type="button" data-nav-view="subjects" class="hover:text-violet-600 dark:hover:text-violet-300 transition cursor-pointer">Fanlar</button>
+            <span class="opacity-50">/</span>
+            <span id="subj-badge" class="text-violet-600 dark:text-violet-300 font-bold"></span>
+          </div>
+          <h1 id="subj-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white truncate"></h1>
         </div>
-        <button id="btn-open-mix" type="button" class="hidden shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition">
+        <button id="btn-open-mix" type="button" class="hidden shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/12 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400/35 transition cursor-pointer">
           Mavzularni aralashtirish
         </button>
       </div>
@@ -504,26 +540,23 @@
 
     <!-- VIEW: BRAIN GAMES (Apple Glassmorphism — Hub + In-Game Shell + Per-Game Leaders) -->
     <section id="view-brain-games" class="hidden fade-in space-y-4">
-      <!-- Hub Screen -->
-      <div id="brain-hub" class="space-y-4">
-        <div class="glass-card rounded-2xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Hub Screen (Architect Minimalist Header) -->
+      <div id="brain-hub" class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
-            <button id="btn-brain-back-home" type="button" class="w-9 h-9 rounded-xl glass-icon-btn inline-flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-violet-600 transition shrink-0" aria-label="Orqaga">
+            <button id="btn-brain-back-home" type="button" class="lg:hidden w-9 h-9 rounded-xl glass-icon-btn inline-flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-violet-600 transition shrink-0" aria-label="Orqaga">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
-            <div class="min-w-0">
-              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-tight truncate">✨ Brain Games</h1>
-              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Mantiqiy jumboqlar · har bir o‘yinda eng yaxshi natijangiz saqlanadi</p>
-            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">Brain Games</h1>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-500/15 to-indigo-500/15 border border-violet-400/40 text-xs font-extrabold text-violet-700 dark:text-violet-300">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-sub border border-violet-400/30 text-xs font-extrabold text-violet-700 dark:text-violet-300 tabular-nums">
               <span>🧠</span><span id="brain-total-score">0</span><span>ball</span>
             </div>
-            <button id="btn-brain-random" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-extrabold shadow-sm shadow-violet-600/25 transition cursor-pointer">
+            <button id="btn-brain-random" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold shadow-sm shadow-violet-600/25 transition cursor-pointer">
               <span>🎲</span><span>Tasodifiy o‘yin</span>
             </button>
-            <button id="btn-brain-open-lb" type="button" class="px-3 py-1.5 rounded-xl glass-sub text-xs font-extrabold text-amber-600 dark:text-amber-300 hover:bg-amber-50/70 dark:hover:bg-amber-950/40 transition cursor-pointer">
+            <button id="btn-brain-open-lb" type="button" class="px-3 py-1.5 rounded-xl glass-sub text-xs font-bold text-amber-600 dark:text-amber-300 hover:border-amber-400/40 transition cursor-pointer">
               🏆 Reyting
             </button>
           </div>
@@ -647,35 +680,39 @@
       </div>
     </section>
 
-    <!-- VIEW 3: LEADERBOARD (Podium-First & Category Reward SVGs) -->
-    <section id="view-leaderboard" class="hidden fade-in space-y-3.5">
-      <!-- Mode Switch: Testlar | Brain (same filters below for both!) -->
-      <div class="flex items-center justify-center">
-        <div class="inline-flex p-1 rounded-2xl glass-card w-full max-w-xs">
-          <button type="button" data-lb-mode="tests" class="lb-mode-btn flex-1 px-4 py-2 rounded-xl text-xs font-extrabold bg-violet-600 text-white shadow-sm transition">📚 Testlar</button>
-          <button type="button" data-lb-mode="brain" class="lb-mode-btn flex-1 px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 transition">🧠 Brain</button>
-        </div>
-      </div>
-      <!-- Top Controls Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="inline-flex p-1 rounded-xl glass-card">
-          <button type="button" data-lb-tab="users" class="lb-main-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-sm transition">Talabalar</button>
-          <button type="button" data-lb-tab="groups" class="lb-main-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">Guruhlar</button>
-          <button type="button" data-lb-tab="faculties" class="lb-main-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">Yo‘nalishlar</button>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="btn-open-hof" title="O‘tgan hafta chempionlari" class="px-2.5 py-2 rounded-xl glass-card text-xs font-bold text-violet-600 dark:text-violet-300 hover:bg-violet-50/70 dark:hover:bg-violet-950/40 transition">👑 Chempionlar</button>
-          <button type="button" id="btn-cup-rules" title="Haftalik kubok qoidalari" class="px-2.5 py-2 rounded-xl glass-card text-xs font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-50/70 dark:hover:bg-amber-950/40 transition">🏆 Qoidalar</button>
+    <!-- VIEW 3: LEADERBOARD (Architect Minimalist Header + Single Filter Bar) -->
+    <section id="view-leaderboard" class="hidden fade-in space-y-4">
+      <!-- Clean Page Header: Title Left + Chempionlar/Qoidalar Right -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Reyting</h1>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-open-hof" title="O‘tgan hafta chempionlari" class="px-3 py-1.5 rounded-xl glass-sub text-xs font-bold text-violet-600 dark:text-violet-300 hover:border-violet-400/40 transition cursor-pointer">👑 Chempionlar</button>
+          <button type="button" id="btn-cup-rules" title="Haftalik kubok qoidalari" class="px-3 py-1.5 rounded-xl glass-sub text-xs font-bold text-amber-600 dark:text-amber-300 hover:border-amber-400/40 transition cursor-pointer">🏆 Qoidalar</button>
         </div>
       </div>
 
-      <!-- Sub-filters + Compact Hafta | Umumiy Period Switch (0 extra row bloat) -->
-      <div id="lb-sub-bar" class="hidden flex flex-wrap items-center justify-between gap-2">
-        <div id="lb-sub-filters" class="inline-flex flex-wrap gap-1.5"></div>
-        <div id="lb-period-wrap" class="inline-flex p-0.5 rounded-xl glass-card ml-auto">
-          <button type="button" data-lb-period="weekly" class="lb-period-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-violet-600 text-white shadow-sm transition">Hafta</button>
-          <button type="button" data-lb-period="all_time" class="lb-period-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-600 dark:text-slate-300 transition">Umumiy</button>
+      <!-- Single Compact Filter Row: Testlar/Brain Left, Scope + Period Right -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex p-1 rounded-xl glass-sub">
+          <button type="button" data-lb-mode="tests" class="lb-mode-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-violet-600 text-white shadow-sm transition cursor-pointer">📚 Testlar</button>
+          <button type="button" data-lb-mode="brain" class="lb-mode-btn px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 transition cursor-pointer">🧠 Brain</button>
         </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex p-1 rounded-xl glass-sub">
+            <button type="button" data-lb-tab="users" class="lb-main-tab px-2.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-sm transition cursor-pointer">Talabalar</button>
+            <button type="button" data-lb-tab="groups" class="lb-main-tab px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition cursor-pointer">Guruhlar</button>
+            <button type="button" data-lb-tab="faculties" class="lb-main-tab px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition cursor-pointer">Yo‘nalishlar</button>
+          </div>
+          <div id="lb-period-wrap" class="inline-flex p-1 rounded-xl glass-sub">
+            <button type="button" data-lb-period="weekly" class="lb-period-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-violet-600 text-white shadow-sm transition cursor-pointer">Hafta</button>
+            <button type="button" data-lb-period="all_time" class="lb-period-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 transition cursor-pointer">Umumiy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Sub-scope pills (Guruhim / Yo'nalishim / Universitet) -->
+      <div id="lb-sub-bar" class="hidden flex flex-wrap items-center gap-1.5">
+        <div id="lb-sub-filters" class="inline-flex flex-wrap gap-1.5"></div>
       </div>
 
       <!-- Smart Auto-Fallback Live Banner (shown when new week has <3 active users) -->
@@ -765,16 +802,21 @@
       </div>
     </div>
 
-    <!-- VIEW 4: QUIZ RUNNER -->
+    <!-- VIEW 4: QUIZ RUNNER (Pure Distraction-Free Focus Mode) -->
     <section id="view-quiz" class="hidden fade-in">
       <header id="quiz-header-card" class="glass-card rounded-2xl p-4 sm:p-5 mb-4 space-y-3 transition-colors">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <button id="btn-quiz-focus-back" type="button" title="Mavzularga qaytish" class="w-9 h-9 rounded-xl glass-icon-btn inline-flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-violet-600 dark:hover:text-violet-300 transition shrink-0 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 mb-1">
               <span id="quiz-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-50/90 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800"></span>
               <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400 tabular-nums"><span id="stat-answered" class="text-slate-900 dark:text-white">0</span> / <span id="stat-total">0</span></span>
             </div>
             <h1 id="quiz-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug truncate"></h1>
+            </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <div id="inline-timer-box" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold glass-sub text-slate-900 dark:text-white tabular-nums">
@@ -1176,8 +1218,11 @@
       </div>
     </section>
 
-    <!-- VIEW 7: DEDICATED NATIJALARIM & PROFIL (Phase 1 App Shell) -->
+    <!-- VIEW 7: DEDICATED NATIJALARIM & PROFIL (Architect Minimalist Layout) -->
     <section id="view-profile" class="hidden fade-in space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Natijalarim</h1>
+      </div>
       <!-- Profile Hero Card -->
       <div class="glass-card rounded-2xl p-5 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center gap-4">
@@ -4235,13 +4280,22 @@
       if (!badge || !wrap) return;
       const lastSeen = Number(lsGet('studyprep_ann_last_seen') || 0);
       const unread = announcementsCache.filter((a) => Number(a.createdAtMs || 0) > lastSeen).length;
+      const sbBadge = document.getElementById('sb-ann-badge');
+      const sbWrap = document.getElementById('sb-ann-badge-wrap');
+      const sbBell = document.getElementById('sb-btn-announcements');
       if (unread > 0) {
-        badge.textContent = unread > 9 ? '9+' : String(unread);
+        const txt = unread > 9 ? '9+' : String(unread);
+        badge.textContent = txt;
         wrap.classList.remove('hidden');
         if (bellBtn) bellBtn.classList.add('ring-2', 'ring-rose-400/50');
+        if (sbBadge) sbBadge.textContent = txt;
+        if (sbWrap) sbWrap.classList.remove('hidden');
+        if (sbBell) sbBell.classList.add('ring-2', 'ring-rose-400/50');
       } else {
         wrap.classList.add('hidden');
         if (bellBtn) bellBtn.classList.remove('ring-2', 'ring-rose-400/50');
+        if (sbWrap) sbWrap.classList.add('hidden');
+        if (sbBell) sbBell.classList.remove('ring-2', 'ring-rose-400/50');
       }
     }
 
@@ -4674,8 +4728,8 @@
       if (streakEl) streakEl.textContent = effectiveStreak;
       if (pillEl) {
         pillEl.className = lit
-          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/25 text-amber-600 dark:text-amber-300 border border-amber-400/75 text-sm font-extrabold shadow-sm shadow-orange-500/20 transition-all'
-          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 border border-slate-200/70 dark:border-slate-700/70 text-sm font-extrabold transition-all';
+          ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-400/60 text-xs sm:text-sm font-extrabold shadow-sm shadow-amber-500/15 transition-all tabular-nums'
+          : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl glass-sub text-slate-400 dark:text-slate-500 text-xs sm:text-sm font-extrabold transition-all tabular-nums';
         pillEl.title = lit ? `Streak yonmoqda (${todaySessions})` : 'Bugun hali sessiya ishlanmagan';
       }
       if (iconEl) {
@@ -5004,6 +5058,7 @@
       const bottomNav = document.getElementById('sp-bottom-nav');
       const showShell = Boolean(state.user && state.view !== 'quiz');
 
+      document.body.classList.toggle('sp-focus-mode', Boolean(state.user && state.view === 'quiz'));
       if (showShell) {
         document.body.classList.add('sp-has-sidebar');
         if (sidebar) { sidebar.classList.remove('hidden'); sidebar.classList.add('lg:flex'); }
@@ -5268,6 +5323,8 @@
       btn.addEventListener('click', () => navigateAppView(btn.dataset.navView));
     });
     document.getElementById('sb-theme-btn')?.addEventListener('click', toggleTheme);
+    document.getElementById('sb-btn-announcements')?.addEventListener('click', () => document.getElementById('btn-open-announcements')?.click());
+    document.getElementById('btn-quiz-focus-back')?.addEventListener('click', () => document.getElementById('btn-back')?.click());
     document.getElementById('btn-open-coffee-sidebar')?.addEventListener('click', () => openCoffeeModal('sidebar'));
     document.getElementById('hub-continue-card')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-continue-topic]');
