@@ -15,7 +15,7 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@500;600;700&display=swap');
     @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0');
     .font-mono-num { font-family: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
-    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; display: inline-flex; align-items: center; justify-content: center; line-height: 1; user-select: none; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; display: inline-flex; align-items: center; justify-content: center; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; user-select: none; }
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .fade-in { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -266,13 +266,15 @@
     <div class="flex flex-col gap-2 pt-4 border-t border-slate-200/70 dark:border-white/10 shrink-0">
       <div id="sidebar-social-proof" class="hidden" aria-hidden="true"></div>
 
-      <button id="sb-theme-btn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-white/5 transition cursor-pointer">
-        <span class="material-symbols-outlined text-[18px]">dark_mode</span>
-        <span>Tungi rejim</span>
+      <button id="sb-theme-btn" type="button" aria-label="Tungi va kunduzgi rejim" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-white/5 transition cursor-pointer">
+        <svg class="w-[18px] h-[18px] block dark:hidden text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <svg class="w-[18px] h-[18px] hidden dark:block text-amber-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m0-11.314L7.05 7.05m9.9 9.9l1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+        <span class="block dark:hidden">Tungi rejim</span>
+        <span class="hidden dark:block">Kunduzgi rejim</span>
       </button>
 
       <button id="btn-open-coffee-sidebar" type="button" class="glass-sub w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-[#B45309] dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/10 transition cursor-pointer">
-        <span class="material-symbols-outlined text-[18px]">local_cafe</span>
+        <span class="text-sm leading-none shrink-0">☕</span>
         <span class="truncate">Share a cup of COFFEE!</span>
       </button>
 
@@ -423,6 +425,14 @@
   <header id="sp-desktop-header" class="hidden sticky top-0 z-20 glass-nav h-16 px-4 sm:px-6 items-center justify-between gap-4">
     <div class="flex items-center gap-2.5 min-w-0">
       <h1 id="hub-greeting" class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight truncate">Salom, Talaba</h1>
+      <div id="desk-topics-crumb" class="hidden items-center gap-2 min-w-0">
+        <button type="button" data-nav-view="subjects" class="glass-icon-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-violet-400/50 transition shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          <span>Fanlar</span>
+        </button>
+        <span class="text-slate-400 dark:text-slate-600">/</span>
+        <span id="desk-crumb-title" class="text-base font-extrabold text-slate-900 dark:text-white truncate"></span>
+      </div>
     </div>
 
     <div class="flex items-center gap-2.5 shrink-0">
@@ -541,11 +551,8 @@
       </div>
 
       <!-- Section Header + Segmented Scope Tabs -->
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Semestr fanlari</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Imtihon va oraliq nazorat testlari</p>
-        </div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Semestr fanlari</h2>
         <div class="inline-flex p-1 rounded-xl glass-sub shrink-0">
           <button type="button" data-subj-scope="mine" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#630ED4] text-white shadow-sm transition cursor-pointer">Fanlarim</button>
           <button type="button" data-subj-scope="all" class="subj-scope-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition cursor-pointer">Barchasi</button>
@@ -556,10 +563,10 @@
     </section>
 
     <!-- VIEW 2: TOPICS OF SELECTED SUBJECT (Exact Stitch topics_list_desktop layout) -->
-    <section id="view-topics" class="hidden fade-in space-y-5">
-      <!-- Breadcrumb Top Bar -->
-      <div class="flex items-center gap-2.5 pb-3 border-b border-slate-200/70 dark:border-white/10">
-        <button type="button" data-nav-view="subjects" class="glass-icon-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-violet-400/50 transition shrink-0 cursor-pointer">
+    <section id="view-topics" class="hidden fade-in space-y-6">
+      <!-- Mobile-only Breadcrumb Bar (Desktop breadcrumb lives in sticky glass-nav #sp-desktop-header) -->
+      <div class="flex lg:hidden items-center gap-2 pb-2 border-b border-slate-200/70 dark:border-white/10">
+        <button type="button" data-nav-view="subjects" class="glass-icon-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-violet-400/50 transition shrink-0 cursor-pointer">
           <span class="material-symbols-outlined text-[16px]">arrow_back</span>
           <span>Fanlar</span>
         </button>
@@ -568,38 +575,33 @@
       </div>
 
       <!-- Subject Hero Banner -->
-      <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-        <div class="min-w-0 flex-1 space-y-2">
+      <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col gap-2 max-w-xl min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="subj-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-400/30 shrink-0"></span>
-            <span id="subj-hero-meta" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+            <span id="subj-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-400/30 shrink-0"></span>
+            <span id="subj-hero-meta" class="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums"></span>
           </div>
-          <h1 id="subj-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate"></h1>
-          <div class="w-full max-w-sm h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden pt-0">
-            <div id="subj-hero-bar" class="h-full rounded-full bg-gradient-to-r from-[#630ED4] to-[#4B41E1] transition-all duration-300" style="width: 0%"></div>
+          <h1 id="subj-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight"></h1>
+          <div class="w-full max-w-md h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+            <div id="subj-hero-bar" class="h-full rounded-full bg-[#630ED4] dark:bg-violet-500 transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
-        <button id="btn-open-mix" type="button" class="hidden shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#4B41E1] hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/25 transition cursor-pointer">
+        <button id="btn-open-mix" type="button" class="hidden shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#4B41E1] hover:bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 transition cursor-pointer">
           <span class="material-symbols-outlined text-[18px]">shuffle</span>
           <span>Aralash test boshlash</span>
         </button>
       </div>
-      <!-- Topics Status Filter Chips (Phase 2) -->
-      <div id="topics-filter-bar" class="flex items-center gap-2 overflow-x-auto pb-1 mb-4 -mx-1 px-1">
-        <button type="button" data-topic-filter="all" class="topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-violet-600 text-white shadow-sm">
-          <span>Barchasi</span><span data-tf-count="all" class="px-1.5 py-0.5 rounded-md text-[10px] bg-white/20">0</span>
-        </button>
-        <button type="button" data-topic-filter="in_progress" class="topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300">
-          <span>Jarayonda</span><span data-tf-count="in_progress" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200/70 dark:bg-slate-700/70">0</span>
-        </button>
-        <button type="button" data-topic-filter="not_started" class="topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300">
-          <span>Boshlanmagan</span><span data-tf-count="not_started" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200/70 dark:bg-slate-700/70">0</span>
-        </button>
-        <button type="button" data-topic-filter="completed" class="topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300">
-          <span>Yakunlangan</span><span data-tf-count="completed" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200/70 dark:bg-slate-700/70">0</span>
-        </button>
+
+      <!-- Status Filter Strip -->
+      <div id="topics-filter-bar" class="flex flex-wrap items-center gap-2">
+        <button type="button" data-topic-filter="all" class="topic-filter-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer bg-[#630ED4] text-white shadow-sm">Barchasi (0)</button>
+        <button type="button" data-topic-filter="in_progress" class="topic-filter-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300">Jarayonda (0)</button>
+        <button type="button" data-topic-filter="not_started" class="topic-filter-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300">Boshlanmagan (0)</button>
+        <button type="button" data-topic-filter="completed" class="topic-filter-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300">Yakunlangan (0)</button>
       </div>
-      <div id="topics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Topics Grid (2 Columns) -->
+      <div id="topics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch"></div>
     </section>
 
     <!-- VIEW: BRAIN GAMES (Apple Glassmorphism — Hub + In-Game Shell + Per-Game Leaders) -->
@@ -2347,6 +2349,8 @@
       document.getElementById('subj-title').textContent = subj.title;
       const crumbEl = document.getElementById('subj-crumb-title');
       if (crumbEl) crumbEl.textContent = subj.title;
+      const deskCrumbTitle = document.getElementById('desk-crumb-title');
+      if (deskCrumbTitle) deskCrumbTitle.textContent = subj.title;
 
       const subjMetas = state.topicMetas.filter((t) => t.subjectId === subj.id);
       const mixBtn = document.getElementById('btn-open-mix');
@@ -2354,7 +2358,7 @@
       else mixBtn.classList.add('hidden');
       const grid = document.getElementById('topics-grid');
       const activeFilter = state.topicFilter || 'all';
-      const enriched = subjMetas.map((t) => {
+      const enriched = subjMetas.map((t, idx) => {
         const qc = t.questionCount || 0;
         const mins = Math.round((qc * SEC_PER_QUESTION) / 60);
         const prog = state.progressByTopic[t.id] || { answers: {}, bestScore: 0 };
@@ -2367,7 +2371,8 @@
         const isFinished = Boolean(prog.finished) || (!isInProgress && bestScore > 0);
         const status = isInProgress ? 'in_progress' : (isFinished ? 'completed' : 'not_started');
         const barPct = isInProgress ? (qc ? Math.round((answered / qc) * 100) : 0) : (isFinished ? bestPct : 0);
-        return { t, qc, mins, answered, bestScore, bestPct, isInProgress, isFinished, status, barPct };
+        const shortNum = String(t.badge || '').split('·')[0].trim() || `${idx + 1}-mavzu`;
+        return { t, qc, mins, answered, bestScore, bestPct, isInProgress, isFinished, status, barPct, shortNum };
       });
 
       const totalSubjQ = enriched.reduce((a, x) => a + x.qc, 0);
@@ -2384,19 +2389,19 @@
         not_started: enriched.filter((x) => x.status === 'not_started').length,
         completed: enriched.filter((x) => x.status === 'completed').length
       };
+      const filterLabels = {
+        all: 'Barchasi',
+        in_progress: 'Jarayonda',
+        not_started: 'Boshlanmagan',
+        completed: 'Yakunlangan'
+      };
       document.querySelectorAll('.topic-filter-chip').forEach((chip) => {
         const key = chip.dataset.topicFilter || 'all';
         const isAct = key === activeFilter;
+        chip.textContent = `${filterLabels[key] || key} (${counts[key] ?? 0})`;
         chip.className = isAct
-          ? 'topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-violet-600 text-white shadow-sm'
-          : 'topic-filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300 hover:border-violet-400/40';
-        const cntEl = chip.querySelector(`[data-tf-count="${key}"]`);
-        if (cntEl) {
-          cntEl.textContent = String(counts[key] ?? 0);
-          cntEl.className = isAct
-            ? 'px-1.5 py-0.5 rounded-md text-[10px] bg-white/20 text-white'
-            : 'px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200/70 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300';
-        }
+          ? 'topic-filter-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer bg-[#630ED4] text-white shadow-sm'
+          : 'topic-filter-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer glass-sub text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
       });
 
       if (subjMetas.length === 0) {
@@ -2409,37 +2414,65 @@
         grid.innerHTML = `
           <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-2.5">
             <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Bu holatda mavzular topilmadi.</p>
-            <button type="button" data-reset-topic-filter="1" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-violet-600 hover:bg-violet-700 text-white transition cursor-pointer">Barchasini ko‘rish</button>
+            <button type="button" data-reset-topic-filter="all" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#630ED4] text-white hover:bg-violet-700 transition cursor-pointer">Barcha mavzularni ko‘rsatish</button>
           </div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(({ t, qc, mins, answered, bestScore, bestPct, isInProgress, isFinished, barPct }) => {
+      grid.innerHTML = filtered.map(({ t, qc, mins, answered, bestScore, bestPct, isInProgress, isFinished, barPct, shortNum }) => {
+        let badgeHtml = '';
+        let leftMeta = '';
+        let rightMeta = '';
+        let barColor = 'bg-[#630ED4] dark:bg-violet-500';
+        let btnClass = 'w-full py-2.5 rounded-xl text-sm font-bold bg-[#630ED4] hover:bg-violet-700 text-white transition shadow-sm cursor-pointer';
+        let btnLabel = 'Testni boshlash';
+
+        if (isInProgress) {
+          badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-400/30">Jarayonda · ${escapeHtml(shortNum)}</span>`;
+          leftMeta = `<span class="text-slate-500 dark:text-slate-400 tabular-nums">${answered} / ${qc} savol</span>`;
+          rightMeta = bestScore > 0
+            ? `<span class="text-[#047857] dark:text-emerald-400 tabular-nums">Rekord: ${bestPct}%</span>`
+            : `<span class="text-violet-600 dark:text-violet-300 tabular-nums">${barPct}%</span>`;
+          btnLabel = 'Davom ettirish';
+        } else if (isFinished) {
+          badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#047857] text-white">Yakunlangan</span>`;
+          leftMeta = `<span class="text-slate-500 dark:text-slate-400">Oxirgi urinish</span>`;
+          rightMeta = `<span class="text-[#047857] dark:text-emerald-400 tabular-nums">Rekord: ${bestScore}/${qc} (${bestPct}%)</span>`;
+          barColor = 'bg-[#047857] dark:bg-emerald-500';
+          btnClass = 'glass-sub w-full py-2.5 rounded-xl text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-white/10 transition cursor-pointer';
+          btnLabel = 'Qayta topshirish';
+        } else {
+          badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(shortNum)}</span>`;
+          leftMeta = `<span class="text-slate-500 dark:text-slate-400">Hali boshlanmagan</span>`;
+          rightMeta = `<span class="text-slate-500 dark:text-slate-400 tabular-nums">0 / ${qc}</span>`;
+        }
 
         return `
-          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-violet-400 dark:hover:border-violet-600 transition">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-50/80 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">${escapeHtml(t.badge || 'Mavzu')}</span>
-                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${qc} savol · ${mins} daqiqa</span>
+          <article class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 h-full hover:border-violet-400 dark:hover:border-violet-600 transition">
+            <header class="flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                ${badgeHtml}
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">${qc} savol · ${mins} daq</span>
               </div>
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug">${escapeHtml(t.title)}</h3>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(t.title)}</h2>
+            </header>
+
+            <div class="flex flex-col gap-2 pt-3 border-t border-slate-200/60 dark:border-white/10">
+              <div class="flex items-center justify-between text-xs font-bold">
+                ${leftMeta}
+                ${rightMeta}
+              </div>
+              <div class="w-full h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${barPct}%"></div>
+              </div>
             </div>
-            <div class="mt-5 pt-4 border-t border-slate-200/60 dark:border-slate-800/70">
-              ${(isInProgress || isFinished) ? `
-                <div class="flex items-center justify-between text-xs mb-1.5">
-                  <span class="font-semibold text-slate-600 dark:text-slate-400">${isInProgress ? `Hozirgi holat: ${answered} / ${qc}` : 'Yakunlangan'}</span>
-                  ${(isFinished || bestScore > 0) ? `<span class="font-bold text-emerald-600 dark:text-emerald-400">Best: ${bestScore}/${qc} (${bestPct}%)</span>` : ''}
-                </div>
-                <div class="w-full h-2 bg-slate-200/70 dark:bg-slate-800/70 rounded-full overflow-hidden mb-4">
-                  <div class="h-full bg-violet-600 dark:bg-violet-500 transition-all duration-300" style="width: ${barPct}%"></div>
-                </div>
-              ` : '<div class="mb-4"></div>'}
-              <button type="button" data-open-quiz="${escapeHtml(t.id)}" class="w-full py-2.5 rounded-xl text-sm font-bold bg-violet-600 hover:bg-violet-700 text-white transition shadow-sm">
-                ${isInProgress ? "Davom ettirish" : "Testni boshlash"}
+
+            <footer>
+              <button type="button" data-open-quiz="${escapeHtml(t.id)}" class="${btnClass}">
+                ${btnLabel}
               </button>
-            </div>
-          </div>`;
+            </footer>
+          </article>`;
       }).join('');
     }
 
@@ -4809,8 +4842,8 @@
       }
       if (iconEl) {
         iconEl.className = lit
-          ? 'text-base leading-none transition-all'
-          : 'text-base leading-none grayscale opacity-60 transition-all';
+          ? 'material-symbols-outlined text-[20px] text-amber-500 dark:text-amber-400 transition-all'
+          : 'material-symbols-outlined text-[20px] grayscale opacity-60 transition-all';
       }
       // Profil menyusida Cyber Unvon va Kuboklar Javonini yangilash
       const R = window.SPRewards || null;
@@ -5152,10 +5185,20 @@
         deskSearchWrap.classList.toggle('flex', state.view === 'subjects');
       }
       const deskTitle = document.getElementById('hub-greeting');
-      if (deskTitle && state.user) {
+      const deskCrumb = document.getElementById('desk-topics-crumb');
+      const deskCrumbTitle = document.getElementById('desk-crumb-title');
+      const isTopicsView = state.view === 'topics';
+      if (deskTitle) deskTitle.classList.toggle('hidden', isTopicsView);
+      if (deskCrumb) {
+        deskCrumb.classList.toggle('hidden', !isTopicsView);
+        deskCrumb.classList.toggle('flex', isTopicsView);
+      }
+      if (isTopicsView && deskCrumbTitle) {
+        deskCrumbTitle.textContent = getActiveSubject()?.title || 'Mavzular';
+      }
+      if (deskTitle && state.user && !isTopicsView) {
         const firstName = String(state.user.name || 'Talaba').trim().split(/\s+/)[0] || 'Talaba';
         if (state.view === 'subjects') deskTitle.textContent = `Salom, ${firstName}`;
-        else if (state.view === 'topics') deskTitle.textContent = (getActiveSubject()?.title || 'Mavzular');
         else if (state.view === 'brain-games') deskTitle.textContent = 'Brain Games';
         else if (state.view === 'leaderboard') deskTitle.textContent = 'Reyting';
         else if (state.view === 'profile') deskTitle.textContent = 'Natijalarim va Profil';
@@ -5229,6 +5272,15 @@
     function renderContinueHero() {
       const box = document.getElementById('hub-continue-card');
       if (!box) return;
+      const formatTopicSub = (meta) => {
+        if (!meta) return '';
+        const rawBadge = String(meta.badge || '').split('·')[0].trim();
+        const title = String(meta.title || '').trim();
+        if (rawBadge && !title.toLowerCase().startsWith(rawBadge.toLowerCase())) {
+          return `${rawBadge} · ${title}`;
+        }
+        return title;
+      };
       const candidates = [];
       for (const [topicId, prog] of Object.entries(state.progressByTopic || {})) {
         if (!prog || !prog.answers) continue;
@@ -5243,27 +5295,34 @@
         candidates.push({ topicId, meta, subj, answeredCount, total, inProgress, ts });
       }
       const greetEl = document.getElementById('hub-greeting');
-      if (greetEl && state.user) {
+      if (greetEl && state.user && state.view === 'subjects') {
         const firstName = String(state.user.name || 'Talaba').trim().split(/\s+/)[0] || 'Talaba';
         greetEl.textContent = `Salom, ${firstName}`;
       }
       if (!candidates.length) {
         const firstSubj = state.subjects[0];
+        const firstTopic = firstSubj ? state.topicMetas.find((t) => t.subjectId === firstSubj.id) : null;
+        const totalQ = Number(firstTopic?.questionCount || 0);
+        const pillTxt = totalQ > 0 ? `0 / ${totalQ}` : '0%';
+        const subTxt = firstTopic ? formatTopicSub(firstTopic) : 'Birinchi mavzuni tanlang';
+        const ctaAttr = firstTopic
+          ? `data-continue-topic="${escapeHtml(firstTopic.id)}"`
+          : (firstSubj ? `data-hero-subject="${escapeHtml(firstSubj.id)}"` : '');
         box.innerHTML = `
           <div class="flex items-start justify-between gap-4">
-            <div class="space-y-1.5 min-w-0">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-white/80">BUGUNGI TAYYORGARLIK</span>
-              <h2 class="text-lg sm:text-2xl font-extrabold leading-tight truncate">${firstSubj ? escapeHtml(firstSubj.title) : 'Imtihon testlarini boshlang'}</h2>
-              <p class="text-xs sm:text-sm text-white/85">Birinchi mavzuni tanlang va kunlik streakni yoqing.</p>
+            <div class="space-y-1 min-w-0">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-white/80">OXIRGI TESTNI DAVOM ETTIRING</span>
+              <h2 class="text-lg sm:text-2xl font-extrabold leading-tight truncate">${firstSubj ? escapeHtml(firstSubj.title) : 'Imtihon testlari'}</h2>
+              <p class="text-xs sm:text-sm text-white/85 truncate">${escapeHtml(subTxt)}</p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-white text-[#630ED4] font-mono-num text-xs font-extrabold shrink-0">0%</span>
+            <span class="px-3 py-1 rounded-full bg-white text-[#630ED4] font-mono-num text-xs font-extrabold shrink-0">${pillTxt}</span>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
             <div class="flex-1 min-w-[140px] space-y-1.5">
-              <div class="w-full h-2 rounded-full bg-white/25 overflow-hidden"><div class="h-full bg-white rounded-full" style="width: 6%"></div></div>
-              <span class="text-[11px] font-bold text-white/85">Boshlashga tayyor</span>
+              <div class="w-full h-2 rounded-full bg-white/25 overflow-hidden"><div class="h-full bg-white rounded-full" style="width: 0%"></div></div>
+              <span class="text-[11px] font-bold text-white/85 tabular-nums">0% bajarildi</span>
             </div>
-            ${firstSubj ? `<button type="button" data-hero-subject="${escapeHtml(firstSubj.id)}" class="px-5 py-2.5 rounded-xl bg-white text-[#630ED4] text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 transition shrink-0 cursor-pointer"><span>Boshlash</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span></button>` : ''}
+            ${ctaAttr ? `<button type="button" ${ctaAttr} class="px-5 py-2.5 rounded-xl bg-white text-[#630ED4] text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 transition shrink-0 cursor-pointer"><span>Davom ettirish</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span></button>` : ''}
           </div>`;
         box.classList.remove('hidden');
         return;
@@ -5276,13 +5335,12 @@
       const top = candidates[0];
       const pct = Math.min(100, Math.round((top.answeredCount / Math.max(1, top.total)) * 100));
       const label = top.inProgress ? 'OXIRGI TESTNI DAVOM ETTIRING' : 'YANA BIR BOR MASHQ QILING';
-
       box.innerHTML = `
         <div class="flex items-start justify-between gap-4">
           <div class="space-y-1 min-w-0">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-white/80">${label}</span>
             <h2 class="text-lg sm:text-2xl font-extrabold leading-tight truncate">${top.subj ? escapeHtml(top.subj.title) : escapeHtml(top.meta.title)}</h2>
-            <p class="text-xs sm:text-sm text-white/85 truncate">${escapeHtml(top.meta.title)}</p>
+            <p class="text-xs sm:text-sm text-white/85 truncate">${escapeHtml(formatTopicSub(top.meta))}</p>
           </div>
           <span class="px-3 py-1 rounded-full bg-white text-[#630ED4] font-mono-num text-xs font-extrabold shrink-0">${top.answeredCount} / ${top.total}</span>
         </div>
@@ -5291,10 +5349,10 @@
             <div class="w-full h-2 rounded-full bg-white/25 overflow-hidden">
               <div class="h-full bg-white rounded-full transition-all duration-300" style="width: ${pct}%"></div>
             </div>
-            <span class="text-[11px] font-bold text-white/90 font-mono-num">${pct}% bajarildi</span>
+            <span class="text-[11px] font-bold text-white/85 tabular-nums">${pct}% bajarildi</span>
           </div>
           <button type="button" data-continue-topic="${escapeHtml(top.topicId)}" class="px-5 py-2.5 rounded-xl bg-white text-[#630ED4] text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 transition shrink-0 cursor-pointer">
-            <span>Davom ettirish</span>
+            <span>${top.inProgress ? 'Davom ettirish' : 'Qayta ishlash'}</span>
             <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
           </button>
         </div>`;
