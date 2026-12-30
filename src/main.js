@@ -10,6 +10,7 @@ import { initLeaderboard } from './shared/leaderboard.js';
 import { initProfile } from './shared/profile.js';
 import { initAnnouncements } from './shared/announcements.js';
 import { initBrainGames } from './shared/brain-games.js';
+import { initPwaInstall } from './shared/pwa-install.js';
 import { initRouter } from './shared/router.js';
 
 initApi();
@@ -20,6 +21,7 @@ initLeaderboard();
 initProfile();
 initAnnouncements();
 initBrainGames();
+initPwaInstall();
 
 const mqDesktop = window.matchMedia('(min-width: 1024px)');
 let activeShellMod = null;

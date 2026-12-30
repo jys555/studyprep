@@ -129,6 +129,7 @@ export function updateDesktopShell(showShell) {
       }
     }
   }
+  app.syncInstallUI?.();
 }
 
 export function mountDesktopShell() {
@@ -153,6 +154,7 @@ export function mountDesktopShell() {
   const profView = document.getElementById('view-profile');
   if (profView) profView.innerHTML = DESKTOP_PROFILE_HTML;
 
+  document.getElementById('sb-install-btn')?.addEventListener('click', () => app.openInstallFlow?.('sidebar'));
   document.getElementById('sb-theme-btn')?.addEventListener('click', toggleTheme);
   document.getElementById('btn-quiz-theme')?.addEventListener('click', toggleTheme);
   document.getElementById('btn-glossary')?.addEventListener('click', () => app.openGlossaryModal?.());
@@ -188,6 +190,7 @@ export function mountDesktopShell() {
   app.updateActiveShell = updateDesktopShell;
   app.updateAnnBadge?.();
   app.updateAppShell?.();
+  app.syncInstallUI?.();
   if (state.view === 'subjects' && state.subjects.length) app.renderSubjects?.();
   if (state.view === 'topics' && state.activeSubjectId) app.renderTopics?.();
   if (state.view === 'quiz' && state.activeTopicId) app.renderQuiz?.();

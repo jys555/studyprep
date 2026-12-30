@@ -45,6 +45,11 @@ export const DESKTOP_SIDEBAR_HTML = `  <!-- Desktop Persistent Glass Sidebar (Ph
     <div class="flex flex-col gap-2 pt-4 border-t border-slate-200/70 dark:border-white/10 shrink-0">
       <div id="sidebar-social-proof" class="hidden" aria-hidden="true"></div>
 
+      <button id="sb-install-btn" type="button" aria-label="StudyPrep ilovasini o‘rnatish" class="hidden w-full items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-[#630ED4] dark:text-violet-300 bg-violet-500/10 hover:bg-violet-500/15 border border-violet-500/20 transition cursor-pointer">
+        <span class="material-symbols-outlined text-[18px] shrink-0">install_desktop</span>
+        <span class="truncate">Ilova sifatida o‘rnatish</span>
+      </button>
+
       <button id="sb-theme-btn" type="button" aria-label="Tungi va kunduzgi rejim" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-white/5 transition cursor-pointer">
         <svg class="w-[18px] h-[18px] block dark:hidden text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
         <svg class="w-[18px] h-[18px] hidden dark:block text-amber-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m0-11.314L7.05 7.05m9.9 9.9l1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>

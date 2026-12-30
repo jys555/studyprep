@@ -1168,6 +1168,7 @@ export function initProfile() {
   profileView?.addEventListener('click', (e) => {
     if (e.target.closest('#prof-btn-edit')) { openEditProfileModal(); return; }
     if (e.target.closest('#prof-btn-logout')) { openLogoutConfirm(); return; }
+    if (e.target.closest('#prof-btn-install')) { app.openInstallFlow?.('profile_mobile'); return; }
     if (e.target.closest('#prof-btn-coffee')) { openCoffeeModal('profile_mobile'); return; }
     if (e.target.closest('#btn-prof-verify-send') || e.target.closest('#btn-prof-verify-resend')) { handleSoftVerifySend(); return; }
     if (e.target.closest('#btn-prof-verify-submit')) { handleSoftVerifySubmit(); return; }

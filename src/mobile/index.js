@@ -73,6 +73,7 @@ export function updateMobileShell(showShell) {
   });
 
   syncMobileAuthCloseBtn();
+  app.syncInstallUI?.();
 }
 
 export function mountMobileShell() {

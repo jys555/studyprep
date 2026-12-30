@@ -48,6 +48,20 @@ export const MOBILE_PROFILE_HTML = `
     <div id="prof-mastery-list" class="flex flex-col gap-4"></div>
   </div>
 
+  <!-- Install App Card (auto-hidden if already installed) -->
+  <button id="prof-btn-install" type="button" class="hidden w-full rounded-2xl px-4 py-3.5 items-center justify-between gap-3 text-left bg-violet-500/10 hover:bg-violet-500/15 border border-violet-400/35 dark:border-violet-500/30 active:scale-[0.98] transition cursor-pointer">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-[#630ED4] text-white flex items-center justify-center shrink-0 shadow-sm shadow-violet-600/25">
+        <span class="material-symbols-outlined text-[20px]">download</span>
+      </div>
+      <div class="min-w-0">
+        <p class="text-[14px] leading-[19px] font-extrabold text-slate-900 dark:text-white truncate">Ilova sifatida o‘rnatish</p>
+        <p data-pwa-sub class="text-[11px] leading-[15px] font-medium text-slate-600 dark:text-slate-300 truncate">1 bosishda kirish · ~1 MB</p>
+      </div>
+    </div>
+    <span class="material-symbols-outlined text-[22px] text-[#630ED4] dark:text-violet-300 shrink-0" aria-hidden="true">chevron_right</span>
+  </button>
+
   <!-- Support / Buy Me a Coffee Card -->
   <button id="prof-btn-coffee" type="button" class="sp-coffee-btn w-full rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-amber-400/25 via-orange-400/20 to-amber-500/25 hover:from-amber-400/35 hover:to-orange-500/30 border border-amber-400/45 shadow-sm shadow-amber-500/15 active:scale-[0.98] transition cursor-pointer">
     <div class="flex items-center gap-3 min-w-0">
@@ -62,6 +76,7 @@ export function mountMobileProfile() {
   const host = document.getElementById('view-profile');
   if (!host) return;
   host.innerHTML = MOBILE_PROFILE_HTML;
+  app.syncInstallUI?.();
   if (state.view === 'profile' && state.user) {
     app.renderProfileView?.();
   }

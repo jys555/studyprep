@@ -653,6 +653,7 @@ document.getElementById('btn-finish-exit').addEventListener('click', () => {
   state.view = 'topics';
   app.renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => app.maybeShowInstallBanner?.('quiz_finish'), 700);
 });
 document.getElementById('btn-finish-wrong').addEventListener('click', () => {
   document.getElementById('finish-modal').classList.add('hidden');
