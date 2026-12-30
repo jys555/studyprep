@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { sbRest } from './supabase.js';
 
 const ALLOWED_ORIGINS = [
   'https://study-prep-b9f71.web.app',
@@ -45,6 +46,21 @@ export function escHtml(str) {
 export function safeError(err, fallback = 'Ichki server xatoligi') {
   if (err && err.status && err.status < 500 && err.message) return err.message;
   return fallback;
+}
+
+export function isTgBotEnabled() {
+  return String(process.env.TG_BOT_ENABLED || '').trim().toLowerCase() === 'true';
+}
+
+export async function assertTgVerified(uid) {
+  if (!isTgBotEnabled()) return;
+  const rows = await sbRest(`users?uid=eq.${encodeURIComponent(uid)}&select=tg_verified`);
+  if (!rows?.[0]?.tg_verified) {
+    const err = new Error('Platformadan foydalanish uchun avval Telegram bot orqali tasdiqlang');
+    err.status = 403;
+    err.code = 'TG_VERIFY_REQUIRED';
+    throw err;
+  }
 }
 
 export function verifyTelegramInitData(initDataStr, botToken) {

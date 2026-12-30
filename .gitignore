@@ -23,3 +23,8 @@ ui-debug.log
 Thumbs.db
 .vscode/
 .idea/
+dist/
+.vite/
+
+.vercel
+.env*

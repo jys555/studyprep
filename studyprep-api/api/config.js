@@ -10,8 +10,10 @@ export default async function handler(req, res) {
       sbRest('cohorts?select=year_code,label,course_num&is_active=eq.true&order=year_code.desc'),
       sbRest('groups?select=code,faculty_code,cohort_year,group_num&is_active=eq.true&order=group_num.asc')
     ]);
-    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
-    res.status(200).json({ ok: true, faculties, cohorts, groups });
+    const tgBotEnabled = String(process.env.TG_BOT_ENABLED || '').trim().toLowerCase() === 'true';
+    const tgBotUsername = String(process.env.TG_BOT_USERNAME || '').trim().replace(/^@/, '');
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+    res.status(200).json({ ok: true, faculties, cohorts, groups, tgBotEnabled, tgBotUsername });
   } catch (err) {
     res.status(500).json({ ok: false, error: safeError(err) });
   }

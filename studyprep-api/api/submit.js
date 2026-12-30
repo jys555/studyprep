@@ -1,4 +1,4 @@
-import { setCors, verifyFirebaseToken, getIsoWeekId, getUzDateStr, safeError } from './_lib/auth.js';
+import { setCors, verifyFirebaseToken, getIsoWeekId, getUzDateStr, safeError, isTgBotEnabled } from './_lib/auth.js';
 import { sbRest } from './_lib/supabase.js';
 
 export default async function handler(req, res) {
@@ -22,11 +22,12 @@ export default async function handler(req, res) {
       return res.status(400).json({ ok: false, error: 'Ball chegaradan tashqarida' });
     }
 
-    // Atomic 10-second anti-spam lock (prevents parallel race condition)
+    // Atomic 10-second anti-spam lock + server-side Telegram verification gate (0 extra DB round-trip)
     const nowIso = new Date().toISOString();
     const cutoffIso = new Date(Date.now() - 10000).toISOString();
+    const tgFilter = isTgBotEnabled() ? '&tg_verified=eq.true' : '';
     const lockedRows = await sbRest(
-      `users?uid=eq.${encodeURIComponent(authUser.uid)}&profile_v=gte.2&group_code=not.is.null&or=(last_submit_at.is.null,last_submit_at.lt.${encodeURIComponent(cutoffIso)})`,
+      `users?uid=eq.${encodeURIComponent(authUser.uid)}&profile_v=gte.2&group_code=not.is.null${tgFilter}&or=(last_submit_at.is.null,last_submit_at.lt.${encodeURIComponent(cutoffIso)})`,
       {
         method: 'PATCH',
         prefer: 'return=representation',
@@ -36,40 +37,52 @@ export default async function handler(req, res) {
 
     const user = Array.isArray(lockedRows) ? lockedRows[0] : null;
     if (!user) {
-      const check = await sbRest(`users?uid=eq.${encodeURIComponent(authUser.uid)}&select=profile_v,group_code,last_submit_at`);
+      const check = await sbRest(`users?uid=eq.${encodeURIComponent(authUser.uid)}&select=profile_v,group_code,tg_verified,last_submit_at`);
       const u0 = check[0];
       if (!u0 || u0.profile_v < 2 || !u0.group_code) {
         return res.status(400).json({ ok: false, error: 'Avval yo\'nalish va guruhingizni tanlang' });
       }
+      if (isTgBotEnabled() && !u0.tg_verified) {
+        return res.status(403).json({
+          ok: false,
+          code: 'TG_VERIFY_REQUIRED',
+          error: 'Platformadan foydalanish uchun avval Telegram bot orqali tasdiqlang'
+        });
+      }
       return res.status(429).json({ ok: false, error: 'Juda tez so\'rov yuborildi, 10 soniya kuting' });
     }
 
-    const pRows = await sbRest(
-      `topic_progress?uid=eq.${encodeURIComponent(authUser.uid)}&topic_id=eq.${encodeURIComponent(topicId)}&select=*`
-    );
-    const prev = pRows[0];
-    const prevBest = prev?.best_score || 0;
-    const newBest = Math.max(prevBest, correctCount);
-    const scoreDelta = Math.max(0, newBest - prevBest);
+    const isSprint = body.mode === 'sprint' || topicId.startsWith('sprint_');
+    let scoreDelta = 0;
 
-    const cleanAnsIds = answeredIds.filter((x) => typeof x === 'number' || typeof x === 'string').slice(0, 200);
-    const cleanWrgIds = wrongIds.filter((x) => typeof x === 'number' || typeof x === 'string').slice(0, 200);
-    const mergedAnswered = Array.from(new Set([...(prev?.answered_ids || []), ...cleanAnsIds])).slice(0, 250);
-    const cleanWrong = Array.from(new Set(cleanWrgIds)).slice(0, 200);
+    if (!isSprint) {
+      const pRows = await sbRest(
+        `topic_progress?uid=eq.${encodeURIComponent(authUser.uid)}&topic_id=eq.${encodeURIComponent(topicId)}&select=*`
+      );
+      const prev = pRows[0];
+      const prevBest = prev?.best_score || 0;
+      const newBest = Math.max(prevBest, correctCount);
+      scoreDelta = Math.max(0, newBest - prevBest);
 
-    await sbRest('topic_progress', {
-      method: 'POST',
-      prefer: 'resolution=merge-duplicates',
-      body: {
-        uid: authUser.uid,
-        topic_id: topicId,
-        best_score: newBest,
-        sessions_done: (prev?.sessions_done || 0) + 1,
-        answered_ids: mergedAnswered,
-        wrong_ids: cleanWrong,
-        updated_at: nowIso
-      }
-    });
+      const cleanAnsIds = answeredIds.filter((x) => typeof x === 'number' || typeof x === 'string').slice(0, 200);
+      const cleanWrgIds = wrongIds.filter((x) => typeof x === 'number' || typeof x === 'string').slice(0, 200);
+      const mergedAnswered = Array.from(new Set([...(prev?.answered_ids || []), ...cleanAnsIds])).slice(0, 250);
+      const cleanWrong = Array.from(new Set(cleanWrgIds)).slice(0, 200);
+
+      await sbRest('topic_progress', {
+        method: 'POST',
+        prefer: 'resolution=merge-duplicates',
+        body: {
+          uid: authUser.uid,
+          topic_id: topicId,
+          best_score: newBest,
+          sessions_done: (prev?.sessions_done || 0) + 1,
+          answered_ids: mergedAnswered,
+          wrong_ids: cleanWrong,
+          updated_at: nowIso
+        }
+      });
+    }
 
     const today = getUzDateStr();
     const yesterday = getUzDateStr(new Date(Date.now() - 86400 * 1000));

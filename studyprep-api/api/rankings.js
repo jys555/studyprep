@@ -1,5 +1,5 @@
-import { setCors, verifyFirebaseToken, getIsoWeekId, safeError } from './_lib/auth.js';
-import { sbRpc } from './_lib/supabase.js';
+import { setCors, verifyFirebaseToken, getIsoWeekId, safeError, assertTgVerified } from './_lib/auth.js';
+import { sbRpc, sbRest } from './_lib/supabase.js';
 
 export default async function handler(req, res) {
   if (setCors(req, res)) return;
@@ -21,6 +21,7 @@ export default async function handler(req, res) {
 
       if (scope === 'me') {
         const authUser = await verifyFirebaseToken(req);
+        await assertTgVerified(authUser.uid);
         const me = await sbRpc('get_brain_user_ranks', { p_uid: authUser.uid });
         res.setHeader('Cache-Control', 'private, no-store');
         return res.status(200).json({ ok: true, mode: 'brain', me });
@@ -41,6 +42,7 @@ export default async function handler(req, res) {
 
     if (scope === 'me') {
       const authUser = await verifyFirebaseToken(req);
+      await assertTgVerified(authUser.uid);
       const me = await sbRpc('get_user_ranks', { p_uid: authUser.uid, p_week_id: weekId });
       res.setHeader('Cache-Control', 'private, no-store');
       return res.status(200).json({ ok: true, weekId, me });
@@ -51,13 +53,46 @@ export default async function handler(req, res) {
       ? Number(rawCohort)
       : null;
 
-    const snapshot = await sbRpc('get_rankings_snapshot', {
-      p_week_id: weekId,
-      p_cohort_year: cohortNum
-    });
+    const [snapshot, usersRows, botRows] = await Promise.all([
+      sbRpc('get_rankings_snapshot', {
+        p_week_id: weekId,
+        p_cohort_year: cohortNum
+      }),
+      sbRest('users?select=tg_chat_id&limit=5000').catch(() => []),
+      sbRest('bot_subscribers?select=chat_id&limit=5000').catch(() => [])
+    ]);
+
+    const uList = Array.isArray(usersRows) ? usersRows : [];
+    const bList = Array.isArray(botRows) ? botRows : [];
+    const linkedChats = new Set();
+    for (const row of uList) {
+      if (row?.tg_chat_id !== null && row?.tg_chat_id !== undefined && row?.tg_chat_id !== '') {
+        linkedChats.add(String(row.tg_chat_id));
+      }
+    }
+    let botOnlyCount = 0;
+    const seenBotChats = new Set();
+    for (const row of bList) {
+      if (row?.chat_id === null || row?.chat_id === undefined || row?.chat_id === '') continue;
+      const cid = String(row.chat_id);
+      if (!linkedChats.has(cid) && !seenBotChats.has(cid)) {
+        seenBotChats.add(cid);
+        botOnlyCount += 1;
+      }
+    }
+    const uniqueTotal = uList.length + botOnlyCount;
+
+    if (snapshot && typeof snapshot === 'object' && uniqueTotal > 0) {
+      const baseStats = snapshot.stats && typeof snapshot.stats === 'object' ? snapshot.stats : {};
+      snapshot.stats = {
+        ...baseStats,
+        totalAllUsers: Math.max(Number(baseStats.totalAllUsers || 0), uniqueTotal)
+      };
+    }
+
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
     res.status(200).json({ ok: true, ...snapshot });
   } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: safeError(err) });
+    res.status(err.status || 500).json({ ok: false, ...(err.code ? { code: err.code } : {}), error: safeError(err) });
   }
 }

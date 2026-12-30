@@ -69,6 +69,7 @@ export default async function handler(req, res) {
 
     let sent = 0;
     const failed = [];
+    const blockedChatIds = [];
     const CHUNK = 25;
 
     for (let i = 0; i < recipients.length; i += CHUNK) {
@@ -89,6 +90,9 @@ export default async function handler(req, res) {
           if (j.ok) {
             sent += 1;
           } else {
+            if (j.error_code === 403 || r.status === 403) {
+              blockedChatIds.push(u.tg_chat_id);
+            }
             failed.push({
               name: u.display_name,
               group: u.group_code || '-',
@@ -106,7 +110,21 @@ export default async function handler(req, res) {
       }
     }
 
-    res.status(200).json({ ok: true, total: recipients.length, sent, failedCount: failed.length, failed });
+    // Automatically revoke tg_verified for users who blocked the bot (403)
+    if (blockedChatIds.length > 0) {
+      const nowIso = new Date().toISOString();
+      const uniqueBlocked = Array.from(new Set(blockedChatIds)).filter((id) => /^\d{4,20}$/.test(id));
+      for (let i = 0; i < uniqueBlocked.length; i += 100) {
+        const batch = uniqueBlocked.slice(i, i + 100).join(',');
+        await sbRest(`users?tg_chat_id=in.(${batch})`, {
+          method: 'PATCH',
+          prefer: 'return=minimal',
+          body: { tg_verified: false, updated_at: nowIso }
+        }).catch(() => {});
+      }
+    }
+
+    res.status(200).json({ ok: true, total: recipients.length, sent, failedCount: failed.length, blockedRevoked: blockedChatIds.length, failed });
   } catch (err) {
     res.status(err.status || 500).json({ ok: false, error: safeError(err) });
   }

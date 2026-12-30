@@ -60,6 +60,7 @@ export default async function handler(req, res) {
       } catch (_) {}
 
       const recipients = Array.from(chatSet);
+      const blockedChatIds = [];
       const CHUNK = 25;
       for (let i = 0; i < recipients.length; i += CHUNK) {
         const slice = recipients.slice(i, i + CHUNK);
@@ -76,10 +77,27 @@ export default async function handler(req, res) {
               })
             });
             const j = await r.json();
-            if (j.ok) telegramSent += 1;
+            if (j.ok) {
+              telegramSent += 1;
+            } else if (j.error_code === 403 || r.status === 403) {
+              blockedChatIds.push(chatId);
+            }
           } catch (_) {}
         }));
         if (i + CHUNK < recipients.length) await new Promise((r) => setTimeout(r, 1100));
+      }
+
+      if (blockedChatIds.length > 0) {
+        const nowIso = new Date().toISOString();
+        const uniqueBlocked = Array.from(new Set(blockedChatIds)).filter((id) => /^\d{4,20}$/.test(id));
+        for (let i = 0; i < uniqueBlocked.length; i += 100) {
+          const batch = uniqueBlocked.slice(i, i + 100).join(',');
+          await sbRest(`users?tg_chat_id=in.(${batch})`, {
+            method: 'PATCH',
+            prefer: 'return=minimal',
+            body: { tg_verified: false, updated_at: nowIso }
+          }).catch(() => {});
+        }
       }
     }
 

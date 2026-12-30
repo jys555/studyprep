@@ -1,0 +1,24 @@
+{
+  "name": "StudyPrep — Fanlar va Imtihon Testlari",
+  "short_name": "StudyPrep",
+  "description": "Imtihon testlari, Brain Games va haftalik reyting platformasi.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#020617",
+  "theme_color": "#630ED4",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/logo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

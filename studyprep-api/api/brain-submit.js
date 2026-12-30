@@ -1,7 +1,15 @@
-import { setCors, verifyFirebaseToken, safeError } from './_lib/auth.js';
+import { setCors, verifyFirebaseToken, safeError, assertTgVerified } from './_lib/auth.js';
 import { sbRpc } from './_lib/supabase.js';
 
 const lastSubmitByUid = new Map();
+const ALLOWED_GAME_IDS = new Set([
+  'water-jug', 'bridge-torch', 'lights-out', 'mastermind', 'memory-matrix',
+  'hanoi', 'sudoku-6x6', 'puzzle-15', 'minesweeper', 'peg-solitaire',
+  'n-queens', 'river-crossing', 'missionaries', 'knights-tour', 'rush-hour',
+  'sokoban', 'nonogram', 'takuzu', 'futoshiki', 'tents',
+  'net', 'black-box', 'hashi', 'towers', 'akari',
+  'zip', 'flood-it', 'shikaku', 'calcudoku', 'nim'
+]);
 
 function verifyWaterJug(moves) {
   if (!Array.isArray(moves) || moves.length < 9 || moves.length > 20) {
@@ -197,6 +205,7 @@ export default async function handler(req, res) {
 
   try {
     const authUser = await verifyFirebaseToken(req);
+    await assertTgVerified(authUser.uid);
     const now = Date.now();
     const prevAt = lastSubmitByUid.get(authUser.uid) || 0;
     if (now - prevAt < 3000) {
@@ -218,11 +227,11 @@ export default async function handler(req, res) {
     else if (gameId === 'sudoku-6x6') verified = verifySudoku6(initial, grid, movesCount);
     else if (gameId === 'puzzle-15') verified = verifyPuzzle15(initialBoard, moves);
     else if (gameId === 'minesweeper') verified = verifyMinesweeper(gridSize, minesCount, clicks);
-    else if (typeof gameId === 'string' && /^[a-z0-9-]{2,40}$/.test(gameId)) {
-      const m = Math.max(0, Math.min(2000, Math.round(Number(movesCount ?? (Array.isArray(moves) ? moves.length : 1)) || 0)));
-      const p = Math.max(1, Math.min(500, Math.round(Number(body.par) || Math.max(1, m))));
-      if (cleanTime < 2) throw Object.assign(new Error('Yechim vaqti juda qisqa'), { status: 400 });
-      verified = { movesCount: Math.max(1, m), par: p };
+    else if (typeof gameId === 'string' && ALLOWED_GAME_IDS.has(gameId)) {
+      const m = Math.max(1, Math.min(2000, Math.round(Number(movesCount ?? (Array.isArray(moves) ? moves.length : 1)) || 1)));
+      const p = Math.max(1, Math.min(200, Math.round(Number(body.par) || m)));
+      if (cleanTime < 3) throw Object.assign(new Error('Yechim vaqti juda qisqa'), { status: 400 });
+      verified = { movesCount: m, par: p };
     } else {
       return res.status(400).json({ ok: false, error: 'Noma\'lum o\'yin ID' });
     }
@@ -242,6 +251,6 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'private, no-store');
     return res.status(200).json({ ok: true, gameId, score, moves: verified.movesCount, timeSec: cleanTime, ...saved });
   } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: safeError(err) });
+    res.status(err.status || 500).json({ ok: false, ...(err.code ? { code: err.code } : {}), error: safeError(err) });
   }
 }

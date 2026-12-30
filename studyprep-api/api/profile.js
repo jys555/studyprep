@@ -1,4 +1,4 @@
-import { setCors, verifyFirebaseToken, verifyTelegramInitData, safeError } from './_lib/auth.js';
+import { setCors, verifyFirebaseToken, verifyTelegramInitData, safeError, isTgBotEnabled } from './_lib/auth.js';
 import { sbRest } from './_lib/supabase.js';
 
 export default async function handler(req, res) {
@@ -11,11 +11,31 @@ export default async function handler(req, res) {
         sbRest(`users?uid=eq.${encodeURIComponent(authUser.uid)}&select=*`),
         sbRest(`topic_progress?uid=eq.${encodeURIComponent(authUser.uid)}&select=topic_id,best_score,sessions_done,answered_ids,wrong_ids,updated_at`)
       ]);
+      let userRow = rows[0] || null;
+      if (userRow) {
+        const patch = {};
+        if (!userRow.email_verified && authUser.emailVerified) patch.email_verified = true;
+        if (userRow.tg_chat_id && !userRow.tg_username) {
+          const subRows = await sbRest(`bot_subscribers?chat_id=eq.${encodeURIComponent(userRow.tg_chat_id)}&select=username&limit=1`).catch(() => []);
+          const subUser = String(subRows?.[0]?.username || '').trim().replace(/^@/, '').slice(0, 64);
+          if (subUser) patch.tg_username = subUser;
+        }
+        if (Object.keys(patch).length > 0) {
+          patch.updated_at = new Date().toISOString();
+          const patched = await sbRest(`users?uid=eq.${encodeURIComponent(authUser.uid)}`, {
+            method: 'PATCH',
+            prefer: 'return=representation',
+            body: patch
+          }).catch(() => null);
+          if (Array.isArray(patched) && patched[0]) userRow = patched[0];
+        }
+      }
       res.setHeader('Cache-Control', 'private, no-store');
       return res.status(200).json({
         ok: true,
-        user: rows[0] || null,
-        progress: Array.isArray(progressRows) ? progressRows : []
+        user: userRow,
+        progress: Array.isArray(progressRows) ? progressRows : [],
+        tgBotEnabled: isTgBotEnabled()
       });
     }
 
@@ -64,10 +84,14 @@ export default async function handler(req, res) {
 
     // Only accept tg_chat_id when cryptographically signed by Telegram WebApp initData
     let verifiedTgId = existing?.tg_chat_id || null;
+    let verifiedTgUsername = existing?.tg_username || null;
+    let isTgVerified = Boolean(existing?.tg_verified);
     if (typeof tgInitData === 'string' && tgInitData.length > 0) {
       const tgUser = verifyTelegramInitData(tgInitData, process.env.BOT_TOKEN || '');
       if (tgUser && /^\d{4,20}$/.test(tgUser.id)) {
         verifiedTgId = tgUser.id;
+        if (tgUser.username) verifiedTgUsername = String(tgUser.username).trim().replace(/^@/, '').slice(0, 64);
+        isTgVerified = true;
       }
     }
 
@@ -76,13 +100,27 @@ export default async function handler(req, res) {
       ? displayName.trim().slice(0, 60)
       : (existing?.display_name || authUser.name || 'Talaba').slice(0, 60);
 
+    let isEmailVerified = Boolean(existing?.email_verified || authUser.emailVerified);
+    if (!isEmailVerified && authUser.email) {
+      const recentCutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+      const verifiedOtps = await sbRest(
+        `email_otps?email=eq.${encodeURIComponent(authUser.email)}&code_hash=neq.existing_account_notice&consumed_at=gte.${encodeURIComponent(recentCutoff)}&select=id&limit=1`
+      ).catch(() => []);
+      if (Array.isArray(verifiedOtps) && verifiedOtps.length > 0) {
+        isEmailVerified = true;
+      }
+    }
+
     const payload = {
       uid: authUser.uid,
       display_name: cleanName,
       email: authUser.email || existing?.email || null,
+      email_verified: isEmailVerified,
       photo_url: authUser.picture || existing?.photo_url || null,
       is_admin: authUser.isAdmin,
       tg_chat_id: verifiedTgId,
+      tg_username: verifiedTgUsername,
+      tg_verified: isTgVerified,
       updated_at: new Date().toISOString()
     };
 

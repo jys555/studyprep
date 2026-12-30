@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 22 56 56" fill="none">
+  <defs>
+    <linearGradient id="spTopBar" x1="69.58" y1="24.76" x2="27.98" y2="52.78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B43FF"/>
+      <stop offset="55%" stop-color="#6E3BF2"/>
+      <stop offset="100%" stop-color="#4B38D4"/>
+    </linearGradient>
+    <linearGradient id="spTopArm" x1="27.98" y1="44" x2="47.85" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4C36CC"/>
+      <stop offset="55%" stop-color="#6E3DF0"/>
+      <stop offset="100%" stop-color="#8842FF"/>
+    </linearGradient>
+    <linearGradient id="spBotBar" x1="30.18" y1="75.15" x2="71.97" y2="46.88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8C43FF"/>
+      <stop offset="55%" stop-color="#6C3BF0"/>
+      <stop offset="100%" stop-color="#4937D2"/>
+    </linearGradient>
+    <linearGradient id="spBotArm" x1="71.97" y1="55" x2="52.15" y2="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4C36CC"/>
+      <stop offset="55%" stop-color="#6F3DF2"/>
+      <stop offset="100%" stop-color="#8943FF"/>
+    </linearGradient>
+    <linearGradient id="spFoldBright" x1="27.98" y1="40.48" x2="37.40" y2="52.78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9B51FF"/>
+      <stop offset="100%" stop-color="#7B3DFB"/>
+    </linearGradient>
+    <linearGradient id="spFoldBrightR" x1="71.97" y1="59.23" x2="62.55" y2="46.88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9B51FF"/>
+      <stop offset="100%" stop-color="#7B3DFB"/>
+    </linearGradient>
+  </defs>
+  <!-- Top S-ribbon -->
+  <polygon points="51.32,24.76 69.58,24.76 27.98,52.78 27.98,40.48" fill="url(#spTopBar)"/>
+  <polygon points="27.98,40.48 47.85,53.71 43.16,62.94 27.98,52.78" fill="url(#spTopArm)"/>
+  <polygon points="27.98,40.48 37.40,46.53 27.98,52.78" fill="url(#spFoldBright)"/>
+  <!-- Bottom S-ribbon (180-degree twin) -->
+  <polygon points="71.97,46.88 71.97,59.23 48.29,75.20 30.18,75.15" fill="url(#spBotBar)"/>
+  <polygon points="56.88,36.82 71.97,46.88 71.97,59.23 52.15,46.09" fill="url(#spBotArm)"/>
+  <polygon points="71.97,46.88 62.55,53.12 71.97,59.23" fill="url(#spFoldBrightR)"/>
+</svg>

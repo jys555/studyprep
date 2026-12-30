@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#020617">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="StudyPrep">
+  <title>StudyPrep — Fanlar va Imtihon Testlari Portali</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <link rel="preload" as="image" href="/assets/onboarding/splash-campus.webp" fetchpriority="high">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('studyprep_theme');
+        if (t !== 'light') {
+          document.documentElement.classList.add('dark');
+        }
+        var raw = localStorage.getItem('studyprep_user_cache');
+        if (raw) {
+          document.documentElement.classList.add('sp-boot-signed-in');
+          try { window.__spBootUser = JSON.parse(raw); } catch(e) {}
+        }
+      } catch(e) {}
+    })();
+  </script>
+  <style id="sp-critical-boot-css">
+    html.sp-boot-signed-in #sp-boot-splash { display: none !important; }
+    html:not(.sp-boot-signed-in), html:not(.sp-boot-signed-in) body { overflow: hidden !important; height: 100%; }
+    html.dark, html.dark body { background-color: #020617; color: #f1f5f9; }
+    html:not(.dark), html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
+    @media (min-width: 1024px) {
+      html.sp-boot-signed-in body:not(.sp-focus-mode):not(.sp-brain-focus) { padding-left: 16rem; }
+    }
+    @keyframes spShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .sp-skel {
+      background: linear-gradient(90deg, rgba(148,163,184,0.14) 25%, rgba(148,163,184,0.26) 50%, rgba(148,163,184,0.14) 75%);
+      background-size: 200% 100%;
+      animation: spShimmer 1.45s ease-in-out infinite;
+    }
+    .dark .sp-skel {
+      background: linear-gradient(90deg, rgba(148,163,184,0.08) 25%, rgba(148,163,184,0.18) 50%, rgba(148,163,184,0.08) 75%);
+      background-size: 200% 100%;
+    }
+    html, body { overflow-x: clip; max-width: 100%; }
+    * { scrollbar-width: thin; scrollbar-color: rgba(99, 14, 212, 0.28) transparent; }
+    .dark * { scrollbar-color: rgba(167, 139, 250, 0.28) transparent; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 14, 212, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 14, 212, 0.58); }
+    .dark ::-webkit-scrollbar-thumb { background: rgba(167, 139, 250, 0.28); }
+    .dark ::-webkit-scrollbar-thumb:hover { background: rgba(167, 139, 250, 0.58); }
+  </style>
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  <link rel="stylesheet" href="/src/shared/styles/main.css">
+  <link rel="stylesheet" href="/src/desktop/desktop.css">
+  <link rel="stylesheet" href="/src/mobile/mobile.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="/assets/rewards.css">
+  <script src="/assets/rewards.js"></script>
+  <link rel="stylesheet" href="/assets/onboarding/onboarding.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Frame-0 Cinematic Brand Boot Splash (Sharp campus photo -> colorless glass frost -> pure vector brand unveil) -->
+  <div id="sp-boot-splash" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0B1020;">
+    <img id="sp-boot-bg-img" src="/assets/onboarding/splash-campus.webp" alt="" fetchpriority="high" decoding="async" class="sp-boot-bg-img">
+    <div class="sp-boot-frost"></div>
+    <div class="sp-boot-inner">
+      <div class="sp-boot-logo-wrap">
+        <img src="/assets/logo-mark.svg" alt="StudyPrep" class="sp-boot-logo">
+        <span class="sp-boot-wordmark-mask"><span class="sp-boot-wordmark">StudyPrep</span></span>
+      </div>
+      <div class="sp-boot-rule"></div>
+      <span class="sp-boot-sub">Smart Campus Prep</span>
+    </div>
+  </div>
+
+
+  <!-- Dynamic Device Shell Mount Slot (Desktop >=1024px OR Mobile <1024px — never both) -->
+  <div id="sp-shell-mount" class="contents" style="display:contents;"></div>
+
+
+  <!-- Main Content -->
+  <div id="sp-main-wrap" class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-24 lg:pb-10">
+    <!-- Skeleton Shimmer Loader -->
+    <div id="loading-banner" class="space-y-5" aria-busy="true" aria-label="Yuklanmoqda">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between"><div class="h-5 w-20 rounded-full sp-skel"></div><div class="h-4 w-24 rounded-md sp-skel"></div></div>
+          <div class="h-5 w-3/4 rounded-lg sp-skel"></div>
+          <div class="h-2 w-full rounded-full sp-skel"></div>
+          <div class="flex items-center justify-between pt-1"><div class="h-3.5 w-28 rounded-md sp-skel"></div><div class="h-8 w-24 rounded-xl sp-skel"></div></div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between"><div class="h-5 w-20 rounded-full sp-skel"></div><div class="h-4 w-24 rounded-md sp-skel"></div></div>
+          <div class="h-5 w-2/3 rounded-lg sp-skel"></div>
+          <div class="h-2 w-full rounded-full sp-skel"></div>
+          <div class="flex items-center justify-between pt-1"><div class="h-3.5 w-28 rounded-md sp-skel"></div><div class="h-8 w-24 rounded-xl sp-skel"></div></div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-4 hidden lg:block">
+          <div class="flex items-center justify-between"><div class="h-5 w-20 rounded-full sp-skel"></div><div class="h-4 w-24 rounded-md sp-skel"></div></div>
+          <div class="h-5 w-4/5 rounded-lg sp-skel"></div>
+          <div class="h-2 w-full rounded-full sp-skel"></div>
+          <div class="flex items-center justify-between pt-1"><div class="h-3.5 w-28 rounded-md sp-skel"></div><div class="h-8 w-24 rounded-xl sp-skel"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Views injected synchronously before shared modules via src/desktop/views.js -->
+  </div>
+
+  <!-- Shared & Auth Modals injected synchronously via src/shared/modals.js -->
+
+  <script type="module" src="/src/main.js"></script>
+  <script defer src="/assets/onboarding/onboarding.js"></script>
+  <script src="/snow-mode.js" defer></script>
+</body>
+</html>
