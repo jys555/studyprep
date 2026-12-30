@@ -1,15 +1,70 @@
 import crypto from 'node:crypto';
 import { sbRest } from './_lib/supabase.js';
+import { PROJECT_ID, APP_URL } from './_lib/auth.js';
 
 const VERIFY_START_RE = /^\/start(?:@\w+)?\s+verify_([0-9a-f]{32})$/i;
 const UNLINK_RE = /^\/unlink(?:@\w+)?$/i;
+const GENERIC_CMD_RE = /^\/([a-z0-9_]{1,32})(?:@\w+)?(?:\s|$)/i;
 
-async function sendTelegramMessage(chatId, text) {
+const FIRESTORE_BOT_CMD_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/stats/bot_commands`;
+
+const DEFAULT_WEB_MARKUP = {
+  inline_keyboard: [[
+    { text: '🚀 Mini App', web_app: { url: APP_URL } },
+    { text: '🌐 Web (PC)', url: APP_URL }
+  ]]
+};
+
+const DEFAULT_BOT_COMMANDS = {
+  start: {
+    text: `Assalomu alaykum! StudyPrep botiga xush kelibsiz 👋\n\nStudyPrep web, best on pc — ${APP_URL}\n\nHisobingizni tasdiqlash uchun saytdagi «Telegram orqali tasdiqlash» tugmasi orqali kiring.`,
+    showButtons: true
+  },
+  start_linked: {
+    text: `✅ Hisobingiz tasdiqlangan va faol. StudyPrep platformasidan foydalanishingiz mumkin.\n\nStudyPrep web, best on pc — ${APP_URL}`,
+    showButtons: true
+  }
+};
+
+let botCmdCache = null;
+let botCmdCacheAt = 0;
+
+async function loadBotCommands() {
+  const now = Date.now();
+  if (botCmdCache && (now - botCmdCacheAt) < 20000) return botCmdCache;
+  const merged = {
+    start: { ...DEFAULT_BOT_COMMANDS.start },
+    start_linked: { ...DEFAULT_BOT_COMMANDS.start_linked }
+  };
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    const resp = await fetch(FIRESTORE_BOT_CMD_URL, { signal: ctrl.signal }).finally(() => clearTimeout(timer));
+    if (resp.ok) {
+      const docJson = await resp.json();
+      const entries = docJson?.fields?.commands?.mapValue?.fields || {};
+      for (const [rawKey, val] of Object.entries(entries)) {
+        const key = String(rawKey || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 32);
+        if (!key || key === 'unlink') continue;
+        const f = val?.mapValue?.fields || {};
+        const txt = typeof f.text?.stringValue === 'string' ? f.text.stringValue.trim() : '';
+        if (!txt) continue;
+        const showButtons = f.showButtons?.booleanValue !== false;
+        merged[key] = { text: txt, showButtons };
+      }
+    }
+  } catch (e) {}
+  botCmdCache = merged;
+  botCmdCacheAt = now;
+  return merged;
+}
+
+async function sendTelegramMessage(chatId, text, extra = {}) {
   if (!process.env.BOT_TOKEN) return;
   await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text })
+    body: JSON.stringify({ chat_id: chatId, text, ...extra })
   }).catch(() => {});
 }
 
@@ -69,7 +124,8 @@ async function handleVerifyDeepLink(chatId, token, username = '') {
 
   await sendTelegramMessage(
     chatId,
-    '✅ Hisobingiz muvaffaqiyatli tasdiqlandi! Endi saytga qaytib «Tasdiqlashni tekshirish» tugmasini bosing.'
+    `✅ Hisobingiz muvaffaqiyatli tasdiqlandi! Endi saytga qaytib «Tasdiqlashni tekshirish» tugmasini bosing.\n\nStudyPrep web, best on pc — ${APP_URL}`,
+    { reply_markup: DEFAULT_WEB_MARKUP }
   );
 }
 
@@ -169,19 +225,42 @@ export default async function handler(req, res) {
           if (!linked.tg_verified) {
             await sendTelegramMessage(
               chatId,
-              '✅ Hisobingiz qayta tasdiqlandi! Saytga qaytib «Tasdiqlashni tekshirish» tugmasini bosing — barcha natijalaringiz saqlangan.'
+              `✅ Hisobingiz qayta tasdiqlandi! Saytga qaytib «Tasdiqlashni tekshirish» tugmasini bosing — barcha natijalaringiz saqlangan.\n\nStudyPrep web, best on pc — ${APP_URL}`,
+              { reply_markup: DEFAULT_WEB_MARKUP }
             );
           } else {
+            const cmds = await loadBotCommands();
+            const reply = cmds.start_linked || DEFAULT_BOT_COMMANDS.start_linked;
             await sendTelegramMessage(
               chatId,
-              '✅ Hisobingiz tasdiqlangan va faol. StudyPrep platformasidan foydalanishingiz mumkin.'
+              reply.text,
+              reply.showButtons ? { reply_markup: DEFAULT_WEB_MARKUP } : {}
             );
           }
         } else {
+          const cmds = await loadBotCommands();
+          const reply = cmds.start || DEFAULT_BOT_COMMANDS.start;
           await sendTelegramMessage(
             chatId,
-            'Assalomu alaykum! Hisobingizni tasdiqlash uchun StudyPrep saytidagi «Telegram orqali tasdiqlash» tugmasi orqali kiring.'
+            reply.text,
+            reply.showButtons ? { reply_markup: DEFAULT_WEB_MARKUP } : {}
           );
+        }
+      } else {
+        const cmdMatch = text.match(GENERIC_CMD_RE);
+        if (cmdMatch) {
+          const cmdKey = cmdMatch[1].toLowerCase();
+          if (cmdKey !== 'start' && cmdKey !== 'start_linked' && cmdKey !== 'unlink') {
+            const cmds = await loadBotCommands();
+            const custom = cmds[cmdKey];
+            if (custom?.text) {
+              await sendTelegramMessage(
+                chatId,
+                custom.text,
+                custom.showButtons ? { reply_markup: DEFAULT_WEB_MARKUP } : {}
+              );
+            }
+          }
         }
       }
     }

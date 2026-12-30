@@ -302,6 +302,38 @@ export const ADMIN_VIEW_HTML = `    <!-- VIEW 5: FULL DEDICATED ADMIN PAGE -->
             <div id="admin-announcements-list" class="space-y-3"></div>
           </div>
         </div>
+
+        <!-- Bot Commands Manager (/start, /start_linked, /help, /web, ...) -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🤖 Telegram bot buyruqlari</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Qaysi buyruqda (<code class="font-mono">/start</code>, <code class="font-mono">/help</code>, <code class="font-mono">/web</code>...) qanday javob chiqishini boshqaring</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <form id="form-adm-bot-cmd" class="lg:col-span-5 glass-sub rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 id="adm-bot-cmd-form-title" class="text-sm font-extrabold text-slate-900 dark:text-white">Buyruq qo‘shish / tahrirlash</h3>
+                <button id="btn-adm-bot-cmd-cancel" type="button" class="hidden text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">Bekor qilish</button>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Buyruq (masalan: /help, /web)</label>
+                <input id="adm-bot-cmd-name" type="text" required placeholder="/help" class="w-full px-3 py-2 rounded-xl border border-slate-300/80 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#630ED4]">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Bot javob matni</label>
+                <textarea id="adm-bot-cmd-text" rows="5" required placeholder="Bot foydalanuvchiga yuboradigan matn..." class="w-full px-3 py-2 rounded-xl border border-slate-300/80 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#630ED4]"></textarea>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
+                <input id="adm-bot-cmd-btns" type="checkbox" checked class="rounded text-[#630ED4] focus:ring-[#630ED4]">
+                <span>«🚀 Mini App» va «🌐 Web (PC)» tugmalarini ko‘rsatish</span>
+              </label>
+              <button type="submit" class="w-full py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#630ED4] hover:bg-[#7C3AED] text-white transition cursor-pointer">Saqlash</button>
+            </form>
+            <div id="adm-bot-cmd-list" class="lg:col-span-7 space-y-2.5"></div>
+          </div>
+        </div>
       </div>
 
       <!-- ADMIN TAB 5: BILLBOARD / CAROUSEL BANNER MANAGER -->

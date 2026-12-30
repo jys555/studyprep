@@ -9,7 +9,8 @@ const ALLOWED_ORIGINS = [
 ];
 const PREVIEW_ORIGIN_RE = /^https:\/\/study-prep-b9f71--[a-z0-9-]+\.web\.app$/;
 
-const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'study-prep-b9f71';
+export const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'study-prep-b9f71';
+export const APP_URL = `${ALLOWED_ORIGINS[0]}/`;
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'jumanovyashnarbek55@gmail.com').toLowerCase();
 
 let cachedCerts = null;

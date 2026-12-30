@@ -4,6 +4,7 @@ import { initAdminCrud } from './crud.js';
 import { initAdminAnnouncements } from './announcements.js';
 import { initAdminLeads } from './leads.js';
 import { initAdminBillboard } from './billboard.js';
+import { initAdminBotCommands } from './bot-commands.js';
 
 let mounted = false;
 
@@ -21,6 +22,7 @@ export function mountAdminPanel() {
 
   const crud = initAdminCrud();
   initAdminAnnouncements({ showAdminMsg: crud.showAdminMsg });
+  initAdminBotCommands({ showAdminMsg: crud.showAdminMsg });
   initAdminLeads();
   initAdminBillboard({ showAdminMsg: crud.showAdminMsg });
 }
