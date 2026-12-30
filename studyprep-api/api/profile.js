@@ -82,16 +82,31 @@ export default async function handler(req, res) {
       }
     }
 
-    // Only accept tg_chat_id when cryptographically signed by Telegram WebApp initData
+    // Only accept tg_chat_id when cryptographically signed by Telegram WebApp initData.
+    // Never silently overwrite an existing linked tg_chat_id with a different Telegram account,
+    // and never bind a tg_chat_id that is already linked to another StudyPrep user.
     let verifiedTgId = existing?.tg_chat_id || null;
     let verifiedTgUsername = existing?.tg_username || null;
     let isTgVerified = Boolean(existing?.tg_verified);
     if (typeof tgInitData === 'string' && tgInitData.length > 0) {
       const tgUser = verifyTelegramInitData(tgInitData, process.env.BOT_TOKEN || '');
       if (tgUser && /^\d{4,20}$/.test(tgUser.id)) {
-        verifiedTgId = tgUser.id;
-        if (tgUser.username) verifiedTgUsername = String(tgUser.username).trim().replace(/^@/, '').slice(0, 64);
-        isTgVerified = true;
+        const cleanTgUsername = tgUser.username
+          ? String(tgUser.username).trim().replace(/^@/, '').slice(0, 64)
+          : null;
+        if (!existing?.tg_chat_id) {
+          const conflicting = await sbRest(
+            `users?tg_chat_id=eq.${encodeURIComponent(tgUser.id)}&uid=neq.${encodeURIComponent(authUser.uid)}&select=uid&limit=1`
+          ).catch(() => []);
+          if (!Array.isArray(conflicting) || conflicting.length === 0) {
+            verifiedTgId = tgUser.id;
+            if (cleanTgUsername) verifiedTgUsername = cleanTgUsername;
+            isTgVerified = true;
+          }
+        } else if (String(existing.tg_chat_id) === String(tgUser.id)) {
+          if (cleanTgUsername) verifiedTgUsername = cleanTgUsername;
+          isTgVerified = true;
+        }
       }
     }
 

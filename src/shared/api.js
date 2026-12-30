@@ -1,4 +1,4 @@
-import { auth, db, doc, getDoc, setDoc, collection, getDocs, serverTimestamp } from './firebase.js';
+import { auth, db, doc, getDoc, setDoc, collection, getDocs, serverTimestamp, signOut } from './firebase.js';
 import { state, sp2, STUDYPREP_API, isAdmin, app } from './state.js';
 import { lsGet, lsSet, normalizeGlossary } from './utils.js';
 
@@ -16,8 +16,19 @@ function hydrateFromLocalCache() {
     }
   } catch (e) {}
   try {
+    const activeTgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+    let tgMismatch = false;
+    if (activeTgId) {
+      const rawProf = lsGet('studyprep_profile_v2_cache');
+      if (rawProf) {
+        const p = JSON.parse(rawProf);
+        if (p?.tg_chat_id && String(p.tg_chat_id) !== String(activeTgId)) {
+          tgMismatch = true;
+        }
+      }
+    }
     const rawUser = lsGet('studyprep_user_cache');
-    if (rawUser) {
+    if (rawUser && !tgMismatch) {
       const u = JSON.parse(rawUser);
       if (u && u.uid) {
         state.user = u;
@@ -289,13 +300,27 @@ async function syncProfileV2() {
       state.progressByTopic = merged;
       saveLocalProgress(state.user.uid);
     }
-    const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || null;
+    const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id ? String(window.Telegram.WebApp.initDataUnsafe.user.id) : null;
+    // Agar foydalanuvchi Telegramda boshqa akkauntga o'tib Mini App ochgan bo'lsa,
+    // umumiy WebView sessiyasidagi eski StudyPrep akkauntini ustidan yozmasdan xavfsiz chiqarib yuboramiz.
+    if (tgId && sp2.profile?.tg_chat_id && String(sp2.profile.tg_chat_id) !== tgId) {
+      try {
+        localStorage.removeItem('studyprep_user_cache');
+        localStorage.removeItem('studyprep_profile_v2_cache');
+        localStorage.removeItem('studyprep_ann_last_seen');
+      } catch (e) {}
+      sp2.profile = null; sp2.myRanks = null; sp2.rankings = null; sp2.rankingsAt = 0; sp2.sprintSession = null;
+      document.getElementById('onboarding-modal')?.classList.add('hidden');
+      document.getElementById('tg-gate-modal')?.classList.add('hidden');
+      await signOut(auth);
+      return;
+    }
     if (sp2.profile && sp2.profile.profile_v >= 2) {
       state.user.group = sp2.profile.group_code;
       state.user.faculty = sp2.profile.faculty_code;
       lsSet('studyprep_user_cache', JSON.stringify(state.user));
-      // Agar Telegram Mini App orqali kirgan bo'lsa, tg_chat_id va tg_verified fonda avtomatik yangilanadi
-      if (tgId && (String(sp2.profile.tg_chat_id || '') !== String(tgId) || !sp2.profile.tg_verified)) {
+      // Faqat hali Telegramga ulanmagan yoki aynan shu tgId tasdiqlanmagan bo'lsa fonda bog'laydi
+      if (tgId && (!sp2.profile.tg_chat_id || (String(sp2.profile.tg_chat_id) === tgId && !sp2.profile.tg_verified))) {
         sp2Fetch('/api/profile', {
           method: 'POST',
           authRequired: true,
