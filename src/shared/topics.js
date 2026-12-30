@@ -190,7 +190,6 @@ function openGlossaryModal() {
   document.getElementById('glossary-modal').classList.remove('hidden');
   trackEvent('notes_open', { topic_id: meta?.id || '' });
 }
-document.getElementById('btn-glossary')?.addEventListener('click', openGlossaryModal);
 document.getElementById('btn-close-glossary').addEventListener('click', () => document.getElementById('glossary-modal').classList.add('hidden'));
 
 

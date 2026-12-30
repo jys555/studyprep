@@ -15,9 +15,12 @@ function renderSubjects() {
         <p class="text-base font-bold text-slate-800 dark:text-slate-200">Hozircha fanlar qo‘shilmagan.</p>
         <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Tez orada fanlar va testlar qo‘shiladi.</p>
       </div>`;
-    document.getElementById('hub-stat-subjects').textContent = 0;
-    document.getElementById('hub-stat-questions').textContent = 0;
-    document.getElementById('hub-stat-mastery').textContent = '0%';
+    const sSubj = document.getElementById('hub-stat-subjects');
+    const sQ = document.getElementById('hub-stat-questions');
+    const sMast = document.getElementById('hub-stat-mastery');
+    if (sSubj) sSubj.textContent = 0;
+    if (sQ) sQ.textContent = 0;
+    if (sMast) sMast.textContent = '0%';
     app.renderMobileHome?.();
     return;
   }
@@ -106,9 +109,12 @@ function renderSubjects() {
       </div>`;
   }).join('');
 
-  document.getElementById('hub-stat-subjects').textContent = state.subjects.length;
-  document.getElementById('hub-stat-questions').textContent = totalQ;
-  document.getElementById('hub-stat-mastery').textContent = totalQ ? Math.round((totalCorrect / totalQ) * 100) + '%' : '0%';
+  const sSubj = document.getElementById('hub-stat-subjects');
+  const sQ = document.getElementById('hub-stat-questions');
+  const sMast = document.getElementById('hub-stat-mastery');
+  if (sSubj) sSubj.textContent = state.subjects.length;
+  if (sQ) sQ.textContent = totalQ;
+  if (sMast) sMast.textContent = totalQ ? Math.round((totalCorrect / totalQ) * 100) + '%' : '0%';
   app.renderMobileHome?.();
 }
 

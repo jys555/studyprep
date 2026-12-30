@@ -648,7 +648,6 @@ async function finishActiveQuiz() {
   document.getElementById('finish-modal').classList.remove('hidden');
 }
 
-document.getElementById('btn-finish-quiz')?.addEventListener('click', finishActiveQuiz);
 document.getElementById('btn-finish-exit').addEventListener('click', () => {
   document.getElementById('finish-modal').classList.add('hidden');
   state.view = 'topics';

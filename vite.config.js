@@ -14,6 +14,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('/src/admin/')) return 'admin';
+          if (id.includes('/src/desktop/views.js')) return 'shared';
           if (id.includes('/src/desktop/')) return 'desktop';
           if (id.includes('/src/mobile/')) return 'mobile';
           if (id.includes('/src/shared/')) return 'shared';

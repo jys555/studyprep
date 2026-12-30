@@ -26,10 +26,19 @@
           try { window.__spBootUser = JSON.parse(raw); } catch(e) {}
         }
       } catch(e) {}
+      var markIcons = function(){ document.documentElement.classList.add('sp-icons-ready'); };
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('24px "Material Symbols Outlined"').then(markIcons, markIcons);
+        setTimeout(markIcons, 1800);
+      } else {
+        markIcons();
+      }
     })();
   </script>
   <style id="sp-critical-boot-css">
     html.sp-boot-signed-in #sp-boot-splash { display: none !important; }
+    html:not(.sp-icons-ready) .material-symbols-outlined { opacity: 0; }
+    .material-symbols-outlined { transition: opacity 0.12s ease; }
     html:not(.sp-boot-signed-in), html:not(.sp-boot-signed-in) body { overflow: hidden !important; height: 100%; }
     html.dark, html.dark body { background-color: #020617; color: #f1f5f9; }
     html:not(.dark), html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
@@ -63,7 +72,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block">
   <link rel="stylesheet" href="/src/shared/styles/main.css">
   <link rel="stylesheet" href="/src/desktop/desktop.css">
   <link rel="stylesheet" href="/src/mobile/mobile.css">
