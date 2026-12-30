@@ -2,6 +2,14 @@ import { state, app } from './state.js';
 import { trackEvent } from './firebase.js';
 
 const STORAGE_KEY = 'studyprep_pwa_install_v1';
+const VISIT_SESSION_KEY = 'sp_pwa_visit_counted';
+const DISMISS_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000; // 14 kun
+
+let deferredPrompt = null;
+let bannerTimer = null;
+let modalBound = false;
+let bannerBound = false;
+let pendingInstallFromUrl = false;
 
 function showToast(msg) {
   let el = document.getElementById('sp-pwa-toast');
@@ -19,14 +27,6 @@ function showToast(msg) {
     setTimeout(() => el.classList.add('hidden'), 220);
   }, 3000);
 }
-const VISIT_SESSION_KEY = 'sp_pwa_visit_counted';
-const DISMISS_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000; // 14 kun
-
-let deferredPrompt = null;
-let tgHomeStatus = null; // 'added' | 'missed' | 'unknown' | 'unsupported' | null
-let bannerTimer = null;
-let modalBound = false;
-let bannerBound = false;
 
 function readStore() {
   try {
@@ -65,7 +65,6 @@ export function isStandaloneInstalled() {
     if (window.navigator?.standalone === true) return true;
     if (document.referrer && document.referrer.startsWith('android-app://')) return true;
   } catch {}
-  if (tgHomeStatus === 'added') return true;
   return false;
 }
 
@@ -76,21 +75,12 @@ function detectPlatform() {
   const isAndroid = /Android/i.test(ua);
   const isMac = /Macintosh|Mac OS X/i.test(ua) && !isIOS;
   const tg = getTgWebApp();
-  const hasTgAdd = Boolean(tg && typeof tg.addToHomeScreen === 'function');
-  return { isIOS, isSafari, isAndroid, isMac, isTg: Boolean(tg), hasTgAdd };
+  return { isIOS, isSafari, isAndroid, isMac, isTg: Boolean(tg) };
 }
 
 export function canOfferInstall() {
   if (isStandaloneInstalled()) return false;
-  const p = detectPlatform();
-  if (p.isTg) {
-    if (tgHomeStatus === 'added' || tgHomeStatus === 'unsupported') return false;
-    return p.hasTgAdd;
-  }
-  if (deferredPrompt) return true;
-  if (p.isIOS) return true;
-  if (p.isAndroid || !p.isTg) return true;
-  return false;
+  return true;
 }
 
 function isDismissCooldownActive() {
@@ -127,9 +117,15 @@ export function syncInstallUI() {
     const sub = profBtn.querySelector('[data-pwa-sub]');
     if (sub) {
       sub.textContent = p.isTg
-        ? 'Bosh ekranga 1 bosishda qo‘shish'
-        : (deferredPrompt ? '1 bosishda o‘rnatish · ~1 MB' : 'Bosh ekranga qo‘shish · ~1 MB');
+        ? 'Brauzerda rasmiy ilova qilib o‘rnatish'
+        : (deferredPrompt ? '1 bosishda o‘rnatish · ~1 MB' : 'To‘liq ekran ilova · ~1 MB');
     }
+  }
+
+  // Agar ?install=1 modali ochiq turganda beforeinstallprompt yetib kelsa, darhol 1-bosish tugmasiga yangilaymiz
+  const modal = document.getElementById('sp-pwa-modal');
+  if (modal && !modal.classList.contains('hidden')) {
+    renderModalContent(modal);
   }
 
   if (!available) {
@@ -210,7 +206,7 @@ function getGuideMarkup(p) {
         <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-100/85 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10">
           <span class="w-6 h-6 rounded-full bg-[#630ED4] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
           <div class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-            Ushbu sahifani <strong class="text-slate-900 dark:text-white">Safari</strong> brauzerida oching (iOS’da ilova faqat Safari orqali o‘rnatiladi).
+            Ushbu sahifani <strong class="text-slate-900 dark:text-white">Safari</strong> brauzerida oching (iOS’da rasmiy ilova faqat Safari orqali o‘rnatiladi).
           </div>
         </div>
         <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-100/85 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10">
@@ -229,13 +225,13 @@ function getGuideMarkup(p) {
         <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-100/85 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10">
           <span class="w-6 h-6 rounded-full bg-[#630ED4] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
           <div class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-            Brauzer yuqori o‘ng burchagidagi <strong class="text-slate-900 dark:text-white">⋮ menyu</strong> tugmasini bosing.
+            Chrome yuqori o‘ng burchagidagi <strong class="text-slate-900 dark:text-white">⋮ menyu</strong> tugmasini bosing va <strong class="text-slate-900 dark:text-white">“Install and create shortcut”</strong> ni tanlang.
           </div>
         </div>
         <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-100/85 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10">
           <span class="w-6 h-6 rounded-full bg-[#630ED4] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
           <div class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-            <strong class="text-slate-900 dark:text-white">“Ilovani o‘rnatish”</strong> yoki <strong class="text-slate-900 dark:text-white">“Add to Home screen”</strong> ni tanlang.
+            Chiqgan oynadan <strong class="text-slate-900 dark:text-white">“Install”</strong> bandini bosing — StudyPrep telefoningizga to‘liq ilova sifatida o‘rnatiladi.
           </div>
         </div>
       </div>
@@ -279,6 +275,62 @@ function getGuideMarkup(p) {
   `;
 }
 
+function renderModalContent(modal) {
+  const p = detectPlatform();
+  const subEl = modal.querySelector('#sp-pwa-modal-sub');
+  const stepsEl = modal.querySelector('#sp-pwa-modal-steps');
+  const okBtn = modal.querySelector('#sp-pwa-modal-ok');
+
+  if (deferredPrompt) {
+    if (subEl) subEl.textContent = '1 bosishda rasmiy ilova · Telegram headerisiz';
+    if (stepsEl) {
+      stepsEl.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-violet-500/10 border border-violet-500/25 text-center">
+          <p class="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">
+            Pastdagi tugmani bosing — StudyPrep telefoningiz/kompyuteringizga <strong class="text-slate-900 dark:text-white">alohida rasmiy ilova</strong> sifatida o‘rnatiladi.
+          </p>
+        </div>
+      `;
+    }
+    if (okBtn) {
+      okBtn.textContent = 'Ilovani o‘rnatish';
+      okBtn.dataset.mode = 'native';
+    }
+    return;
+  }
+
+  if (subEl) subEl.textContent = '2 ta oddiy qadam · 10 soniya';
+  if (stepsEl) stepsEl.innerHTML = getGuideMarkup(p);
+  if (okBtn) {
+    okBtn.textContent = 'Tushunarli';
+    okBtn.dataset.mode = 'close';
+  }
+}
+
+async function triggerNativePrompt(source = 'modal') {
+  if (!deferredPrompt) return false;
+  try {
+    const promptEv = deferredPrompt;
+    deferredPrompt = null;
+    await promptEv.prompt();
+    const choice = await promptEv.userChoice;
+    trackEvent('pwa_native_prompt_result', { outcome: choice?.outcome || 'unknown', source });
+    if (choice?.outcome === 'accepted') {
+      writeStore({ installed: true });
+      closeInstallModal();
+      showToast('StudyPrep o‘rnatilmoqda...');
+    } else {
+      writeStore({ dismissedAt: Date.now() });
+    }
+    syncInstallUI();
+    return true;
+  } catch {
+    deferredPrompt = null;
+    syncInstallUI();
+    return false;
+  }
+}
+
 function ensureModalDOM() {
   let modal = document.getElementById('sp-pwa-modal');
   if (modal) return modal;
@@ -301,7 +353,7 @@ function ensureModalDOM() {
         </div>
         <div>
           <h3 id="sp-pwa-modal-title" class="text-base font-extrabold text-slate-900 dark:text-white leading-tight">StudyPrep’ni ilova qilib o‘rnating</h3>
-          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">2 ta oddiy qadam · 10 soniya</p>
+          <p id="sp-pwa-modal-sub" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">2 ta oddiy qadam · 10 soniya</p>
         </div>
       </div>
 
@@ -332,7 +384,14 @@ function ensureModalDOM() {
   if (!modalBound) {
     modalBound = true;
     modal.querySelector('#sp-pwa-modal-close')?.addEventListener('click', closeInstallModal);
-    modal.querySelector('#sp-pwa-modal-ok')?.addEventListener('click', closeInstallModal);
+    modal.querySelector('#sp-pwa-modal-ok')?.addEventListener('click', async () => {
+      const okBtn = modal.querySelector('#sp-pwa-modal-ok');
+      if (okBtn?.dataset.mode === 'native' && deferredPrompt) {
+        await triggerNativePrompt('install_modal_cta');
+      } else {
+        closeInstallModal();
+      }
+    });
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeInstallModal();
     });
@@ -345,9 +404,15 @@ export function closeInstallModal() {
   if (modal) modal.classList.add('hidden');
 }
 
+function openInstallModal() {
+  const modal = ensureModalDOM();
+  renderModalContent(modal);
+  modal.classList.remove('hidden');
+}
+
 export async function openInstallFlow(source = 'manual') {
   if (isStandaloneInstalled()) {
-    showToast('StudyPrep allaqachon ilova sifatida o‘rnatilgan.', 'success');
+    showToast('StudyPrep allaqachon ilova sifatida o‘rnatilgan.');
     syncInstallUI();
     return;
   }
@@ -355,41 +420,29 @@ export async function openInstallFlow(source = 'manual') {
   trackEvent('pwa_install_click', { source });
   const p = detectPlatform();
 
-  // 1. Telegram Mini App native 1-tap shortcut
-  if (p.isTg && p.hasTgAdd) {
+  // 1. Telegram Mini App: shortcut o'rniga to'g'ridan-to'g'ri tashqi brauzerda (?install=1) ochish
+  if (p.isTg) {
+    const installUrl = `${window.location.origin}/?install=1`;
+    const tg = getTgWebApp();
     try {
-      getTgWebApp().addToHomeScreen();
-      trackEvent('pwa_tg_add_triggered', { source });
-      return;
-    } catch {}
-  }
-
-  // 2. Native browser 1-click install (Android Chrome / Desktop Chrome / Edge)
-  if (deferredPrompt) {
-    try {
-      const promptEv = deferredPrompt;
-      deferredPrompt = null;
-      await promptEv.prompt();
-      const choice = await promptEv.userChoice;
-      trackEvent('pwa_native_prompt_result', { outcome: choice?.outcome || 'unknown', source });
-      if (choice?.outcome === 'accepted') {
-        writeStore({ installed: true });
-        showToast('StudyPrep o‘rnatilmoqda...', 'success');
-      } else {
-        writeStore({ dismissedAt: Date.now() });
+      if (typeof tg?.openLink === 'function') {
+        tg.openLink(installUrl, { try_instant_view: false });
+        trackEvent('pwa_tg_open_external', { source });
+        return;
       }
-      syncInstallUI();
-      return;
-    } catch {
-      deferredPrompt = null;
-    }
+    } catch {}
+    window.open(installUrl, '_blank', 'noopener');
+    return;
   }
 
-  // 3. Clean 2-step device-aware modal (iOS Safari / fallback browsers)
-  const modal = ensureModalDOM();
-  const stepsEl = modal.querySelector('#sp-pwa-modal-steps');
-  if (stepsEl) stepsEl.innerHTML = getGuideMarkup(p);
-  modal.classList.remove('hidden');
+  // 2. Native 1-click WebAPK install (Android Chrome / Desktop Chrome / Edge) — "Create shortcut" tanlovisiz!
+  if (deferredPrompt) {
+    const ok = await triggerNativePrompt(source);
+    if (ok) return;
+  }
+
+  // 3. Fallback 2-step device-aware modal (iOS Safari / Chrome Custom Tab / other browsers)
+  openInstallModal();
 }
 
 export function maybeShowInstallBanner(reason = 'visit') {
@@ -399,8 +452,7 @@ export function maybeShowInstallBanner(reason = 'visit') {
   if (state.view === 'quiz' || state.view === 'brain-games' || state.view === 'admin') return;
 
   const p = detectPlatform();
-  // Bannerda eng yuqori konversiya: 1-bosishda o'rnatiladigan muhitlar yoki iOS Safari
-  const hasQuickFlow = Boolean(deferredPrompt || (p.isTg && p.hasTgAdd) || (p.isIOS && p.isSafari));
+  const hasQuickFlow = Boolean(deferredPrompt || p.isTg || (p.isIOS && p.isSafari));
   if (!hasQuickFlow) return;
 
   const st = readStore();
@@ -409,6 +461,19 @@ export function maybeShowInstallBanner(reason = 'visit') {
   const banner = ensureBannerDOM();
   banner.classList.remove('hidden');
   trackEvent('pwa_banner_shown', { reason });
+}
+
+function consumeInstallQueryParam() {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('install') === '1') {
+      url.searchParams.delete('install');
+      const clean = url.pathname + (url.search ? url.search : '') + (url.hash ? url.hash : '');
+      window.history.replaceState(null, '', clean);
+      return true;
+    }
+  } catch {}
+  return false;
 }
 
 function registerServiceWorker() {
@@ -420,7 +485,6 @@ function registerServiceWorker() {
 export function initPwaInstall() {
   registerServiceWorker();
 
-  // Session visit counter (for 2nd+ visit gentle trigger)
   try {
     if (!sessionStorage.getItem(VISIT_SESSION_KEY)) {
       sessionStorage.setItem(VISIT_SESSION_KEY, '1');
@@ -429,50 +493,44 @@ export function initPwaInstall() {
     }
   } catch {}
 
+  const p = detectPlatform();
+  pendingInstallFromUrl = !p.isTg && !isStandaloneInstalled() && consumeInstallQueryParam();
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
     syncInstallUI();
+    if (pendingInstallFromUrl) {
+      pendingInstallFromUrl = false;
+      openInstallModal();
+    }
   });
 
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
+    pendingInstallFromUrl = false;
     writeStore({ installed: true });
     hideInstallBanner();
     closeInstallModal();
     syncInstallUI();
-    showToast('StudyPrep ilovasi muvaffaqiyatli o‘rnatildi!', 'success');
+    showToast('StudyPrep ilovasi muvaffaqiyatli o‘rnatildi!');
     trackEvent('pwa_installed');
   });
 
-  // Telegram Mini App home screen status check
-  const tg = getTgWebApp();
-  if (tg) {
-    try {
-      if (typeof tg.checkHomeScreenStatus === 'function') {
-        tg.checkHomeScreenStatus((status) => {
-          tgHomeStatus = status || 'unknown';
-          syncInstallUI();
-        });
+  // ?install=1 bilan kelganda beforeinstallprompt kechiksa yoki iOS bo'lsa ham 1.2s da modalni ochamiz
+  if (pendingInstallFromUrl) {
+    setTimeout(() => {
+      if (pendingInstallFromUrl && !isStandaloneInstalled()) {
+        pendingInstallFromUrl = false;
+        openInstallModal();
       }
-      if (typeof tg.onEvent === 'function') {
-        tg.onEvent('homeScreenAdded', () => {
-          tgHomeStatus = 'added';
-          writeStore({ installed: true });
-          hideInstallBanner();
-          syncInstallUI();
-          showToast('StudyPrep bosh ekranga qo‘shildi!', 'success');
-          trackEvent('pwa_tg_home_added');
-        });
-      }
-    } catch {}
+    }, 1200);
+  } else {
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => {
+      maybeShowInstallBanner('visit');
+    }, 8500);
   }
-
-  // Gentle 2nd+ visit check after user settles in
-  clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(() => {
-    maybeShowInstallBanner('visit');
-  }, 8500);
 
   Object.assign(app, {
     syncInstallUI,

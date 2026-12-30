@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "StudyPrep — Fanlar va Imtihon Testlari",
   "short_name": "StudyPrep",
   "description": "Imtihon testlari, Brain Games va haftalik reyting platformasi.",
@@ -13,7 +14,13 @@
       "src": "/logo.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/assets/logo-mark.svg",
