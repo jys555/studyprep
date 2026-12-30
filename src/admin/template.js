@@ -327,7 +327,7 @@ export const ADMIN_VIEW_HTML = `    <!-- VIEW 5: FULL DEDICATED ADMIN PAGE -->
               </div>
               <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
                 <input id="adm-bot-cmd-btns" type="checkbox" checked class="rounded text-[#630ED4] focus:ring-[#630ED4]">
-                <span>«🚀 Mini App» va «🌐 Web (PC)» tugmalarini ko‘rsatish</span>
+                <span>«📲 Ilovani o‘rnatish» va «🌐 Web (PC)» tugmalarini ko‘rsatish</span>
               </label>
               <button type="submit" class="w-full py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#630ED4] hover:bg-[#7C3AED] text-white transition cursor-pointer">Saqlash</button>
             </form>

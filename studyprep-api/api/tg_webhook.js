@@ -8,20 +8,28 @@ const GENERIC_CMD_RE = /^\/([a-z0-9_]{1,32})(?:@\w+)?(?:\s|$)/i;
 
 const FIRESTORE_BOT_CMD_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/stats/bot_commands`;
 
+const INSTALL_APP_URL = `${APP_URL}?install=1`;
+
 const DEFAULT_WEB_MARKUP = {
   inline_keyboard: [[
-    { text: '🚀 Mini App', web_app: { url: APP_URL } },
+    { text: '📲 Ilovani o‘rnatish', url: INSTALL_APP_URL },
     { text: '🌐 Web (PC)', url: APP_URL }
+  ]]
+};
+
+const INSTALL_ONLY_MARKUP = {
+  inline_keyboard: [[
+    { text: '📲 Ilovani o‘rnatish', url: INSTALL_APP_URL }
   ]]
 };
 
 const DEFAULT_BOT_COMMANDS = {
   start: {
-    text: `Assalomu alaykum! StudyPrep botiga xush kelibsiz 👋\n\nStudyPrep web, best on pc — ${APP_URL}\n\nHisobingizni tasdiqlash uchun saytdagi «Telegram orqali tasdiqlash» tugmasi orqali kiring.`,
+    text: `Assalomu alaykum! StudyPrep botiga xush kelibsiz 👋\n\nStudyPrep web, best on pc — ${APP_URL}\n📲 Ilovani o‘rnatish — ${INSTALL_APP_URL}\n\nHisobingizni tasdiqlash uchun saytdagi «Telegram orqali tasdiqlash» tugmasi orqali kiring.`,
     showButtons: true
   },
   start_linked: {
-    text: `✅ Hisobingiz tasdiqlangan va faol. StudyPrep platformasidan foydalanishingiz mumkin.\n\nStudyPrep web, best on pc — ${APP_URL}`,
+    text: `✅ Hisobingiz tasdiqlangan va faol. StudyPrep platformasidan foydalanishingiz mumkin.\n\nStudyPrep web, best on pc — ${APP_URL}\n📲 Ilovani o‘rnatish — ${INSTALL_APP_URL}`,
     showButtons: true
   }
 };
@@ -124,8 +132,8 @@ async function handleVerifyDeepLink(chatId, token, username = '') {
 
   await sendTelegramMessage(
     chatId,
-    `✅ Hisobingiz muvaffaqiyatli tasdiqlandi! Endi saytga qaytib «Tasdiqlashni tekshirish» tugmasini bosing.\n\nStudyPrep web, best on pc — ${APP_URL}`,
-    { reply_markup: DEFAULT_WEB_MARKUP }
+    `✅ Hisobingiz muvaffaqiyatli tasdiqlandi! Endi saytga qaytib «Tasdiqlashni tekshirish» tugmasini bosing.\n\n📲 Ilovani o‘rnatish — ${INSTALL_APP_URL}`,
+    { reply_markup: INSTALL_ONLY_MARKUP }
   );
 }
 

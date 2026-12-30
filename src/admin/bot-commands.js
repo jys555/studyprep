@@ -3,14 +3,15 @@ import { isAdmin } from '../shared/state.js';
 import { escapeHtml } from '../shared/utils.js';
 
 const WEB_APP_URL = `${(typeof window !== 'undefined' && window.location?.origin) ? window.location.origin : ''}/`;
+const INSTALL_APP_URL = `${WEB_APP_URL}?install=1`;
 
 export const DEFAULT_BOT_COMMANDS = {
   start: {
-    text: `Assalomu alaykum! StudyPrep botiga xush kelibsiz 👋\n\nStudyPrep web, best on pc — ${WEB_APP_URL}\n\nHisobingizni tasdiqlash uchun saytdagi «Telegram orqali tasdiqlash» tugmasi orqali kiring.`,
+    text: `Assalomu alaykum! StudyPrep botiga xush kelibsiz 👋\n\nStudyPrep web, best on pc — ${WEB_APP_URL}\n📲 Ilovani o‘rnatish — ${INSTALL_APP_URL}\n\nHisobingizni tasdiqlash uchun saytdagi «Telegram orqali tasdiqlash» tugmasi orqali kiring.`,
     showButtons: true
   },
   start_linked: {
-    text: `✅ Hisobingiz tasdiqlangan va faol. StudyPrep platformasidan foydalanishingiz mumkin.\n\nStudyPrep web, best on pc — ${WEB_APP_URL}`,
+    text: `✅ Hisobingiz tasdiqlangan va faol. StudyPrep platformasidan foydalanishingiz mumkin.\n\nStudyPrep web, best on pc — ${WEB_APP_URL}\n📲 Ilovani o‘rnatish — ${INSTALL_APP_URL}`,
     showButtons: true
   }
 };
@@ -89,7 +90,7 @@ export function initAdminBotCommands({ showAdminMsg }) {
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded-md bg-violet-500/15 text-[#630ED4] dark:text-violet-300">/${escapeHtml(key)}</span>
               ${isBuiltin ? `<span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(BUILTIN_LABELS[key])}</span>` : ''}
-              ${item.showButtons !== false ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300">+ Mini App / Web</span>` : ''}
+              ${item.showButtons !== false ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300">+ Ilovani o‘rnatish / Web</span>` : ''}
             </div>
             <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 whitespace-pre-line break-words">${escapeHtml(item.text || '')}</p>
           </div>
