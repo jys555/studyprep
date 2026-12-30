@@ -512,63 +512,70 @@ function shuffleQuiz() {
   renderQuiz();
 }
 
-// Delegated Desktop Quiz Workspace Listeners (survive dynamic mount/unmount across desktop <-> mobile)
-const viewQuizEl = document.getElementById('view-quiz');
-viewQuizEl?.addEventListener('change', (e) => {
-  const sel = e.target.closest('#quiz-cat-select');
-  if (!sel) return;
-  const val = sel.value || 'all';
-  state.activeCats = val === 'all' ? new Set(['all']) : new Set([val]);
-  state.quizFocusIdx = 0;
-  renderQuiz();
-});
+let quizWorkspaceBound = false;
+function bindQuizWorkspaceListeners() {
+  if (quizWorkspaceBound) return;
+  const viewQuizEl = document.getElementById('view-quiz');
+  if (!viewQuizEl) return;
+  quizWorkspaceBound = true;
 
-viewQuizEl?.addEventListener('click', async (e) => {
-  if (e.target.closest('#filter-tabs')) {
-    const btn = e.target.closest('[data-cat]');
-    if (!btn) return;
-    const cat = btn.dataset.cat;
-    if (cat === 'all') {
-      state.activeCats = new Set(['all']);
-    } else if (cat === 'wrong') {
-      state.activeCats = state.activeCats.has('wrong') ? new Set(['all']) : new Set(['wrong']);
-    } else {
-      state.activeCats.delete('all');
-      state.activeCats.delete('wrong');
-      if (state.activeCats.has(cat)) state.activeCats.delete(cat);
-      else state.activeCats.add(cat);
-      const meta = app.getActiveTopicMeta();
-      const specificCats = (meta && meta.categories ? meta.categories : []).map((c) => c.id).filter((id) => id !== 'all');
-      if (state.activeCats.size === 0 || (specificCats.length > 0 && specificCats.every((id) => state.activeCats.has(id)))) {
-        state.activeCats = new Set(['all']);
-      }
-    }
+  // Delegated Desktop Quiz Workspace Listeners (survive dynamic mount/unmount across desktop <-> mobile)
+  viewQuizEl.addEventListener('change', (e) => {
+    const sel = e.target.closest('#quiz-cat-select');
+    if (!sel) return;
+    const val = sel.value || 'all';
+    state.activeCats = val === 'all' ? new Set(['all']) : new Set([val]);
+    state.quizFocusIdx = 0;
     renderQuiz();
-    return;
-  }
+  });
 
-  if (e.target.closest('#btn-shuffle')) {
-    shuffleQuiz();
-    return;
-  }
-
-  if (e.target.closest('#quiz-desktop-map')) {
-    const btn = e.target.closest('[data-qjump]');
-    if (btn) focusQuizQuestion(Number(btn.dataset.qjump), true);
-    return;
-  }
-
-  if (e.target.closest('#questions-list')) {
-    const stepBtn = e.target.closest('[data-qstep]');
-    if (stepBtn && !stepBtn.disabled) {
-      focusQuizQuestion((state.quizFocusIdx || 0) + Number(stepBtn.dataset.qstep), true);
+  viewQuizEl.addEventListener('click', async (e) => {
+    if (e.target.closest('#filter-tabs')) {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      const cat = btn.dataset.cat;
+      if (cat === 'all') {
+        state.activeCats = new Set(['all']);
+      } else if (cat === 'wrong') {
+        state.activeCats = state.activeCats.has('wrong') ? new Set(['all']) : new Set(['wrong']);
+      } else {
+        state.activeCats.delete('all');
+        state.activeCats.delete('wrong');
+        if (state.activeCats.has(cat)) state.activeCats.delete(cat);
+        else state.activeCats.add(cat);
+        const meta = app.getActiveTopicMeta();
+        const specificCats = (meta && meta.categories ? meta.categories : []).map((c) => c.id).filter((id) => id !== 'all');
+        if (state.activeCats.size === 0 || (specificCats.length > 0 && specificCats.every((id) => state.activeCats.has(id)))) {
+          state.activeCats = new Set(['all']);
+        }
+      }
+      renderQuiz();
       return;
     }
-    const btn = e.target.closest('.opt-btn');
-    if (!btn || btn.disabled) return;
-    await answerQuizQuestion(btn.dataset.qid, Number(btn.dataset.oidx));
-  }
-});
+
+    if (e.target.closest('#btn-shuffle')) {
+      shuffleQuiz();
+      return;
+    }
+
+    if (e.target.closest('#quiz-desktop-map')) {
+      const btn = e.target.closest('[data-qjump]');
+      if (btn) focusQuizQuestion(Number(btn.dataset.qjump), true);
+      return;
+    }
+
+    if (e.target.closest('#questions-list')) {
+      const stepBtn = e.target.closest('[data-qstep]');
+      if (stepBtn && !stepBtn.disabled) {
+        focusQuizQuestion((state.quizFocusIdx || 0) + Number(stepBtn.dataset.qstep), true);
+        return;
+      }
+      const btn = e.target.closest('.opt-btn');
+      if (!btn || btn.disabled) return;
+      await answerQuizQuestion(btn.dataset.qid, Number(btn.dataset.oidx));
+    }
+  });
+}
 
 document.addEventListener('keydown', (e) => {
   if (state.view !== 'quiz') return;
@@ -676,6 +683,7 @@ document.getElementById('btn-timeup-retry').addEventListener('click', () => {
 
 
 export function initQuiz() {
+  bindQuizWorkspaceListeners();
   Object.assign(app, {
     stopTimer, updateTimerUI, syncTimerFromDeadline, startTimerFromDeadline,
     buildOptionOrders, openQuizStartModal, launchTopicQuiz,

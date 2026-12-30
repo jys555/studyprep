@@ -495,52 +495,78 @@ function renderLeaderboardV2() {
   }).join('');
 }
 
-// Delegated listeners on #view-leaderboard work identically for dynamically mounted Desktop OR Mobile views
-document.getElementById('view-leaderboard')?.addEventListener('click', (e) => {
-  const modeBtn = e.target.closest('.lb-mode-btn');
-  if (modeBtn) {
-    const nextMode = modeBtn.dataset.lbMode || 'tests';
-    if (sp2.lbMode === nextMode) return;
-    sp2.lbMode = nextMode;
-    trackEvent('leaderboard_switch', { mode: nextMode, tab: sp2.lbTab || 'users', sub: sp2.lbSub || 'group', period: sp2.lbPeriod || 'weekly' });
-    loadLeaderboardV2(true);
-    return;
-  }
+let lbListenersBound = false;
+function bindLeaderboardListeners() {
+  if (lbListenersBound) return;
+  lbListenersBound = true;
 
-  const tabBtn = e.target.closest('.lb-main-tab');
-  if (tabBtn) {
-    sp2.lbTab = tabBtn.dataset.lbTab;
-    sp2.lbSub = sp2.lbTab === 'users' ? 'group' : 'global';
-    trackEvent('leaderboard_switch', { mode: sp2.lbMode || 'tests', tab: sp2.lbTab, sub: sp2.lbSub, period: sp2.lbPeriod || 'weekly' });
-    renderLeaderboardV2();
-    return;
-  }
+  // Delegated listeners on #view-leaderboard work identically for dynamically mounted Desktop OR Mobile views
+  document.getElementById('view-leaderboard')?.addEventListener('click', (e) => {
+    const modeBtn = e.target.closest('.lb-mode-btn');
+    if (modeBtn) {
+      const nextMode = modeBtn.dataset.lbMode || 'tests';
+      if (sp2.lbMode === nextMode) return;
+      sp2.lbMode = nextMode;
+      trackEvent('leaderboard_switch', { mode: nextMode, tab: sp2.lbTab || 'users', sub: sp2.lbSub || 'group', period: sp2.lbPeriod || 'weekly' });
+      loadLeaderboardV2(true);
+      return;
+    }
 
-  const periodBtn = e.target.closest('.lb-period-btn');
-  if (periodBtn) {
-    const p = periodBtn.dataset.lbPeriod || 'weekly';
-    sp2.lbPeriod = p;
-    sp2.lbPeriodManual = true;
-    trackEvent('leaderboard_switch', { mode: sp2.lbMode || 'tests', tab: sp2.lbTab || 'users', sub: sp2.lbSub || 'group', period: p });
-    renderLeaderboardV2();
-    return;
-  }
+    const tabBtn = e.target.closest('.lb-main-tab');
+    if (tabBtn) {
+      sp2.lbTab = tabBtn.dataset.lbTab;
+      sp2.lbSub = sp2.lbTab === 'users' ? 'group' : 'global';
+      trackEvent('leaderboard_switch', { mode: sp2.lbMode || 'tests', tab: sp2.lbTab, sub: sp2.lbSub, period: sp2.lbPeriod || 'weekly' });
+      renderLeaderboardV2();
+      return;
+    }
 
-  const subBtn = e.target.closest('[data-lb-sub]');
-  if (subBtn) {
-    sp2.lbSub = subBtn.dataset.lbSub;
-    trackEvent('leaderboard_switch', { mode: sp2.lbMode || 'tests', tab: sp2.lbTab || 'users', sub: sp2.lbSub, period: sp2.lbPeriod || 'weekly' });
-    renderLeaderboardV2();
-    return;
-  }
+    const periodBtn = e.target.closest('.lb-period-btn');
+    if (periodBtn) {
+      const p = periodBtn.dataset.lbPeriod || 'weekly';
+      sp2.lbPeriod = p;
+      sp2.lbPeriodManual = true;
+      trackEvent('leaderboard_switch', { mode: sp2.lbMode || 'tests', tab: sp2.lbTab || 'users', sub: sp2.lbSub || 'group', period: p });
+      renderLeaderboardV2();
+      return;
+    }
 
-  if (e.target.closest('#btn-lb-goto-weekly')) {
-    sp2.lbPeriod = 'weekly';
-    sp2.lbPeriodManual = true;
-    trackEvent('leaderboard_switch', { mode: 'tests', tab: sp2.lbTab || 'users', sub: sp2.lbSub || 'group', period: 'weekly' });
-    renderLeaderboardV2();
-  }
-});
+    const subBtn = e.target.closest('[data-lb-sub]');
+    if (subBtn) {
+      sp2.lbSub = subBtn.dataset.lbSub;
+      trackEvent('leaderboard_switch', { mode: sp2.lbMode || 'tests', tab: sp2.lbTab || 'users', sub: sp2.lbSub, period: sp2.lbPeriod || 'weekly' });
+      renderLeaderboardV2();
+      return;
+    }
+
+    if (e.target.closest('#btn-lb-goto-weekly')) {
+      sp2.lbPeriod = 'weekly';
+      sp2.lbPeriodManual = true;
+      trackEvent('leaderboard_switch', { mode: 'tests', tab: sp2.lbTab || 'users', sub: sp2.lbSub || 'group', period: 'weekly' });
+      renderLeaderboardV2();
+    }
+  });
+
+  document.getElementById('btn-cel-ack')?.addEventListener('click', () => {
+    document.getElementById('reward-celebration-modal')?.classList.add('hidden');
+    if (sp2.profile) sp2.profile.unseen_reward = null;
+    app.sp2Fetch('/api/profile', { method: 'POST', authRequired: true, body: { ackReward: true } }).catch(() => {});
+  });
+
+  document.getElementById('btn-close-cup-rules')?.addEventListener('click', () => {
+    document.getElementById('cup-rules-modal')?.classList.add('hidden');
+  });
+  document.getElementById('cup-rules-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'cup-rules-modal') e.target.classList.add('hidden');
+  });
+
+  document.getElementById('btn-close-hof')?.addEventListener('click', () => {
+    document.getElementById('hof-modal')?.classList.add('hidden');
+  });
+  document.getElementById('hof-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'hof-modal') e.target.classList.add('hidden');
+  });
+}
 
 // Dushanba Tabrik Oynasi (unseen_reward bo'lsa avtomatik chiqadi)
 function maybeShowRewardCelebration(reward) {
@@ -570,37 +596,8 @@ function maybeShowRewardCelebration(reward) {
   modal.classList.remove('hidden');
 }
 
-document.getElementById('btn-cel-ack')?.addEventListener('click', () => {
-  document.getElementById('reward-celebration-modal')?.classList.add('hidden');
-  if (sp2.profile) sp2.profile.unseen_reward = null;
-  app.sp2Fetch('/api/profile', { method: 'POST', authRequired: true, body: { ackReward: true } }).catch(() => {});
-});
-
-
-
-document.getElementById('btn-cup-rules')?.addEventListener('click', () => {
-  document.getElementById('cup-rules-modal')?.classList.remove('hidden');
-});
-document.getElementById('btn-close-cup-rules')?.addEventListener('click', () => {
-  document.getElementById('cup-rules-modal')?.classList.add('hidden');
-});
-document.getElementById('cup-rules-modal')?.addEventListener('click', (e) => {
-  if (e.target.id === 'cup-rules-modal') e.target.classList.add('hidden');
-});
-
-document.getElementById('btn-open-hof')?.addEventListener('click', () => {
-  renderWeeklyCupHof();
-  document.getElementById('hof-modal')?.classList.remove('hidden');
-});
-document.getElementById('btn-close-hof')?.addEventListener('click', () => {
-  document.getElementById('hof-modal')?.classList.add('hidden');
-});
-document.getElementById('hof-modal')?.addEventListener('click', (e) => {
-  if (e.target.id === 'hof-modal') e.target.classList.add('hidden');
-});
-
-
 export function initLeaderboard() {
+  bindLeaderboardListeners();
   Object.assign(app, {
     loadLeaderboardV2, renderLeaderboardV2, renderWeeklyCupHof, maybeShowRewardCelebration
   });
