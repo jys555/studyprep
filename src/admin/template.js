@@ -322,8 +322,16 @@ export const ADMIN_VIEW_HTML = `    <!-- VIEW 5: FULL DEDICATED ADMIN PAGE -->
                 <input id="adm-bot-cmd-name" type="text" required placeholder="/help" class="w-full px-3 py-2 rounded-xl border border-slate-300/80 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#630ED4]">
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Bot javob matni</label>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-400">Bot javob matni</label>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <button type="button" data-bot-insert="web" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-500/10 text-[#630ED4] dark:text-violet-300 hover:bg-violet-500/20 transition cursor-pointer">+ 🌐 Web</button>
+                    <button type="button" data-bot-insert="install" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer">+ 📲 Ilova</button>
+                    <button type="button" data-bot-insert="link" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 transition cursor-pointer">+ 🔗 Link</button>
+                  </div>
+                </div>
                 <textarea id="adm-bot-cmd-text" rows="5" required placeholder="Bot foydalanuvchiga yuboradigan matn..." class="w-full px-3 py-2 rounded-xl border border-slate-300/80 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#630ED4]"></textarea>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Bosiladigan matnli havola: <code class="font-mono">[Matn](https://...)</code> · Qalin: <code class="font-mono">**matn**</code></p>
               </div>
               <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
                 <input id="adm-bot-cmd-btns" type="checkbox" checked class="rounded text-[#630ED4] focus:ring-[#630ED4]">

@@ -25,14 +25,31 @@ const INSTALL_ONLY_MARKUP = {
 
 const DEFAULT_BOT_COMMANDS = {
   start: {
-    text: `Assalomu alaykum! StudyPrep botiga xush kelibsiz 👋\n\nStudyPrep web, best on pc — ${APP_URL}\n📲 Ilovani o‘rnatish — ${INSTALL_APP_URL}\n\nHisobingizni tasdiqlash uchun saytdagi «Telegram orqali tasdiqlash» tugmasi orqali kiring.`,
+    text: `Assalomu alaykum! StudyPrep botiga xush kelibsiz 👋\n\n🌐 [StudyPrep Web (PC uchun ideal)](${APP_URL})\n📲 [Ilovani o‘rnatish](${INSTALL_APP_URL})\n\nHisobingizni tasdiqlash uchun saytdagi «Telegram orqali tasdiqlash» tugmasi orqali kiring.`,
     showButtons: true
   },
   start_linked: {
-    text: `✅ Hisobingiz tasdiqlangan va faol. StudyPrep platformasidan foydalanishingiz mumkin.\n\nStudyPrep web, best on pc — ${APP_URL}\n📲 Ilovani o‘rnatish — ${INSTALL_APP_URL}`,
+    text: `✅ Hisobingiz tasdiqlangan va faol. StudyPrep platformasidan foydalanishingiz mumkin.\n\n🌐 [StudyPrep Web (PC uchun ideal)](${APP_URL})\n📲 [Ilovani o‘rnatish](${INSTALL_APP_URL})`,
+    showButtons: true
+  },
+  verify_success: {
+    text: `✅ Hisobingiz muvaffaqiyatli tasdiqlandi! Endi saytga qaytib «Tasdiqlashni tekshirish» tugmasini bosing.\n\n📲 [Ilovani o‘rnatish](${INSTALL_APP_URL})`,
     showButtons: true
   }
 };
+
+function formatTelegramHtml(raw) {
+  const escaped = String(raw || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return escaped
+    .replace(/\[([^\]\n]+)\]\(((?:https?|tg):\/\/[^\s)]+)\)/gi, (_, label, url) => {
+      const safeUrl = url.replace(/"/g, '&quot;');
+      return `<a href="${safeUrl}">${label}</a>`;
+    })
+    .replace(/\*\*([^\n*][^*]*?)\*\*/g, '<b>$1</b>');
+}
 
 let botCmdCache = null;
 let botCmdCacheAt = 0;
@@ -42,7 +59,8 @@ async function loadBotCommands() {
   if (botCmdCache && (now - botCmdCacheAt) < 20000) return botCmdCache;
   const merged = {
     start: { ...DEFAULT_BOT_COMMANDS.start },
-    start_linked: { ...DEFAULT_BOT_COMMANDS.start_linked }
+    start_linked: { ...DEFAULT_BOT_COMMANDS.start_linked },
+    verify_success: { ...DEFAULT_BOT_COMMANDS.verify_success }
   };
   try {
     const ctrl = new AbortController();
@@ -72,7 +90,13 @@ async function sendTelegramMessage(chatId, text, extra = {}) {
   await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text, ...extra })
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: formatTelegramHtml(text),
+      parse_mode: 'HTML',
+      link_preview_options: { is_disabled: true },
+      ...extra
+    })
   }).catch(() => {});
 }
 
@@ -130,10 +154,12 @@ async function handleVerifyDeepLink(chatId, token, username = '') {
     })
   ]);
 
+  const cmds = await loadBotCommands();
+  const vEntry = cmds.verify_success || DEFAULT_BOT_COMMANDS.verify_success;
   await sendTelegramMessage(
     chatId,
-    `✅ Hisobingiz muvaffaqiyatli tasdiqlandi! Endi saytga qaytib «Tasdiqlashni tekshirish» tugmasini bosing.\n\n📲 Ilovani o‘rnatish — ${INSTALL_APP_URL}`,
-    { reply_markup: INSTALL_ONLY_MARKUP }
+    vEntry.text,
+    vEntry.showButtons !== false ? { reply_markup: INSTALL_ONLY_MARKUP } : {}
   );
 }
 

@@ -7,19 +7,32 @@ const INSTALL_APP_URL = `${WEB_APP_URL}?install=1`;
 
 export const DEFAULT_BOT_COMMANDS = {
   start: {
-    text: `Assalomu alaykum! StudyPrep botiga xush kelibsiz 👋\n\nStudyPrep web, best on pc — ${WEB_APP_URL}\n📲 Ilovani o‘rnatish — ${INSTALL_APP_URL}\n\nHisobingizni tasdiqlash uchun saytdagi «Telegram orqali tasdiqlash» tugmasi orqali kiring.`,
+    text: `Assalomu alaykum! StudyPrep botiga xush kelibsiz 👋\n\n🌐 [StudyPrep Web (PC uchun ideal)](${WEB_APP_URL})\n📲 [Ilovani o‘rnatish](${INSTALL_APP_URL})\n\nHisobingizni tasdiqlash uchun saytdagi «Telegram orqali tasdiqlash» tugmasi orqali kiring.`,
     showButtons: true
   },
   start_linked: {
-    text: `✅ Hisobingiz tasdiqlangan va faol. StudyPrep platformasidan foydalanishingiz mumkin.\n\nStudyPrep web, best on pc — ${WEB_APP_URL}\n📲 Ilovani o‘rnatish — ${INSTALL_APP_URL}`,
+    text: `✅ Hisobingiz tasdiqlangan va faol. StudyPrep platformasidan foydalanishingiz mumkin.\n\n🌐 [StudyPrep Web (PC uchun ideal)](${WEB_APP_URL})\n📲 [Ilovani o‘rnatish](${INSTALL_APP_URL})`,
+    showButtons: true
+  },
+  verify_success: {
+    text: `✅ Hisobingiz muvaffaqiyatli tasdiqlandi! Endi saytga qaytib «Tasdiqlashni tekshirish» tugmasini bosing.\n\n📲 [Ilovani o‘rnatish](${INSTALL_APP_URL})`,
     showButtons: true
   }
 };
 
 const BUILTIN_LABELS = {
   start: 'Yangi / ulanmagan user /start bosganda',
-  start_linked: 'Ulangan user /start bosganda'
+  start_linked: 'Ulangan user /start bosganda',
+  verify_success: 'Tasdiqlash muvaffaqiyatli bo‘lganda'
 };
+
+function renderPreviewHtml(raw) {
+  return escapeHtml(raw || '')
+    .replace(/\[([^\]\n]+)\]\(((?:https?|tg):\/\/[^\s)]+)\)/gi, (_, label, url) => {
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-[#630ED4] dark:text-violet-300 underline font-semibold hover:opacity-80">${label}</a>`;
+    })
+    .replace(/\*\*([^\n*][^*]*?)\*\*/g, '<strong class="text-slate-900 dark:text-white">$1</strong>');
+}
 
 function normalizeCmdKey(raw) {
   return String(raw || '')
@@ -42,7 +55,8 @@ export function initAdminBotCommands({ showAdminMsg }) {
 
   let commandsMap = {
     start: { ...DEFAULT_BOT_COMMANDS.start },
-    start_linked: { ...DEFAULT_BOT_COMMANDS.start_linked }
+    start_linked: { ...DEFAULT_BOT_COMMANDS.start_linked },
+    verify_success: { ...DEFAULT_BOT_COMMANDS.verify_success }
   };
   let editingKey = null;
 
@@ -90,9 +104,9 @@ export function initAdminBotCommands({ showAdminMsg }) {
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded-md bg-violet-500/15 text-[#630ED4] dark:text-violet-300">/${escapeHtml(key)}</span>
               ${isBuiltin ? `<span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(BUILTIN_LABELS[key])}</span>` : ''}
-              ${item.showButtons !== false ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300">+ Ilovani o‘rnatish / Web</span>` : ''}
+              ${item.showButtons !== false ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300">${key === 'verify_success' ? '+ Ilovani o‘rnatish' : '+ Ilovani o‘rnatish / Web'}</span>` : ''}
             </div>
-            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 whitespace-pre-line break-words">${escapeHtml(item.text || '')}</p>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 whitespace-pre-line break-words">${renderPreviewHtml(item.text || '')}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" data-bot-cmd-edit="${escapeHtml(key)}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold glass-sub text-[#630ED4] dark:text-violet-300 hover:bg-violet-500/10 transition cursor-pointer">Tahrirlash</button>
@@ -121,7 +135,8 @@ export function initAdminBotCommands({ showAdminMsg }) {
         const data = snap.data()?.commands || {};
         commandsMap = {
           start: { ...DEFAULT_BOT_COMMANDS.start },
-          start_linked: { ...DEFAULT_BOT_COMMANDS.start_linked }
+          start_linked: { ...DEFAULT_BOT_COMMANDS.start_linked },
+          verify_success: { ...DEFAULT_BOT_COMMANDS.verify_success }
         };
         for (const [k, v] of Object.entries(data)) {
           const cleanKey = normalizeCmdKey(k);
@@ -174,6 +189,23 @@ export function initAdminBotCommands({ showAdminMsg }) {
   });
 
   cancelBtn?.addEventListener('click', resetForm);
+
+  form.addEventListener('click', (e) => { 
+    const ins = e.target.closest('[data-bot-insert]');
+    if (!ins || !textInput) return;
+    const kind = ins.dataset.botInsert;
+    const snippet = kind === 'web'
+      ? `🌐 [StudyPrep Web (PC uchun ideal)](${WEB_APP_URL})`
+      : (kind === 'install'
+        ? `📲 [Ilovani o‘rnatish](${INSTALL_APP_URL})`
+        : '[Havola matni](https://)');
+    const start = textInput.selectionStart ?? textInput.value.length;
+    const end = textInput.selectionEnd ?? start;
+    textInput.value = textInput.value.slice(0, start) + snippet + textInput.value.slice(end);
+    const caret = start + snippet.length;
+    textInput.setSelectionRange(caret, caret);
+    textInput.focus();
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
